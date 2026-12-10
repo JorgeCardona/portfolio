@@ -26,7 +26,7 @@ function Home() {
       <p>Please select an item from the menu to explore the portfolio, or try the interactive Rubik Matrix below.</p>
 
       <div id="rubik_matrix" style={{ margin: '20px auto', maxWidth: '1400px' }}>
-        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginBottom: '8px' }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'flex-end', gap: '10px', marginBottom: '8px' }}>
           <button
             type="button"
             onClick={handleFullScreen}
@@ -64,16 +64,7 @@ function Home() {
         </div>
         <div
           ref={rubikContainerRef}
-          style={{
-            width: '100%',
-            height: '82vh',
-            minHeight: '680px',
-            borderRadius: '12px',
-            overflow: 'hidden',
-            boxShadow: '0 10px 30px rgba(0, 0, 0, 0.2)',
-            border: '1px solid #cbd5e1',
-            backgroundColor: '#151926',
-          }}
+          className="rubik-frame-wrapper"
         >
           <iframe
             name="rubik_matrix"

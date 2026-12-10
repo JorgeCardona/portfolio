@@ -7,8 +7,9 @@
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
-    width: 100vw;
+    width: 100%;
     height: 100vh;
+    height: 100dvh;
     overflow: hidden;
     background: radial-gradient(circle at 50% 42%, #f8faff 0%, #eef2ff 52%, #e6ecf8 100%);
     color: #f4f6fb;
@@ -864,7 +865,183 @@
     transition: opacity 0.55s ease, transform 0.55s ease;
   }
 
-  #cvCenter { cursor: pointer; }
+  #cvCenter { cursor: pointer; touch-action: none; }
+
+  /* RESPONSIVE MOBILE & TABLET */
+  @media (max-width: 900px) {
+    .topbar {
+      padding: 6px 10px;
+      gap: 6px;
+      justify-content: center;
+    }
+    .title-box {
+      font-size: 13px;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .actions {
+      gap: 5px;
+      justify-content: center;
+    }
+    button {
+      padding: 5px 9px;
+      font-size: 11.5px;
+    }
+    .timer-bar {
+      padding: 5px 10px;
+      gap: 7px;
+      font-size: 11.5px;
+    }
+    .validation-bar {
+      padding: 4px 8px;
+      gap: 6px;
+      font-size: 11px;
+    }
+    .val-pill {
+      padding: 2px 8px;
+    }
+    .views-panel {
+      justify-content: flex-start;
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 6px 8px;
+      gap: 8px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .face-card:hover,
+    .center-mode-card:hover {
+      transform: none;
+    }
+    .bottombar {
+      padding: 6px 8px;
+      gap: 6px;
+    }
+    .ctrl-group {
+      padding: 3px 6px;
+      gap: 4px;
+    }
+  }
+
+  @media (max-width: 640px) {
+    html, body {
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+    .topbar {
+      padding: 5px 6px;
+      gap: 4px;
+    }
+    .title-box {
+      width: 100%;
+      justify-content: space-between;
+      font-size: 12.5px;
+    }
+    .theme-group, .lang-group, .scramble-group {
+      padding: 2px 5px;
+      gap: 4px;
+    }
+    .theme-label, .lang-label {
+      display: none;
+    }
+    .theme-select, .lang-select, .scramble-select {
+      font-size: 11px;
+      padding: 3px 5px;
+      max-width: 132px;
+    }
+    button {
+      padding: 4px 7px;
+      font-size: 11px;
+      border-radius: 6px;
+    }
+    .timer-bar {
+      padding: 4px 6px;
+      gap: 5px;
+    }
+    #melodyVarSelect, #musicVolume {
+      display: none;
+    }
+    #musicTrackSelect {
+      max-width: 125px;
+    }
+    .timer-status {
+      display: none;
+    }
+    .portfolio-link-btn {
+      padding: 3px 8px;
+      font-size: 11px;
+    }
+    .validation-bar {
+      padding: 4px 6px;
+      gap: 4px;
+      font-size: 10.5px;
+    }
+    .val-turn-previews {
+      display: none;
+    }
+    .stage {
+      flex-direction: column;
+      min-height: 290px;
+    }
+    .pane-center {
+      flex: 1 1 auto;
+      min-height: 270px;
+    }
+    .pane-side {
+      flex: 0 0 165px;
+      height: 165px;
+      border-left: none;
+      border-right: none;
+      border-top: 1px solid rgba(99, 102, 241, 0.22);
+    }
+    .pane-legend {
+      top: 4px;
+      padding: 3px 8px;
+    }
+    .pane-legend-sub {
+      display: none;
+    }
+    .bottombar {
+      padding: 5px 6px;
+      gap: 4px;
+    }
+    .ctrl-group {
+      padding: 3px 5px;
+      gap: 3px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .ctrl-label {
+      font-size: 10px;
+      margin-right: 2px;
+    }
+    .view-btn, .slice-btn, .undo-btn {
+      padding: 5px 8px;
+      font-size: 11.5px;
+    }
+    .sel-badge {
+      font-size: 11px;
+      padding: 2px 6px;
+    }
+    .win-modal, .help-modal {
+      padding: 16px 14px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .win-actions {
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .win-opt-box {
+      min-width: 130px;
+      flex: 1 1 44%;
+    }
+    .scramble-toast {
+      width: 90%;
+      font-size: 15px;
+      padding: 10px 16px;
+    }
+  }
 </style>
 </head>
 <body>
@@ -973,7 +1150,6 @@
     <div class="win-actions">
       <button class="success" id="btnWinPlayAgain">♻</button>
       <button class="share-site-btn" id="btnWinShare">🔗 Share site</button>
-      <a class="portfolio-link-btn" id="btnWinPortfolio" href="https://jorgecardona.github.io/portfolio/" target="_blank" rel="noopener noreferrer" title="Visit Jorge Cardona's portfolio">🚀 <span id="winVisitPortfolioText">Portfolio · Jorge Cardona</span></a>
       <button class="primary" id="btnWinClose">OK</button>
     </div>
     <div class="share-feedback" id="winShareFeedback"></div>
@@ -1031,10 +1207,6 @@
     <span id="timerHMS">00:00:00</span>
   </span>
   <span class="timer-status" id="timerStatus">⏸ Press Start to begin the timer</span>
-  <a class="portfolio-link-btn" id="btnVisitPortfolio" href="https://jorgecardona.github.io/portfolio/" target="_blank" rel="noopener noreferrer" title="Visit Jorge Cardona's portfolio">
-    <span>🚀</span>
-    <span id="visitPortfolioText">Portfolio · Jorge Cardona</span>
-  </a>
 </div>
 
 <div class="validation-bar" id="validationBar">
@@ -2300,14 +2472,6 @@
     updateSelectionUI();
     updateTimerDisplay();
     updateMusicButtonLabel();
-    const visitTxt = document.getElementById('visitPortfolioText');
-    if (visitTxt) {
-      visitTxt.textContent = currentLang === 'es' ? 'Portafolio · Jorge Cardona' : 'Portfolio · Jorge Cardona';
-    }
-    const winVisitTxt = document.getElementById('winVisitPortfolioText');
-    if (winVisitTxt) {
-      winVisitTxt.textContent = currentLang === 'es' ? 'Portafolio · Jorge Cardona' : 'Portfolio · Jorge Cardona';
-    }
     const shareBtn = document.getElementById('btnWinShare');
     if (shareBtn) {
       shareBtn.textContent = currentLang === 'es' ? '🔗 Compartir sitio' : '🔗 Share site';
@@ -2338,8 +2502,8 @@
     return bagRef.bag.pop();
   }
 
-  const themeBagState = { bag: [] };
-  let currentTheme = nextFromBag(themeBagState, THEME_KEYS, null);
+  const themeBagState = { bag: refillBag(THEME_KEYS.filter(k => k !== 'frutas'), 'frutas') };
+  let currentTheme = 'frutas';
 
   function pickRandomTheme(avoidSame = true) {
     if (THEME_KEYS.length <= 1) return THEME_KEYS[0];
@@ -3493,14 +3657,6 @@
     const shareBtn = document.getElementById('btnWinShare');
     if (shareBtn) {
       shareBtn.textContent = currentLang === 'es' ? '🔗 Compartir sitio' : '🔗 Share site';
-    }
-    const visitTxt = document.getElementById('visitPortfolioText');
-    if (visitTxt) {
-      visitTxt.textContent = currentLang === 'es' ? 'Portafolio · Jorge Cardona' : 'Portfolio · Jorge Cardona';
-    }
-    const winVisitTxt = document.getElementById('winVisitPortfolioText');
-    if (winVisitTxt) {
-      winVisitTxt.textContent = currentLang === 'es' ? 'Portafolio · Jorge Cardona' : 'Portfolio · Jorge Cardona';
     }
     if (!winModal || !fwCanvas) return;
     const tr = t();
@@ -5477,30 +5633,97 @@
     return pos === 0 || neg === 0;
   }
 
-  cvCenter.addEventListener('click', (e) => {
-    if (layerAnim) return;
+  function selectOrToggleTileAtClientPos(clientX, clientY, forceSelectOnly = false) {
     const rect = cvCenter.getBoundingClientRect();
     const dpr = window.devicePixelRatio || 1;
-    const x = (e.clientX - rect.left) * dpr;
-    const y = (e.clientY - rect.top) * dpr;
+    const x = (clientX - rect.left) * dpr;
+    const y = (clientY - rect.top) * dpr;
 
-    // Recorrer de adelante hacia atrás (inverso al orden de pintado)
     for (let i = centerRenderedPolys.length - 1; i >= 0; i--) {
       const poly = centerRenderedPolys[i];
       if (pointInQuad(x, y, poly.pts)) {
-        if (selectedTile && selectedTile.cubie === poly.cubie && selectedTile.face === poly.face) {
-          selectedTile = null; // Deseleccionar al volver a hacer clic en el mismo cuadro
+        if (!forceSelectOnly && selectedTile && selectedTile.cubie === poly.cubie && selectedTile.face === poly.face) {
+          selectedTile = null;
         } else {
           selectedTile = { cubie: poly.cubie, face: poly.face };
         }
-
         updateSelectionUI();
-        return;
+        return true;
       }
     }
-    // Clic fuera del cubo deselecciona
-    selectedTile = null;
-    updateSelectionUI();
+    if (!forceSelectOnly) {
+      selectedTile = null;
+      updateSelectionUI();
+    }
+    return false;
+  }
+
+  let touchGesture = null;
+
+  cvCenter.addEventListener('touchstart', (e) => {
+    if (layerAnim || e.touches.length !== 1) return;
+    const t0 = e.touches[0];
+    const rect = cvCenter.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    const x = (t0.clientX - rect.left) * dpr;
+    const y = (t0.clientY - rect.top) * dpr;
+    let hitTile = null;
+    for (let i = centerRenderedPolys.length - 1; i >= 0; i--) {
+      const poly = centerRenderedPolys[i];
+      if (pointInQuad(x, y, poly.pts)) {
+        hitTile = { cubie: poly.cubie, face: poly.face };
+        break;
+      }
+    }
+    touchGesture = {
+      startX: t0.clientX,
+      startY: t0.clientY,
+      hitTile,
+      moved: false
+    };
+  }, { passive: true });
+
+  cvCenter.addEventListener('touchmove', (e) => {
+    if (!touchGesture || touchGesture.moved || e.touches.length !== 1) return;
+    const t0 = e.touches[0];
+    const dx = t0.clientX - touchGesture.startX;
+    const dy = t0.clientY - touchGesture.startY;
+    if (Math.hypot(dx, dy) < 26) return;
+
+    touchGesture.moved = true;
+    if (e.cancelable) e.preventDefault();
+
+    const dir = Math.abs(dx) >= Math.abs(dy)
+      ? (dx > 0 ? 'right' : 'left')
+      : (dy > 0 ? 'down' : 'up');
+
+    if (touchGesture.hitTile) {
+      selectedTile = touchGesture.hitTile;
+      updateSelectionUI();
+      moveSelectedSlice(dir);
+    } else {
+      if (dir === 'up') viewUp();
+      else if (dir === 'down') viewDown();
+      else if (dir === 'left') viewLeft();
+      else viewRight();
+    }
+  }, { passive: false });
+
+  cvCenter.addEventListener('touchend', (e) => {
+    if (!touchGesture) return;
+    const wasMoved = touchGesture.moved;
+    const sx = touchGesture.startX;
+    const sy = touchGesture.startY;
+    touchGesture = null;
+    if (!wasMoved) {
+      if (e.cancelable) e.preventDefault();
+      selectOrToggleTileAtClientPos(sx, sy, false);
+    }
+  }, { passive: false });
+
+  cvCenter.addEventListener('click', (e) => {
+    if (layerAnim) return;
+    selectOrToggleTileAtClientPos(e.clientX, e.clientY, false);
   });
 
   document.getElementById('btnSliceUp').addEventListener('click', () => moveSelectedSlice('up'));
