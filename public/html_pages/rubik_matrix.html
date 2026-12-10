@@ -1019,7 +1019,7 @@
     transition: opacity 0.55s ease, transform 0.55s ease;
   }
 
-  #cvCenter { cursor: pointer; touch-action: none; }
+  #cvCenter, #cvLeft, #cvRight { cursor: pointer; touch-action: none; }
 
   /* RESPONSIVE TABLET & MOBILE (<= 900px: MODO MÓVIL) */
   @media (max-width: 900px) {
@@ -2930,7 +2930,8 @@
 
   // Selección de cuadro específico en el cubo central
   let selectedTile = null; // { cubie, face }
-  let centerRenderedPolys = []; // [{ cubie, face, pts, st }]
+  let renderedPolysByCanvas = new Map(); // canvas -> [{ cubie, face, pts, st }]
+  let activeControlOrientMat = null; // null => cubo central; o matriz del cubo lateral donde se interactuó
 
   // Sprites pre-renderizados: fondo pastel por cara (bgSprites) e iconos/símbolos derechos (iconSprites)
   const stickerSprites = {};
@@ -4510,6 +4511,7 @@
     animFromMat = null;
     animToMat = null;
     viewAnimT = 1;
+    activeControlOrientMat = null;
     updateViewsPanelLabels(targetMat);
   }
 
@@ -5261,9 +5263,9 @@
 
   // Determina cuál eje perpendicular corresponde a la Columna (movimiento vertical ↑↓)
   // y cuál corresponde a la Fila (movimiento horizontal ←→) según la vista actual del cubo central.
-  function getSelectedSlicesInfo(c, f) {
+  function getSelectedSlicesInfo(c, f, customOrientMat = null) {
     const n = FACE_NORMALS[f];
-    const orientMat = getCurrentViewMat();
+    const orientMat = customOrientMat || activeControlOrientMat || getCurrentViewMat();
 
     const pLocal = [
       c.pos[0] + 0.5 * n[0],
@@ -5511,14 +5513,12 @@
     // Ordenar de atrás hacia adelante (Painter's algorithm)
     facesToDraw.sort((a, b) => a.depth - b.depth);
 
-    if (isCenter) {
-      centerRenderedPolys = facesToDraw;
-    }
+    renderedPolysByCanvas.set(canvas, facesToDraw);
 
-    // Determinar los 2 anillos (fila y columna) asociados al cuadro seleccionado (solo en el cubo principal)
+    // Determinar los 2 anillos (fila y columna) asociados al cuadro seleccionado en esta vista
     let sliceInfo = null;
-    if (isCenter && selectedTile && selectedTile.cubie && selectedTile.cubie.stickers[selectedTile.face]) {
-      sliceInfo = getSelectedSlicesInfo(selectedTile.cubie, selectedTile.face);
+    if (selectedTile && selectedTile.cubie && selectedTile.cubie.stickers[selectedTile.face]) {
+      sliceInfo = getSelectedSlicesInfo(selectedTile.cubie, selectedTile.face, orientMat);
     }
 
     let selectedItem = null;
@@ -6009,19 +6009,22 @@
     return pos === 0 || neg === 0;
   }
 
-  function selectOrToggleTileAtClientPos(clientX, clientY, forceSelectOnly = false) {
-    const rect = cvCenter.getBoundingClientRect();
+  function selectOrToggleTileAtClientPos(canvas, getOrientForCanvas, clientX, clientY, forceSelectOnly = false) {
+    const rect = canvas.getBoundingClientRect();
     const dpr = window.devicePixelRatio || 1;
     const x = (clientX - rect.left) * dpr;
     const y = (clientY - rect.top) * dpr;
+    const polys = renderedPolysByCanvas.get(canvas) || [];
 
-    for (let i = centerRenderedPolys.length - 1; i >= 0; i--) {
-      const poly = centerRenderedPolys[i];
+    for (let i = polys.length - 1; i >= 0; i--) {
+      const poly = polys[i];
       if (pointInQuad(x, y, poly.pts)) {
         if (!forceSelectOnly && selectedTile && selectedTile.cubie === poly.cubie && selectedTile.face === poly.face) {
           selectedTile = null;
+          activeControlOrientMat = null;
         } else {
           selectedTile = { cubie: poly.cubie, face: poly.face };
+          activeControlOrientMat = getOrientForCanvas ? getOrientForCanvas() : null;
         }
         updateSelectionUI();
         return true;
@@ -6029,6 +6032,7 @@
     }
     if (!forceSelectOnly) {
       selectedTile = null;
+      activeControlOrientMat = null;
       updateSelectionUI();
     }
     return false;
@@ -6036,71 +6040,82 @@
 
   let touchGesture = null;
 
-  cvCenter.addEventListener('touchstart', (e) => {
-    if (layerAnim || e.touches.length !== 1) return;
-    const t0 = e.touches[0];
-    const rect = cvCenter.getBoundingClientRect();
-    const dpr = window.devicePixelRatio || 1;
-    const x = (t0.clientX - rect.left) * dpr;
-    const y = (t0.clientY - rect.top) * dpr;
-    let hitTile = null;
-    for (let i = centerRenderedPolys.length - 1; i >= 0; i--) {
-      const poly = centerRenderedPolys[i];
-      if (pointInQuad(x, y, poly.pts)) {
-        hitTile = { cubie: poly.cubie, face: poly.face };
-        break;
+  function bindCubeCanvasEvents(canvas, getOrientForCanvas) {
+    canvas.addEventListener('touchstart', (e) => {
+      if (layerAnim || e.touches.length !== 1) return;
+      const t0 = e.touches[0];
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      const x = (t0.clientX - rect.left) * dpr;
+      const y = (t0.clientY - rect.top) * dpr;
+      const polys = renderedPolysByCanvas.get(canvas) || [];
+      let hitTile = null;
+      for (let i = polys.length - 1; i >= 0; i--) {
+        const poly = polys[i];
+        if (pointInQuad(x, y, poly.pts)) {
+          hitTile = { cubie: poly.cubie, face: poly.face };
+          break;
+        }
       }
-    }
-    touchGesture = {
-      startX: t0.clientX,
-      startY: t0.clientY,
-      hitTile,
-      moved: false
-    };
-  }, { passive: true });
+      touchGesture = {
+        canvas,
+        getOrientForCanvas,
+        startX: t0.clientX,
+        startY: t0.clientY,
+        hitTile,
+        moved: false
+      };
+    }, { passive: true });
 
-  cvCenter.addEventListener('touchmove', (e) => {
-    if (!touchGesture || touchGesture.moved || e.touches.length !== 1) return;
-    const t0 = e.touches[0];
-    const dx = t0.clientX - touchGesture.startX;
-    const dy = t0.clientY - touchGesture.startY;
-    if (Math.hypot(dx, dy) < 26) return;
+    canvas.addEventListener('touchmove', (e) => {
+      if (!touchGesture || touchGesture.canvas !== canvas || touchGesture.moved || e.touches.length !== 1) return;
+      const t0 = e.touches[0];
+      const dx = t0.clientX - touchGesture.startX;
+      const dy = t0.clientY - touchGesture.startY;
+      if (Math.hypot(dx, dy) < 26) return;
 
-    touchGesture.moved = true;
-    if (e.cancelable) e.preventDefault();
-
-    const dir = Math.abs(dx) >= Math.abs(dy)
-      ? (dx > 0 ? 'right' : 'left')
-      : (dy > 0 ? 'down' : 'up');
-
-    if (touchGesture.hitTile) {
-      selectedTile = touchGesture.hitTile;
-      updateSelectionUI();
-      moveSelectedSlice(dir);
-    } else {
-      if (dir === 'up') viewUp();
-      else if (dir === 'down') viewDown();
-      else if (dir === 'left') viewLeft();
-      else viewRight();
-    }
-  }, { passive: false });
-
-  cvCenter.addEventListener('touchend', (e) => {
-    if (!touchGesture) return;
-    const wasMoved = touchGesture.moved;
-    const sx = touchGesture.startX;
-    const sy = touchGesture.startY;
-    touchGesture = null;
-    if (!wasMoved) {
+      touchGesture.moved = true;
       if (e.cancelable) e.preventDefault();
-      selectOrToggleTileAtClientPos(sx, sy, false);
-    }
-  }, { passive: false });
 
-  cvCenter.addEventListener('click', (e) => {
-    if (layerAnim) return;
-    selectOrToggleTileAtClientPos(e.clientX, e.clientY, false);
-  });
+      const dir = Math.abs(dx) >= Math.abs(dy)
+        ? (dx > 0 ? 'right' : 'left')
+        : (dy > 0 ? 'down' : 'up');
+
+      if (touchGesture.hitTile) {
+        selectedTile = touchGesture.hitTile;
+        activeControlOrientMat = touchGesture.getOrientForCanvas ? touchGesture.getOrientForCanvas() : null;
+        updateSelectionUI();
+        moveSelectedSlice(dir);
+      } else {
+        if (dir === 'up') viewUp();
+        else if (dir === 'down') viewDown();
+        else if (dir === 'left') viewLeft();
+        else viewRight();
+      }
+    }, { passive: false });
+
+    canvas.addEventListener('touchend', (e) => {
+      if (!touchGesture || touchGesture.canvas !== canvas) return;
+      const wasMoved = touchGesture.moved;
+      const sx = touchGesture.startX;
+      const sy = touchGesture.startY;
+      const orientFn = touchGesture.getOrientForCanvas;
+      touchGesture = null;
+      if (!wasMoved) {
+        if (e.cancelable) e.preventDefault();
+        selectOrToggleTileAtClientPos(canvas, orientFn, sx, sy, false);
+      }
+    }, { passive: false });
+
+    canvas.addEventListener('click', (e) => {
+      if (layerAnim) return;
+      selectOrToggleTileAtClientPos(canvas, getOrientForCanvas, e.clientX, e.clientY, false);
+    });
+  }
+
+  bindCubeCanvasEvents(cvCenter, null);
+  bindCubeCanvasEvents(cvLeft, () => mulMat(LEFT_REL, getCurrentViewMat()));
+  bindCubeCanvasEvents(cvRight, () => mulMat(RIGHT_REL, getCurrentViewMat()));
 
   document.getElementById('btnSliceUp').addEventListener('click', () => moveSelectedSlice('up'));
   document.getElementById('btnSliceDown').addEventListener('click', () => moveSelectedSlice('down'));
