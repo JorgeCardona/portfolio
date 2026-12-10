@@ -36,7 +36,7 @@ function App() {
             <a href="https://pypi.org/user/jorgecardona/" target="_blank" rel="noopener noreferrer">
               <img src="https://raw.githubusercontent.com/JorgeCardona/PipPackageInstaller/main/imagenes/PyPI.png" width="80" height="80" alt="PyPI" />
             </a>
-            <a href="https://jorgecardona.github.io/portfolio/" target="_blank" rel="noopener noreferrer">
+            <a href="https://github.com/JorgeCardona/" target="_blank" rel="noopener noreferrer">
               <img src="https://raw.githubusercontent.com/JorgeCardona/PipPackageInstaller/refs/heads/main/imagenes/github.svg" width="80" height="80" alt="GitHub" />
             </a>
           </div>
