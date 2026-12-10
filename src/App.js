@@ -19,6 +19,10 @@ function App() {
         <header className="App-header">
           <img src={logo} className="App-logo" alt="logo" />
           <h1>Welcome to the Portfolio of Jorge Cardona</h1>
+          <h2 style={{ fontWeight: 'normal' }}>
+            Please select an item from the menu to explore the portfolio, or{' '}
+            <strong style={{ color: '#ff3b3b', fontWeight: 'bold' }}>try the interactive Rubik Matrix below</strong>.
+          </h2>
           <DigitalClock />
           <div className="social-links">
             <a href="https://www.linkedin.com/in/jorgecardona1" target="_blank" rel="noopener noreferrer">

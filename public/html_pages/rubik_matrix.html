@@ -279,16 +279,17 @@
     color: #fcd34d;
   }
 
-  /* PANEL DE 6 VISTAS */
+  /* PANEL DE 6 VISTAS (ESCRITORIO: 1 FILA ORIGINAL [IZQ 3] [6 CARAS] [DER 3]) */
   .views-panel {
     display: flex;
     flex-direction: row;
+    flex-wrap: nowrap;
     justify-content: center;
-    align-items: center;
+    align-items: flex-end;
     gap: 10px;
     padding: 8px 12px;
     background: linear-gradient(180deg, #191f30 0%, #121623 100%);
-    border-bottom: 1px solid rgba(129, 140, 248, 0.2);
+    border-bottom: 1px solid rgba(129, 140, 248, 0.24);
     box-shadow: 0 6px 18px rgba(15, 23, 42, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.05);
     flex-shrink: 0;
     overflow: visible;
@@ -296,6 +297,9 @@
     z-index: 99999;
   }
   .views-panel.hidden { display: none; }
+  #viewsLeftCluster { order: 1; }
+  #viewsFacesCluster { order: 2; }
+  #viewsRightCluster { order: 3; }
   .face-card {
     background: linear-gradient(180deg, #272e45 0%, #1c2133 100%);
     border: 1.5px solid rgba(148, 163, 184, 0.26);
@@ -313,6 +317,14 @@
     z-index: 1;
   }
   .face-card:hover {
+    background: #14192b;
+    border-color: #38bdf8;
+    transform: translateY(2px) scale(3.24);
+    transform-origin: center top;
+    z-index: 999999;
+    box-shadow: 0 24px 48px rgba(2, 6, 23, 0.9), 0 0 26px rgba(56, 189, 248, 0.55);
+  }
+  .center-mode-card:hover {
     background: #14192b;
     border-color: #38bdf8;
     transform: translateY(2px) scale(3.24);
@@ -361,6 +373,8 @@
   .views-cluster-row {
     display: inline-flex;
     flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
     align-items: center;
     gap: 7px;
   }
@@ -405,14 +419,6 @@
     position: relative;
     z-index: 1;
   }
-  .center-mode-card:hover {
-    background: #14192b;
-    border-color: #38bdf8;
-    transform: translateY(2px) scale(3.24);
-    transform-origin: center top;
-    z-index: 999999;
-    box-shadow: 0 24px 48px rgba(2, 6, 23, 0.9), 0 0 26px rgba(56, 189, 248, 0.55);
-  }
   .center-mode-card.active-mode {
     border-color: #38bdf8;
     background: #1e293b;
@@ -441,14 +447,29 @@
     box-shadow: inset 0 1px 4px rgba(15, 23, 42, 0.14);
   }
 
-  /* ZONA CENTRAL DE LOS 3 CUBOS */
-  .stage {
-    flex: 1;
+  /* ZONA CENTRAL + BARRA DE CONTROLES (100% PANTALLA EN ESCRITORIO SIN SCROLL) */
+  .play-area {
+    flex: 1 1 0;
     display: flex;
+    flex-direction: column;
     width: 100%;
     height: 100%;
     min-height: 0;
-    overflow: visible;
+    overflow: hidden;
+  }
+
+  /* ESCRITORIO: 3 CUBOS EN FILA HORIZONTAL (IZQUIERDA - CENTRO - DERECHA) Y BARRA DE CONTROLES ABAJO */
+  .stage {
+    flex: 1 1 0;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-rows: minmax(0, 1fr) auto;
+    align-items: stretch;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
     position: relative;
     z-index: 15;
     background:
@@ -468,19 +489,35 @@
   }
   .cube-pane {
     position: relative;
+    width: 100%;
     height: 100%;
     min-width: 0;
+    min-height: 0;
     display: flex;
     align-items: center;
     justify-content: center;
   }
   .pane-side {
-    flex: 1.25;
-    border-right: 1px solid rgba(99, 102, 241, 0.22);
-    border-left: 1px solid rgba(99, 102, 241, 0.22);
+    width: 27vw;
+    max-width: 400px;
+    min-width: 200px;
+    height: 100%;
+    min-height: 0;
     background:
       radial-gradient(circle at 50% 54%, rgba(255, 255, 255, 0.92) 0%, rgba(238, 242, 255, 0.68) 62%, rgba(199, 210, 254, 0.42) 100%);
     box-shadow: inset 0 0 42px rgba(99, 102, 241, 0.08);
+  }
+  #paneLeft {
+    grid-column: 1;
+    grid-row: 1;
+    border-right: 1px solid rgba(99, 102, 241, 0.22);
+    border-bottom: none;
+  }
+  #paneRight {
+    grid-column: 3;
+    grid-row: 1;
+    border-left: 1px solid rgba(99, 102, 241, 0.22);
+    border-top: none;
   }
   .pane-side.hidden {
     display: none;
@@ -516,7 +553,10 @@
     margin-top: 2px;
   }
   .pane-center {
-    flex: 2.35;
+    grid-column: 2;
+    grid-row: 1;
+    height: 100%;
+    min-height: 0;
     background:
       radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.98) 0%, rgba(240, 249, 255, 0.72) 52%, rgba(224, 231, 255, 0.36) 100%);
     box-shadow: inset 0 0 64px rgba(79, 70, 229, 0.09);
@@ -527,35 +567,57 @@
     display: block;
   }
 
-  /* BARRA INFERIOR DE CONTROLES */
+  /* ESCRITORIO: BARRA DE CONTROLES CLARA Y BONITA ABAJO (HORIZONTAL COMPACTA SIN SCROLL) */
   .bottombar {
+    grid-column: 1 / -1;
+    grid-row: 2;
     display: flex;
+    flex-direction: row;
     flex-wrap: wrap;
     align-items: center;
     justify-content: center;
     gap: 12px;
-    padding: 9px 14px;
-    background: linear-gradient(180deg, #1f2538 0%, #141825 100%);
-    border-top: 1px solid rgba(129, 140, 248, 0.24);
-    box-shadow: 0 -6px 20px rgba(15, 23, 42, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    padding: 6px 14px;
+    margin: 0;
+    width: 100%;
+    height: auto;
+    background: linear-gradient(180deg, #eef2ff 0%, #e0e7ff 50%, #dbeafe 100%);
+    border-top: 1px solid rgba(99, 102, 241, 0.28);
+    border-left: none;
+    border-bottom: none;
+    border-radius: 0;
+    box-shadow: 0 -6px 20px rgba(79, 70, 229, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.85);
     flex-shrink: 0;
     z-index: 20;
+    overflow: visible;
   }
   .ctrl-group {
     display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
     align-items: center;
-    gap: 5px;
-    background: linear-gradient(180deg, rgba(28, 33, 50, 0.92), rgba(18, 22, 34, 0.96));
-    padding: 4px 8px;
-    border-radius: 9px;
-    border: 1px solid rgba(148, 163, 184, 0.22);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    justify-content: center;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.88);
+    padding: 4px 10px;
+    border-radius: 12px;
+    border: 1px solid rgba(129, 140, 248, 0.32);
+    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.08), inset 0 1px 0 #ffffff;
   }
   .ctrl-label {
-    font-size: 11px;
-    color: #94a3b8;
-    font-weight: 700;
-    margin-right: 4px;
+    width: auto;
+    text-align: left;
+    font-size: 11.5px;
+    color: #3730a3;
+    font-weight: 800;
+    margin-right: 2px;
+    margin-bottom: 0;
+    letter-spacing: 0.2px;
+    white-space: nowrap;
+  }
+  .ctrl-group .ctrl-label#movesWordLabel {
+    width: auto;
+    margin-bottom: 0;
   }
   .move-btn {
     padding: 5px 8px;
@@ -563,59 +625,149 @@
     min-width: 31px;
   }
   .view-btn {
-    padding: 5px 10px;
-    font-size: 12.5px;
-    background: #312e81;
-    border-color: #4f46e5;
+    padding: 0;
+    font-size: 16px;
+    font-weight: 900;
+    background: linear-gradient(180deg, #6366f1 0%, #4f46e5 100%);
+    border: 1.5px solid #818cf8;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 3px 8px rgba(79, 70, 229, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.35);
   }
-  .view-btn:hover { background: #3730a3; }
+  .view-btn:hover {
+    background: linear-gradient(180deg, #818cf8 0%, #6366f1 100%);
+    border-color: #c7d2fe;
+    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.45);
+  }
+  .view-btn:active {
+    transform: scale(0.92);
+    background: linear-gradient(180deg, #4338ca 0%, #3730a3 100%);
+  }
+  .dpad-cross {
+    display: grid;
+    grid-template-columns: repeat(3, 30px);
+    grid-template-rows: repeat(3, 28px);
+    gap: 3px;
+    justify-content: center;
+    align-items: center;
+    margin: 0 auto;
+    padding: 4px;
+    border-radius: 12px;
+    background: linear-gradient(145deg, #e0e7ff 0%, #c7d2fe 100%);
+    border: 1px solid rgba(99, 102, 241, 0.35);
+    box-shadow: inset 0 2px 5px rgba(79, 70, 229, 0.18), 0 2px 6px rgba(255, 255, 255, 0.8);
+  }
+  .dpad-cross.slice-dpad {
+    background: linear-gradient(145deg, #e0f2fe 0%, #ede9fe 52%, #fef3c7 100%);
+    border-color: rgba(56, 189, 248, 0.45);
+  }
+  .dpad-up {
+    grid-column: 2;
+    grid-row: 1;
+    width: 100%;
+    height: 100%;
+    border-radius: 10px 10px 4px 4px;
+  }
+  .dpad-left {
+    grid-column: 1;
+    grid-row: 2;
+    width: 100%;
+    height: 100%;
+    border-radius: 10px 4px 4px 10px;
+  }
+  .dpad-center {
+    grid-column: 2;
+    grid-row: 2;
+    width: 100%;
+    height: 100%;
+    border-radius: 6px;
+    background: radial-gradient(circle at 50% 50%, #f8fafc 0%, #cbd5e1 85%);
+    border: 1px solid rgba(99, 102, 241, 0.28);
+    box-shadow: inset 0 2px 4px rgba(15, 23, 42, 0.18);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+  .dpad-center::after {
+    content: "";
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #a5b4fc, #6366f1);
+    border: 1px solid rgba(79, 70, 229, 0.35);
+  }
+  .dpad-right {
+    grid-column: 3;
+    grid-row: 2;
+    width: 100%;
+    height: 100%;
+    border-radius: 4px 10px 10px 4px;
+  }
+  .dpad-down {
+    grid-column: 2;
+    grid-row: 3;
+    width: 100%;
+    height: 100%;
+    border-radius: 4px 4px 10px 10px;
+  }
   .slice-btn {
-    padding: 5px 11px;
-    font-size: 12.5px;
+    padding: 0;
+    font-size: 16px;
+    font-weight: 900;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     background: #0f766e;
-    border-color: #14b8a6;
+    border: 1.5px solid #14b8a6;
+    box-shadow: 0 3px 8px rgba(15, 23, 42, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.35);
   }
-  .slice-btn:hover:not(:disabled) { background: #115e59; }
+  .slice-btn:hover:not(:disabled) { filter: brightness(1.08); }
+  .slice-btn:active:not(:disabled) { transform: scale(0.92); }
   .slice-btn.dir-up {
-    background: #0284c7;
+    background: linear-gradient(180deg, #0ea5e9 0%, #0284c7 100%);
     border-color: #38bdf8;
   }
-  .slice-btn.dir-up:hover:not(:disabled) { background: #0369a1; }
+  .slice-btn.dir-up:hover:not(:disabled) { background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%); }
   .slice-btn.dir-down {
-    background: #7c3aed;
+    background: linear-gradient(180deg, #8b5cf6 0%, #7c3aed 100%);
     border-color: #a78bfa;
   }
-  .slice-btn.dir-down:hover:not(:disabled) { background: #6d28d9; }
+  .slice-btn.dir-down:hover:not(:disabled) { background: linear-gradient(180deg, #a78bfa 0%, #7c3aed 100%); }
   .slice-btn.dir-left {
-    background: #059669;
+    background: linear-gradient(180deg, #10b981 0%, #059669 100%);
     border-color: #34d399;
   }
-  .slice-btn.dir-left:hover:not(:disabled) { background: #047857; }
+  .slice-btn.dir-left:hover:not(:disabled) { background: linear-gradient(180deg, #34d399 0%, #059669 100%); }
   .slice-btn.dir-right {
-    background: #d97706;
+    background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
     border-color: #fbbf24;
   }
-  .slice-btn.dir-right:hover:not(:disabled) { background: #b45309; }
+  .slice-btn.dir-right:hover:not(:disabled) { background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%); }
   .slice-btn:disabled {
-    opacity: 0.42;
+    opacity: 0.38;
     cursor: not-allowed;
+    box-shadow: none;
   }
   .undo-btn {
     padding: 5px 10px;
     font-size: 12.5px;
-    background: #b45309;
-    border-color: #f59e0b;
+    background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+    border-color: #fbbf24;
     color: #ffffff;
   }
-  .undo-btn:hover:not(:disabled) { background: #92400e; }
+  .undo-btn:hover:not(:disabled) { background: linear-gradient(180deg, #d97706 0%, #b45309 100%); }
   .undo-btn:disabled {
-    opacity: 0.42;
+    opacity: 0.45;
     cursor: not-allowed;
   }
   .undo-select {
-    background: #1e2233;
-    color: #f8fafc;
-    border: 1px solid #475569;
+    background: #ffffff;
+    color: #1e293b;
+    border: 1.5px solid #a5b4fc;
     border-radius: 6px;
     padding: 4px 6px;
     font-size: 12.5px;
@@ -624,19 +776,21 @@
     outline: none;
   }
   .undo-select:focus {
-    border-color: #f59e0b;
+    border-color: #6366f1;
   }
   .sel-badge {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 5px;
-    padding: 3px 9px;
-    border-radius: 6px;
-    background: #1e2233;
-    border: 1px solid #3f465e;
-    color: #e2e8f0;
+    padding: 4px 10px;
+    border-radius: 8px;
+    background: #f8fafc;
+    border: 1.5px solid #cbd5e1;
+    color: #1e293b;
     font-size: 12px;
     font-weight: 700;
+    box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.06);
   }
   .help-btn {
     padding: 4px 9px;
@@ -649,11 +803,11 @@
   .win-modal-backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(10, 15, 28, 0.72);
+    background: rgba(10, 15, 28, 0.78);
     display: none;
     align-items: center;
     justify-content: center;
-    z-index: 120;
+    z-index: 2000000;
     padding: 16px;
   }
   .win-modal-backdrop.open {
@@ -665,7 +819,7 @@
     width: 100vw;
     height: 100vh;
     pointer-events: none;
-    z-index: 115;
+    z-index: 1999999;
     display: none;
   }
   #fireworksCanvas.active {
@@ -673,7 +827,7 @@
   }
   .win-modal {
     position: relative;
-    z-index: 125;
+    z-index: 2000005;
     background: linear-gradient(145deg, #1e2235, #141826);
     color: #f8fafc;
     border: 2px solid #34d399;
@@ -750,11 +904,11 @@
   .help-modal-backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(15, 23, 42, 0.65);
+    background: rgba(15, 23, 42, 0.75);
     display: none;
     align-items: center;
     justify-content: center;
-    z-index: 100;
+    z-index: 2000000;
     padding: 16px;
   }
   .help-modal-backdrop.open {
@@ -840,7 +994,7 @@
     top: 52%;
     left: 50%;
     transform: translate(-50%, -50%) scale(0.92);
-    z-index: 130;
+    z-index: 2000010;
     pointer-events: none;
     background: linear-gradient(135deg, rgba(15, 23, 42, 0.96), rgba(30, 41, 59, 0.96));
     color: #f8fafc;
@@ -867,8 +1021,21 @@
 
   #cvCenter { cursor: pointer; touch-action: none; }
 
-  /* RESPONSIVE MOBILE & TABLET */
+  /* RESPONSIVE TABLET & MOBILE (<= 900px: MODO MÓVIL) */
   @media (max-width: 900px) {
+    html {
+      height: auto;
+      min-height: 100%;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+    body {
+      height: auto;
+      min-height: 100vh;
+      min-height: 100dvh;
+      overflow-y: visible;
+      overflow-x: hidden;
+    }
     .topbar {
       padding: 6px 10px;
       gap: 6px;
@@ -901,31 +1068,143 @@
     .val-pill {
       padding: 2px 8px;
     }
+    /* EN MÓVIL: VIEWS EN 2 FILAS CON ZOOM COMPLETO SOBRE EL RESTO */
     .views-panel {
-      justify-content: flex-start;
-      overflow-x: auto;
-      overflow-y: hidden;
-      padding: 6px 8px;
-      gap: 8px;
-      -webkit-overflow-scrolling: touch;
+      flex-direction: row;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: flex-end;
+      overflow: visible;
+      padding: 6px 6px;
+      gap: 6px 10px;
+      z-index: 99999;
     }
     .face-card:hover,
     .center-mode-card:hover {
-      transform: none;
+      transform: translateY(2px) scale(2.15);
+      transform-origin: center top;
+      z-index: 999999;
+    }
+    #viewsLeftCluster { order: 1; }
+    #viewsRightCluster { order: 2; }
+    #viewsFacesCluster {
+      order: 3;
+      width: 100%;
+      padding-top: 6px;
+      border-top: 1px solid rgba(148, 163, 184, 0.16);
+    }
+    .views-cluster-row {
+      gap: 5px;
+    }
+    .face-card, .center-mode-card {
+      padding: 4px 5px;
+      gap: 3px;
+    }
+    .mini-grid {
+      grid-template-columns: repeat(4, 15px);
+      grid-template-rows: repeat(4, 15px);
+      gap: 1px;
+    }
+    .mini-cell {
+      font-size: 10px;
+    }
+    .center-preview-canvas {
+      width: 68px;
+      height: 68px;
+    }
+    .face-card-label, .center-mode-label {
+      font-size: 9.5px;
+    }
+    .play-area {
+      flex: 1 0 auto;
+      height: auto;
+      overflow: visible;
+    }
+    /* EN MÓVIL: CUBOS DE AYUDA ARRIBA Y ABAJO + BARRA DE CONTROLES PARALELA A LA DERECHA DEL CUBO PRINCIPAL */
+    .stage {
+      flex: 1 0 auto;
+      height: auto;
+      overflow: visible;
+      grid-template-columns: minmax(0, 1fr) 176px;
+      grid-template-rows: auto minmax(380px, 1fr) auto;
+      align-items: center;
+    }
+    #paneLeft {
+      grid-column: 1 / -1;
+      grid-row: 1;
+      width: 100%;
+      max-width: none;
+      min-width: 0;
+      height: 200px;
+      min-height: 200px;
+      border-right: none;
+      border-bottom: 1px solid rgba(99, 102, 241, 0.22);
+    }
+    .pane-center {
+      grid-column: 1;
+      grid-row: 2;
+      min-height: 380px;
+    }
+    #paneRight {
+      grid-column: 1 / -1;
+      grid-row: 3;
+      width: 100%;
+      max-width: none;
+      min-width: 0;
+      height: 200px;
+      min-height: 200px;
+      border-left: none;
+      border-top: 1px solid rgba(99, 102, 241, 0.22);
     }
     .bottombar {
-      padding: 6px 8px;
-      gap: 6px;
+      grid-column: 2;
+      grid-row: 2;
+      align-self: center;
+      flex-direction: column;
+      flex-wrap: nowrap;
+      align-items: stretch;
+      width: 176px;
+      padding: 8px 6px;
+      margin: 8px 0;
+      gap: 7px;
+      border-left: 1px solid rgba(99, 102, 241, 0.28);
+      border-top: 1px solid rgba(99, 102, 241, 0.28);
+      border-bottom: 1px solid rgba(99, 102, 241, 0.28);
+      border-radius: 14px 0 0 14px;
+      box-shadow: -4px 4px 16px rgba(79, 70, 229, 0.12);
     }
     .ctrl-group {
-      padding: 3px 6px;
+      flex-wrap: wrap;
+      padding: 5px 6px;
       gap: 4px;
+    }
+    .ctrl-label {
+      width: 100%;
+      text-align: center;
+      margin-right: 0;
+      margin-bottom: 2px;
+      white-space: normal;
+    }
+    .dpad-cross {
+      grid-template-columns: repeat(3, 36px);
+      grid-template-rows: repeat(3, 36px);
+      gap: 3px;
+      padding: 5px;
     }
   }
 
   @media (max-width: 640px) {
-    html, body {
+    html {
+      height: auto;
+      min-height: 100%;
       overflow-y: auto;
+      overflow-x: hidden;
+    }
+    body {
+      height: auto;
+      min-height: 100vh;
+      min-height: 100dvh;
+      overflow-y: visible;
       overflow-x: hidden;
     }
     .topbar {
@@ -976,23 +1255,87 @@
       gap: 4px;
       font-size: 10.5px;
     }
+    .views-panel {
+      padding: 5px 4px;
+      gap: 5px 6px;
+    }
+    .views-cluster-row {
+      gap: 4px;
+    }
+    .face-card, .center-mode-card {
+      padding: 3px 3px;
+      border-radius: 7px;
+      gap: 2px;
+    }
+    .mini-grid {
+      grid-template-columns: repeat(4, 11.5px);
+      grid-template-rows: repeat(4, 11.5px);
+      gap: 1px;
+      padding: 1.5px;
+    }
+    .mini-cell {
+      font-size: 8px;
+    }
+    .center-preview-canvas {
+      width: 50px;
+      height: 50px;
+    }
+    .face-card-label, .center-mode-label {
+      font-size: 8.5px;
+      max-width: 56px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .dir-radio-group {
+      font-size: 9.5px;
+      padding: 1px 7px;
+      gap: 6px;
+    }
     .val-turn-previews {
       display: none;
     }
-    .stage {
+    .play-area {
+      flex: 1 0 auto;
+      display: flex;
       flex-direction: column;
-      min-height: 290px;
+      align-items: stretch;
+      background:
+        radial-gradient(circle at 50% 48%, rgba(255, 255, 255, 0.98) 0%, rgba(224, 242, 254, 0.58) 42%, rgba(224, 231, 255, 0.62) 76%, rgba(199, 210, 254, 0.55) 100%);
+    }
+    .stage {
+      flex: 1 1 auto;
+      height: auto;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 132px;
+      grid-template-rows: auto minmax(320px, 1fr) auto;
+      align-items: center;
+      min-height: 320px;
+    }
+    #paneLeft {
+      grid-column: 1 / -1;
+      grid-row: 1;
+      height: 165px;
+      min-height: 165px;
     }
     .pane-center {
-      flex: 1 1 auto;
-      min-height: 270px;
+      grid-column: 1;
+      grid-row: 2;
+      height: 100%;
+      min-height: 320px;
     }
-    .pane-side {
-      flex: 0 0 165px;
+    .bottombar {
+      grid-column: 2;
+      grid-row: 2;
+      width: 132px;
+      height: auto;
+      padding: 8px 5px;
+      gap: 6px;
+    }
+    #paneRight {
+      grid-column: 1 / -1;
+      grid-row: 3;
       height: 165px;
-      border-left: none;
-      border-right: none;
-      border-top: 1px solid rgba(99, 102, 241, 0.22);
+      min-height: 165px;
     }
     .pane-legend {
       top: 4px;
@@ -1001,27 +1344,41 @@
     .pane-legend-sub {
       display: none;
     }
-    .bottombar {
-      padding: 5px 6px;
-      gap: 4px;
-    }
     .ctrl-group {
-      padding: 3px 5px;
+      padding: 4px 4px;
       gap: 3px;
       flex-wrap: wrap;
       justify-content: center;
     }
     .ctrl-label {
-      font-size: 10px;
-      margin-right: 2px;
+      font-size: 9.5px;
+      margin-bottom: 1px;
     }
-    .view-btn, .slice-btn, .undo-btn {
-      padding: 5px 8px;
-      font-size: 11.5px;
+    .dpad-cross {
+      grid-template-columns: repeat(3, 31px);
+      grid-template-rows: repeat(3, 31px);
+      gap: 3px;
+      padding: 4px;
+      border-radius: 12px;
+    }
+    .dpad-center::after {
+      width: 10px;
+      height: 10px;
+    }
+    .view-btn, .slice-btn {
+      padding: 0;
+      font-size: 14px;
+    }
+    .undo-btn {
+      padding: 4px 6px;
+      font-size: 10.5px;
+      text-align: center;
     }
     .sel-badge {
-      font-size: 11px;
-      padding: 2px 6px;
+      font-size: 10px;
+      padding: 2px 5px;
+      text-align: center;
+      word-break: break-word;
     }
     .win-modal, .help-modal {
       padding: 16px 14px;
@@ -1218,60 +1575,64 @@
 
 <div class="views-panel hidden" id="viewsPanel"></div>
 
-<div class="stage">
-  <div class="cube-pane pane-side hidden" id="paneLeft">
-    <div class="pane-legend">
-      <div class="pane-legend-title" id="leftLegendTitle">🔄 Hidden side faces</div>
-      <div class="pane-legend-sub" id="leftLegendSub">Shows the 2 rear sides not visible at the front</div>
+<div class="play-area">
+  <div class="stage">
+    <div class="cube-pane pane-side hidden" id="paneLeft">
+      <div class="pane-legend">
+        <div class="pane-legend-title" id="leftLegendTitle">🔄 Hidden side faces</div>
+        <div class="pane-legend-sub" id="leftLegendSub">Shows the 2 rear sides not visible at the front</div>
+      </div>
+      <canvas id="cvLeft"></canvas>
     </div>
-    <canvas id="cvLeft"></canvas>
-  </div>
-  <div class="cube-pane pane-center"><canvas id="cvCenter"></canvas></div>
-  <div class="cube-pane pane-side hidden" id="paneRight">
-    <div class="pane-legend">
-      <div class="pane-legend-title" id="rightLegendTitle">🔃 Inverted view (Bottom on top)</div>
-      <div class="pane-legend-sub" id="rightLegendSub">Flips the cube upside down to see the bottom face</div>
+    <div class="cube-pane pane-center"><canvas id="cvCenter"></canvas></div>
+    <div class="cube-pane pane-side hidden" id="paneRight">
+      <div class="pane-legend">
+        <div class="pane-legend-title" id="rightLegendTitle">🔃 Inverted view (Bottom on top)</div>
+        <div class="pane-legend-sub" id="rightLegendSub">Flips the cube upside down to see the bottom face</div>
+      </div>
+      <canvas id="cvRight"></canvas>
     </div>
-    <canvas id="cvRight"></canvas>
-  </div>
-</div>
 
-<div class="bottombar">
-  <div class="ctrl-group">
-    <span class="ctrl-label" id="centerViewLabel">Center View:</span>
-    <button class="view-btn" id="btnViewUp">↑ Up</button>
-    <button class="view-btn" id="btnViewDown">↓ Down</button>
-    <button class="view-btn" id="btnViewLeft">← Left</button>
-    <button class="view-btn" id="btnViewRight">→ Right</button>
-  </div>
+    <div class="bottombar">
+      <div class="ctrl-group">
+        <span class="ctrl-label" id="centerViewLabel">Rotate Cube:</span>
+        <div class="dpad-cross" role="group" aria-label="Rotate Cube D-Pad">
+          <button class="view-btn dpad-up" id="btnViewUp" title="Up">▲</button>
+          <button class="view-btn dpad-left" id="btnViewLeft" title="Left">◀</button>
+          <div class="dpad-center" aria-hidden="true"></div>
+          <button class="view-btn dpad-right" id="btnViewRight" title="Right">▶</button>
+          <button class="view-btn dpad-down" id="btnViewDown" title="Down">▼</button>
+        </div>
+      </div>
 
-  <div class="ctrl-group">
-    <span class="ctrl-label" id="selTileLabel">Selected tile:</span>
-    <span class="sel-badge" id="selBadge">Click a cube tile</span>
-  </div>
+      <div class="ctrl-group">
+        <span class="ctrl-label" id="selTileLabel">Selected tile:</span>
+        <span class="sel-badge" id="selBadge">Click a cube tile</span>
+      </div>
 
-  <div class="ctrl-group">
-    <span class="ctrl-label" id="moveColLabel">Move Column:</span>
-    <button class="slice-btn dir-up" id="btnSliceUp" disabled>↑ Up</button>
-    <button class="slice-btn dir-down" id="btnSliceDown" disabled>↓ Down</button>
-  </div>
+      <div class="ctrl-group">
+        <span class="ctrl-label" id="moveSliceLabel">Move Row / Column:</span>
+        <div class="dpad-cross slice-dpad" role="group" aria-label="Move Row or Column D-Pad">
+          <button class="slice-btn dir-up dpad-up" id="btnSliceUp" title="Up" disabled>▲</button>
+          <button class="slice-btn dir-left dpad-left" id="btnSliceLeft" title="Left" disabled>◀</button>
+          <div class="dpad-center" aria-hidden="true"></div>
+          <button class="slice-btn dir-right dpad-right" id="btnSliceRight" title="Right" disabled>▶</button>
+          <button class="slice-btn dir-down dpad-down" id="btnSliceDown" title="Down" disabled>▼</button>
+        </div>
+      </div>
 
-  <div class="ctrl-group">
-    <span class="ctrl-label" id="moveRowLabel">Move Row:</span>
-    <button class="slice-btn dir-left" id="btnSliceLeft" disabled>← Left</button>
-    <button class="slice-btn dir-right" id="btnSliceRight" disabled>→ Right</button>
-  </div>
-
-  <div class="ctrl-group">
-    <button class="undo-btn" id="btnUndo" disabled>↩ Undo</button>
-    <select class="undo-select" id="undoCount" title="Select how many moves to undo (max 5)">
-      <option value="1">1</option>
-      <option value="2">2</option>
-      <option value="3">3</option>
-      <option value="4">4</option>
-      <option value="5">5</option>
-    </select>
-    <span class="ctrl-label" id="movesWordLabel" style="margin-left: 4px; margin-right: 0;">moves</span>
+      <div class="ctrl-group">
+        <button class="undo-btn" id="btnUndo" disabled>↩ Undo</button>
+        <select class="undo-select" id="undoCount" title="Select how many moves to undo (max 5)">
+          <option value="1">1</option>
+          <option value="2">2</option>
+          <option value="3">3</option>
+          <option value="4">4</option>
+          <option value="5">5</option>
+        </select>
+        <span class="ctrl-label" id="movesWordLabel" style="margin-left: 4px; margin-right: 0;">moves</span>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -1413,7 +1774,8 @@
       leftSub: "Shows the 2 rear sides not visible at the front",
       rightTitle: "🔃 Inverted view (Bottom on top)",
       rightSub: "Flips the cube upside down to see the bottom face",
-      centerView: "Center View:",
+      centerView: "🔄 Rotate Cube:",
+      moveSlice: "🎯 Move Row / Column:",
       up: "↑ Up",
       down: "↓ Down",
       left: "← Left",
@@ -1478,7 +1840,8 @@
       leftSub: "Muestra los 2 lados posteriores que no ves al frente",
       rightTitle: "🔃 Vista invertida (Base arriba)",
       rightSub: "Voltea el cubo al revés para ver la cara inferior",
-      centerView: "Vista Central:",
+      centerView: "🔄 Girar Cubo:",
+      moveSlice: "🎯 Mover Fila / Columna:",
       up: "↑ Arriba",
       down: "↓ Abajo",
       left: "← Izq",
@@ -1543,7 +1906,8 @@
       leftSub: "Zeigt die 2 hinteren Seiten, die vorne nicht sichtbar sind",
       rightTitle: "🔃 Umgekehrte Ansicht (Unten oben)",
       rightSub: "Dreht den Würfel auf den Kopf für die Unterseite",
-      centerView: "Mittelansicht:",
+      centerView: "🔄 Würfel drehen:",
+      moveSlice: "🎯 Reihe / Spalte bewegen:",
       up: "↑ Hoch",
       down: "↓ Runter",
       left: "← Links",
@@ -1595,7 +1959,8 @@
       leftSub: "Mostra i 2 lati posteriori non visibili davanti",
       rightTitle: "🔃 Vista capovolta (Base in alto)",
       rightSub: "Capovolge il cubo per vedere la faccia inferiore",
-      centerView: "Vista Centrale:",
+      centerView: "🔄 Ruota Cubo:",
+      moveSlice: "🎯 Muovi Riga / Colonna:",
       up: "↑ Su",
       down: "↓ Giù",
       left: "← Sinistra",
@@ -1647,7 +2012,8 @@
       leftSub: "显示正面看不到的后方 2 个侧面",
       rightTitle: "🔃 倒置视图（底面朝上）",
       rightSub: "翻转魔方以查看底面",
-      centerView: "中心视角:",
+      centerView: "🔄 旋转魔方:",
+      moveSlice: "🎯 移动行 / 列:",
       up: "↑ 上",
       down: "↓ 下",
       left: "← 左",
@@ -1691,7 +2057,7 @@
       scramble: "🔀 Mélanger", start: "▶ Démarrer", reset: "♻ Réinitialiser", showViews: "👁 Afficher vues", hideViews: "👁 Masquer vues",
       showHelper: "🧊 Cubes d'aide", hideHelper: "🧊 Masquer aide", leftTitle: "🔄 Faces latérales cachées",
       leftSub: "Affiche les 2 côtés arrière invisibles de face", rightTitle: "🔃 Vue inversée (Bas en haut)",
-      rightSub: "Retourne le cube pour voir la face inférieure", centerView: "Vue Centrale:", up: "↑ Haut", down: "↓ Bas",
+      rightSub: "Retourne le cube pour voir la face inférieure", centerView: "🔄 Tourner le Cube:", moveSlice: "🎯 Ligne / Colonne:", up: "↑ Haut", down: "↓ Bas",
       left: "← Gauche", right: "→ Droite", selectedTile: "Case sélectionnée:", clickTile: "Cliquez sur une case",
       moveCol: "Colonne:", moveRow: "Ligne:", undo: "↩ Annuler", moves: "coups", day: "jour", days: "jours",
       timerReady: "⏸ Appuyez sur Démarrer pour lancer le chrono", timerRunning: "⏱ En cours (toutes les 24h +1 jour)",
@@ -1708,7 +2074,7 @@
       scramble: "🔀 Embaralhar", start: "▶ Iniciar", reset: "♻ Reiniciar", showViews: "👁 Mostrar vistas", hideViews: "👁 Ocultar vistas",
       showHelper: "🧊 Cubos de ajuda", hideHelper: "🧊 Ocultar ajuda", leftTitle: "🔄 Faces laterais ocultas",
       leftSub: "Mostra os 2 lados posteriores ocultos", rightTitle: "🔃 Vista invertida (Base em cima)",
-      rightSub: "Vira o cubo para ver a face inferior", centerView: "Vista Central:", up: "↑ Cima", down: "↓ Baixo",
+      rightSub: "Vira o cubo para ver a face inferior", centerView: "🔄 Girar Cubo:", moveSlice: "🎯 Mover Linha / Coluna:", up: "↑ Cima", down: "↓ Baixo",
       left: "← Esq", right: "→ Dir", selectedTile: "Peça selecionada:", clickTile: "Clique em uma peça",
       moveCol: "Mover Coluna:", moveRow: "Mover Linha:", undo: "↩ Desfazer", moves: "movimentos", day: "dia", days: "dias",
       timerReady: "⏸ Pressione Iniciar para começar o tempo", timerRunning: "⏱ Em andamento (a cada 24h +1 dia)",
@@ -1725,7 +2091,7 @@
       scramble: "🔀 خلط", start: "▶ ابدأ", reset: "♻ إعادة ضبط", showViews: "👁 إظهار المناظر", hideViews: "👁 إخفاء المناظر",
       showHelper: "🧊 مكعبات مساعدة", hideHelper: "🧊 إخفاء المساعدة", leftTitle: "🔄 الأوجه الجانبية المخفية",
       leftSub: "يعرض الجانبين الخلفيين غير الظاهرين", rightTitle: "🔃 عرض مقلوب (الأسفل للأعلى)",
-      rightSub: "يقلب المكعب لرؤية الوجه السفلي", centerView: "العرض المركزي:", up: "↑ أعلى", down: "↓ أسفل",
+      rightSub: "يقلب المكعب لرؤية الوجه السفلي", centerView: "🔄 تدوير المكعب:", moveSlice: "🎯 تحريك صف / عمود:", up: "↑ أعلى", down: "↓ أسفل",
       left: "← يسار", right: "→ يمين", selectedTile: "المربع المحدد:", clickTile: "انقر على مربع",
       moveCol: "تحريك العمود:", moveRow: "تحريك الصف:", undo: "↩ تراجع", moves: "حركات", day: "يوم", days: "أيام",
       timerReady: "⏸ اضغط ابدأ لبدء المؤقت", timerRunning: "⏱ قيد التشغيل (كل 24 ساعة +1 يوم)",
@@ -1742,7 +2108,7 @@
       scramble: "🔀 Перемешать", start: "▶ Старт", reset: "♻ Сбросить", showViews: "👁 Виды", hideViews: "👁 Скрыть виды",
       showHelper: "🧊 Подсказки", hideHelper: "🧊 Скрыть подсказки", leftTitle: "🔄 Скрытые боковые грани",
       leftSub: "Показывает 2 задние стороны куба", rightTitle: "🔃 Перевёрнутый вид (Низ вверху)",
-      rightSub: "Переворачивает куб для просмотра низа", centerView: "Вид центра:", up: "↑ Вверх", down: "↓ Вниз",
+      rightSub: "Переворачивает куб для просмотра низа", centerView: "🔄 Вращать куб:", moveSlice: "🎯 Ряд / Столбец:", up: "↑ Вверх", down: "↓ Вниз",
       left: "← Влево", right: "→ Вправо", selectedTile: "Выбран квадрат:", clickTile: "Нажмите на квадрат",
       moveCol: "Столбец:", moveRow: "Строка:", undo: "↩ Отмена", moves: "ходов", day: "день", days: "дней",
       timerReady: "⏸ Нажмите Старт для запуска таймера", timerRunning: "⏱ Идёт отсчёт (каждые 24ч +1 день)",
@@ -1759,7 +2125,7 @@
       scramble: "🔀 シャッフル", start: "▶ 開始", reset: "♻ リセット", showViews: "👁 ビュー表示", hideViews: "👁 ビュー非表示",
       showHelper: "🧊 補助キューブ", hideHelper: "🧊 補助非表示", leftTitle: "🔄 隠れた側面",
       leftSub: "正面から見えない後ろの2面を表示", rightTitle: "🔃 反転ビュー（底面が上）",
-      rightSub: "キューブを反転して底面を表示", centerView: "中央視点:", up: "↑ 上", down: "↓ 下",
+      rightSub: "キューブを反転して底面を表示", centerView: "🔄 キューブを回転:", moveSlice: "🎯 行 / 列を動かす:", up: "↑ 上", down: "↓ 下",
       left: "← 左", right: "→ 右", selectedTile: "選択マス:", clickTile: "マスをクリック",
       moveCol: "列を動かす:", moveRow: "行を動かす:", undo: "↩ 元に戻す", moves: "手", day: "日", days: "日",
       timerReady: "⏸ 開始を押してタイマーを開始", timerRunning: "⏱ 計測中（24時間ごとに+1日）",
@@ -1776,7 +2142,7 @@
       scramble: "🔀 섞기", start: "▶ 시작", reset: "♻ 초기화", showViews: "👁 보기 표시", hideViews: "👁 보기 숨기기",
       showHelper: "🧊 보조 큐브", hideHelper: "🧊 보조 숨기기", leftTitle: "🔄 숨겨진 측면",
       leftSub: "앞에서 보이지 않는 뒤쪽 2면을 표시", rightTitle: "🔃 반전 보기 (아랫면이 위로)",
-      rightSub: "큐브를 뒤집어 아랫면을 표시", centerView: "중앙 보기:", up: "↑ 위", down: "↓ 아래",
+      rightSub: "큐브를 뒤집어 아랫면을 표시", centerView: "🔄 큐브 회전:", moveSlice: "🎯 행 / 열 이동:", up: "↑ 위", down: "↓ 아래",
       left: "← 왼쪽", right: "→ 오른쪽", selectedTile: "선택된 칸:", clickTile: "큐브 칸을 클릭하세요",
       moveCol: "열 이동:", moveRow: "행 이동:", undo: "↩ 실행 취소", moves: "회", day: "일", days: "일",
       timerReady: "⏸ 시작을 눌러 타이머를 시작하세요", timerRunning: "⏱ 진행 중 (24시간마다 +1일)",
@@ -1793,7 +2159,7 @@
       scramble: "🔀 घुमाएँ", start: "▶ शुरू करें", reset: "♻ रीसेट करें", showViews: "👁 दृश्य दिखाएँ", hideViews: "👁 दृश्य छुपाएँ",
       showHelper: "🧊 सहायक क्यूब", hideHelper: "🧊 सहायक छुपाएँ", leftTitle: "🔄 छिपी हुई पार्श्व सतहें",
       leftSub: "सामने से न दिखने वाले 2 पीछे के हिस्से", rightTitle: "🔃 उल्टा दृश्य (नीचे ऊपर)",
-      rightSub: "नीचे की सतह देखने के लिए उल्टा करें", centerView: "केंद्रीय दृश्य:", up: "↑ ऊपर", down: "↓ नीचे",
+      rightSub: "नीचे की सतह देखने के लिए उल्टा करें", centerView: "🔄 क्यूब घुमाएँ:", moveSlice: "🎯 पंक्ति / कॉलम:", up: "↑ ऊपर", down: "↓ नीचे",
       left: "← बाएँ", right: "→ दाएँ", selectedTile: "चयनित वर्ग:", clickTile: "किसी वर्ग पर क्लिक करें",
       moveCol: "कॉलम खिसकाएँ:", moveRow: "पंक्ति खिसकाएँ:", undo: "↩ पूर्ववत करें", moves: "चालें", day: "दिन", days: "दिन",
       timerReady: "⏸ टाइमर शुरू करने के लिए शुरू करें दबाएँ", timerRunning: "⏱ चल रहा है (हर 24 घंटे में +1 दिन)",
@@ -1810,7 +2176,7 @@
       scramble: "🔀 এলোমেলো করুন", start: "▶ শুরু", reset: "♻ রিসেট", showViews: "👁 ভিউ দেখান", hideViews: "👁 ভিউ লুকান",
       showHelper: "🧊 সহায়ক কিউব", hideHelper: "🧊 সহায়ক লুকান", leftTitle: "🔄 লুকানো পাশের তল",
       leftSub: "সামনে না দেখা পেছনের ২টি দিক", rightTitle: "🔃 উল্টানো দৃশ্য",
-      rightSub: "নিচের তল দেখতে কিউব উল্টান", centerView: "কেন্দ্রীয় ভিউ:", up: "↑ উপরে", down: "↓ নিচে",
+      rightSub: "নিচের তল দেখতে কিউব উল্টান", centerView: "🔄 কিউব ঘোরান:", moveSlice: "🎯 সারি / কলাম:", up: "↑ উপরে", down: "↓ নিচে",
       left: "← বামে", right: "→ ডানে", selectedTile: "নির্বাচিত ঘর:", clickTile: "একটি ঘরে ক্লিক করুন",
       moveCol: "কলাম সরান:", moveRow: "সারি সরান:", undo: "↩ পূর্বাবস্থা", moves: "চাল", day: "দিন", days: "দিন",
       timerReady: "⏸ সময় শুরু করতে শুরু চাপুন", timerRunning: "⏱ চলছে (প্রতি ২৪ ঘণ্টায় +১ দিন)",
@@ -1827,7 +2193,7 @@
       scramble: "🔀 Karıştır", start: "▶ Başlat", reset: "♻ Sıfırla", showViews: "👁 Görünümler", hideViews: "👁 Gizle",
       showHelper: "🧊 Yardımcı Küpler", hideHelper: "🧊 Yardımcıyı Gizle", leftTitle: "🔄 Gizli Yan Yüzler",
       leftSub: "Önden görünmeyen 2 arka yüzü gösterir", rightTitle: "🔃 Ters Görünüm",
-      rightSub: "Alt yüzü görmek için küpü çevirir", centerView: "Merkez Görünüm:", up: "↑ Yukarı", down: "↓ Aşağı",
+      rightSub: "Alt yüzü görmek için küpü çevirir", centerView: "🔄 Küpü Döndür:", moveSlice: "🎯 Satır / Sütun Taşı:", up: "↑ Yukarı", down: "↓ Aşağı",
       left: "← Sol", right: "→ Sağ", selectedTile: "Seçili Kare:", clickTile: "Bir kareye tıklayın",
       moveCol: "Sütunu Taşı:", moveRow: "Satırı Taşı:", undo: "↩ Geri Al", moves: "hamle", day: "gün", days: "gün",
       timerReady: "⏸ Süreyi başlatmak için Başlat'a basın", timerRunning: "⏱ Çalışıyor (her 24 saatte +1 gün)",
@@ -1844,7 +2210,7 @@
       scramble: "🔀 Trộn", start: "▶ Bắt đầu", reset: "♻ Đặt lại", showViews: "👁 Hiện góc nhìn", hideViews: "👁 Ẩn góc nhìn",
       showHelper: "🧊 Khối hỗ trợ", hideHelper: "🧊 Ẩn hỗ trợ", leftTitle: "🔄 Mặt bên bị khuất",
       leftSub: "Hiển thị 2 mặt sau không thấy ở trước", rightTitle: "🔃 Góc nhìn đảo ngược",
-      rightSub: "Lật ngược khối để xem mặt đáy", centerView: "Góc nhìn chính:", up: "↑ Lên", down: "↓ Xuống",
+      rightSub: "Lật ngược khối để xem mặt đáy", centerView: "🔄 Xoay Khối:", moveSlice: "🎯 Di chuyển Hàng / Cột:", up: "↑ Lên", down: "↓ Xuống",
       left: "← Trái", right: "→ Phải", selectedTile: "Ô đã chọn:", clickTile: "Nhấp vào một ô",
       moveCol: "Di chuyển cột:", moveRow: "Di chuyển hàng:", undo: "↩ Hoàn tác", moves: "bước", day: "ngày", days: "ngày",
       timerReady: "⏸ Nhấn Bắt đầu để chạy đồng hồ", timerRunning: "⏱ Đang chạy (mỗi 24 giờ +1 ngày)",
@@ -1861,7 +2227,7 @@
       scramble: "🔀 Mengen", start: "▶ Start", reset: "♻ Reset", showViews: "👁 Weergaven", hideViews: "👁 Verberg weergaven",
       showHelper: "🧊 Hulpkubussen", hideHelper: "🧊 Verberg hulp", leftTitle: "🔄 Verborgen zijvlakken",
       leftSub: "Toont de 2 achterste zijden", rightTitle: "🔃 Omgekeerd aanzicht",
-      rightSub: "Draait de kubus om voor de onderkant", centerView: "Centraal aanzicht:", up: "↑ Omhoog", down: "↓ Omlaag",
+      rightSub: "Draait de kubus om voor de onderkant", centerView: "🔄 Kubus draaien:", moveSlice: "🎯 Rij / Kolom:", up: "↑ Omhoog", down: "↓ Omlaag",
       left: "← Links", right: "→ Rechts", selectedTile: "Geselecteerd vak:", clickTile: "Klik op een vak",
       moveCol: "Kolom:", moveRow: "Rij:", undo: "↩ Ongedaan maken", moves: "zetten", day: "dag", days: "dagen",
       timerReady: "⏸ Druk op Start om de tijd te starten", timerRunning: "⏱ Actief (elke 24u +1 dag)",
@@ -1878,7 +2244,7 @@
       scramble: "🔀 Pomieszaj", start: "▶ Start", reset: "♻ Resetuj", showViews: "👁 Widoki", hideViews: "👁 Ukryj widoki",
       showHelper: "🧊 Kostki pomocy", hideHelper: "🧊 Ukryj pomoc", leftTitle: "🔄 Ukryte ściany boczne",
       leftSub: "Pokazuje 2 tylne ściany", rightTitle: "🔃 Widok odwrócony",
-      rightSub: "Obraca kostkę, by pokazać spód", centerView: "Widok centralny:", up: "↑ Góra", down: "↓ Dół",
+      rightSub: "Obraca kostkę, by pokazać spód", centerView: "🔄 Obróć kostkę:", moveSlice: "🎯 Wiersz / Kolumna:", up: "↑ Góra", down: "↓ Dół",
       left: "← Lewo", right: "→ Prawo", selectedTile: "Wybrane pole:", clickTile: "Kliknij pole kostki",
       moveCol: "Kolumna:", moveRow: "Wiersz:", undo: "↩ Cofnij", moves: "ruchów", day: "dzień", days: "dni",
       timerReady: "⏸ Naciśnij Start, aby uruchomić czas", timerRunning: "⏱ W toku (co 24h +1 dzień)",
@@ -1895,7 +2261,7 @@
       scramble: "🔀 Blanda", start: "▶ Starta", reset: "♻ Återställ", showViews: "👁 Visa vyer", hideViews: "👁 Dölj vyer",
       showHelper: "🧊 Hjälpkuber", hideHelper: "🧊 Dölj hjälp", leftTitle: "🔄 Dolda sidoytor",
       leftSub: "Visar de 2 bakre sidorna", rightTitle: "🔃 Inverterad vy",
-      rightSub: "Vänder kuben upp och ned", centerView: "Central vy:", up: "↑ Upp", down: "↓ Ner",
+      rightSub: "Vänder kuben upp och ned", centerView: "🔄 Rotera kub:", moveSlice: "🎯 Rad / Kolumn:", up: "↑ Upp", down: "↓ Ner",
       left: "← Vänster", right: "→ Höger", selectedTile: "Vald ruta:", clickTile: "Klicka på en ruta",
       moveCol: "Kolumn:", moveRow: "Rad:", undo: "↩ Ångra", moves: "drag", day: "dag", days: "dagar",
       timerReady: "⏸ Tryck Starta för att starta tiden", timerRunning: "⏱ Igång (var 24:e timme +1 dag)",
@@ -1912,7 +2278,7 @@
       scramble: "🔀 به هم زدن", start: "▶ شروع", reset: "♻ بازنشانی", showViews: "👁 نمایش نماها", hideViews: "👁 پنهان کردن",
       showHelper: "🧊 مکعب‌های راهنما", hideHelper: "🧊 پنهان کردن راهنما", leftTitle: "🔄 وجه‌های جانبی پنهان",
       leftSub: "نمایش ۲ وجه پشتی پنهان", rightTitle: "🔃 نمای وارونه",
-      rightSub: "برگرداندن مکعب برای دیدن پایین", centerView: "نمای مرکزی:", up: "↑ بالا", down: "↓ پایین",
+      rightSub: "برگرداندن مکعب برای دیدن پایین", centerView: "🔄 چرخش مکعب:", moveSlice: "🎯 حرکت ردیف / ستون:", up: "↑ بالا", down: "↓ پایین",
       left: "← چپ", right: "→ راست", selectedTile: "خانه انتخاب‌شده:", clickTile: "روی یک خانه کلیک کنید",
       moveCol: "ستون:", moveRow: "ردیف:", undo: "↩ واگرد", moves: "حرکت", day: "روز", days: "روز",
       timerReady: "⏸ برای شروع زمان، شروع را بزنید", timerRunning: "⏱ در حال اجرا (هر ۲۴ ساعت +۱ روز)",
@@ -1929,7 +2295,7 @@
       scramble: "🔀 สลับ", start: "▶ เริ่ม", reset: "♻ รีเซ็ต", showViews: "👁 แสดงมุมมอง", hideViews: "👁 ซ่อนมุมมอง",
       showHelper: "🧊 กล่องช่วยดู", hideHelper: "🧊 ซ่อนกล่องช่วยดู", leftTitle: "🔄 ด้านข้างที่ซ่อนอยู่",
       leftSub: "แสดง 2 ด้านหลังที่มองไม่เห็น", rightTitle: "🔃 มุมมองกลับหัว",
-      rightSub: "พลิกรูบิคเพื่อดูด้านล่าง", centerView: "มุมมองกลาง:", up: "↑ ขึ้น", down: "↓ ลง",
+      rightSub: "พลิกรูบิคเพื่อดูด้านล่าง", centerView: "🔄 หมุนลูกบาศก์:", moveSlice: "🎯 เลื่อนแถว / คอลัมน์:", up: "↑ ขึ้น", down: "↓ ลง",
       left: "← ซ้าย", right: "→ ขวา", selectedTile: "ช่องที่เลือก:", clickTile: "คลิกที่ช่องรูบิค",
       moveCol: "เลื่อนคอลัมน์:", moveRow: "เลื่อนแถว:", undo: "↩ เลิกทำ", moves: "ครั้ง", day: "วัน", days: "วัน",
       timerReady: "⏸ กด เริ่ม เพื่อเริ่มจับเวลา", timerRunning: "⏱ กำลังจับเวลา (ทุก 24 ชม. +1 วัน)",
@@ -1946,7 +2312,7 @@
       scramble: "🔀 Acak", start: "▶ Mulai", reset: "♻ Atur Ulang", showViews: "👁 Tampilan", hideViews: "👁 Sembunyikan",
       showHelper: "🧊 Kubus Bantu", hideHelper: "🧊 Sembunyikan Bantu", leftTitle: "🔄 Sisi Samping Tersembunyi",
       leftSub: "Menampilkan 2 sisi belakang", rightTitle: "🔃 Tampilan Terbalik",
-      rightSub: "Membalik kubus untuk melihat bawah", centerView: "Tampilan Tengah:", up: "↑ Atas", down: "↓ Bawah",
+      rightSub: "Membalik kubus untuk melihat bawah", centerView: "🔄 Putar Kubus:", moveSlice: "🎯 Geser Baris / Kolom:", up: "↑ Atas", down: "↓ Bawah",
       left: "← Kiri", right: "→ Kanan", selectedTile: "Kotak terpilih:", clickTile: "Klik kotak kubus",
       moveCol: "Geser Kolom:", moveRow: "Geser Baris:", undo: "↩ Urungkan", moves: "langkah", day: "hari", days: "hari",
       timerReady: "⏸ Tekan Mulai untuk memulai waktu", timerRunning: "⏱ Berjalan (tiap 24 jam +1 hari)",
@@ -1963,7 +2329,7 @@
       scramble: "🔀 Перемішати", start: "▶ Старт", reset: "♻ Скинути", showViews: "👁 Види", hideViews: "👁 Сховати види",
       showHelper: "🧊 Допоміжні куби", hideHelper: "🧊 Сховати допомогу", leftTitle: "🔄 Приховані бічні грані",
       leftSub: "Показує 2 задні сторони", rightTitle: "🔃 Перевернутий вигляд",
-      rightSub: "Перевертає куб для перегляду низу", centerView: "Центральний вид:", up: "↑ Вгору", down: "↓ Вниз",
+      rightSub: "Перевертає куб для перегляду низу", centerView: "🔄 Обертати куб:", moveSlice: "🎯 Рядок / Стовпець:", up: "↑ Вгору", down: "↓ Вниз",
       left: "← Вліво", right: "→ Вправо", selectedTile: "Обрана клітинка:", clickTile: "Натисніть на клітинку",
       moveCol: "Стовпець:", moveRow: "Рядок:", undo: "↩ Скасувати", moves: "ходів", day: "день", days: "днів",
       timerReady: "⏸ Натисніть Старт для запуску таймера", timerRunning: "⏱ Триває (кожні 24 год +1 день)",
@@ -1980,7 +2346,7 @@
       scramble: "🔀 Ανακάτεμα", start: "▶ Έναρξη", reset: "♻ Επαναφορά", showViews: "👁 Προβολές", hideViews: "👁 Απόκρυψη",
       showHelper: "🧊 Βοηθητικοί κύβοι", hideHelper: "🧊 Απόκρυψη βοήθειας", leftTitle: "🔄 Κρυφές πλευρικές όψεις",
       leftSub: "Εμφανίζει τις 2 πίσω πλευρές", rightTitle: "🔃 Ανεστραμμένη όψη",
-      rightSub: "Αναποδογυρίζει τον κύβο", centerView: "Κεντρική όψη:", up: "↑ Πάνω", down: "↓ Κάτω",
+      rightSub: "Αναποδογυρίζει τον κύβο", centerView: "🔄 Περιστροφή κύβου:", moveSlice: "🎯 Γραμμή / Στήλη:", up: "↑ Πάνω", down: "↓ Κάτω",
       left: "← Αριστερά", right: "→ Δεξιά", selectedTile: "Επιλεγμένο τετράγωνο:", clickTile: "Κάντε κλικ σε τετράγωνο",
       moveCol: "Στήλη:", moveRow: "Γραμμή:", undo: "↩ Αναίρεση", moves: "κινήσεις", day: "ημέρα", days: "ημέρες",
       timerReady: "⏸ Πατήστε Έναρξη για τον χρονοδιακόπτη", timerRunning: "⏱ Σε εξέλιξη (κάθε 24ω +1 ημέρα)",
@@ -1997,7 +2363,7 @@
       scramble: "🔀 ערבוב", start: "▶ התחל", reset: "♻ איפוס", showViews: "👁 הצג תצוגות", hideViews: "👁 הסתר תצוגות",
       showHelper: "🧊 קוביות עזר", hideHelper: "🧊 הסתר עזר", leftTitle: "🔄 פאות צד מוסתרות",
       leftSub: "מציג 2 צדדים אחוריים", rightTitle: "🔃 תצוגה הפוכה",
-      rightSub: "הופך את הקובייה להצגת התחתית", centerView: "תצוגה מרכזית:", up: "↑ למעלה", down: "↓ למטה",
+      rightSub: "הופך את הקובייה להצגת התחתית", centerView: "🔄 סובב קובייה:", moveSlice: "🎯 הזז שורה / עמודה:", up: "↑ למעלה", down: "↓ למטה",
       left: "← שמאלה", right: "→ ימינה", selectedTile: "משבצת נבחרת:", clickTile: "לחץ על משבצת",
       moveCol: "עמודה:", moveRow: "שורה:", undo: "↩ בטל", moves: "מהלכים", day: "יום", days: "ימים",
       timerReady: "⏸ לחץ התחל להפעלת השעון", timerRunning: "⏱ פועל (כל 24 שעות +1 יום)",
@@ -2014,7 +2380,7 @@
       scramble: "🔀 Bal balasahin", start: "▶ Simulan", reset: "♻ I-reset", showViews: "👁 Ipakita ang views", hideViews: "👁 Itago ang views",
       showHelper: "🧊 Tulong na cube", hideHelper: "🧊 Itago ang tulong", leftTitle: "🔄 Nakatagong gilid",
       leftSub: "Ipinapakita ang 2 likurang gilid", rightTitle: "🔃 Baligtad na tingin",
-      rightSub: "Binabaligtad ang cube para sa ibaba", centerView: "Gitnang Tingin:", up: "↑ Taas", down: "↓ Baba",
+      rightSub: "Binabaligtad ang cube para sa ibaba", centerView: "🔄 Ikutin ang Cube:", moveSlice: "🎯 Igalaw Hanay / Kolum:", up: "↑ Taas", down: "↓ Baba",
       left: "← Kaliwa", right: "→ Kanan", selectedTile: "Napiling parisukat:", clickTile: "I-click ang parisukat",
       moveCol: "Column:", moveRow: "Row:", undo: "↩ I-undo", moves: "galaw", day: "araw", days: "araw",
       timerReady: "⏸ Pindutin ang Simulan para mag-timer", timerRunning: "⏱ Tumatakbo (bawat 24h +1 araw)",
@@ -2344,23 +2710,26 @@
     document.getElementById('rightLegendSub').textContent = tr.rightSub;
 
     document.getElementById('centerViewLabel').textContent = tr.centerView;
-    document.getElementById('btnViewUp').textContent = tr.up;
-    document.getElementById('btnViewDown').textContent = tr.down;
-    document.getElementById('btnViewLeft').textContent = tr.left;
-    document.getElementById('btnViewRight').textContent = tr.right;
+    document.getElementById('btnViewUp').title = tr.up;
+    document.getElementById('btnViewDown').title = tr.down;
+    document.getElementById('btnViewLeft').title = tr.left;
+    document.getElementById('btnViewRight').title = tr.right;
 
     document.getElementById('selTileLabel').textContent = tr.selectedTile;
     if (!selectedTile) {
       document.getElementById('selBadge').textContent = tr.clickTile;
     }
 
-    document.getElementById('moveColLabel').textContent = tr.moveCol;
-    document.getElementById('btnSliceUp').textContent = tr.up;
-    document.getElementById('btnSliceDown').textContent = tr.down;
-
-    document.getElementById('moveRowLabel').textContent = tr.moveRow;
-    document.getElementById('btnSliceLeft').textContent = tr.left;
-    document.getElementById('btnSliceRight').textContent = tr.right;
+    const cleanCol = (tr.moveCol || '').replace(/[:：]\s*$/, '');
+    const cleanRow = (tr.moveRow || '').replace(/[:：]\s*$/, '');
+    const sliceLbl = document.getElementById('moveSliceLabel');
+    if (sliceLbl) {
+      sliceLbl.textContent = tr.moveSlice || `${cleanRow} / ${cleanCol}:`;
+    }
+    document.getElementById('btnSliceUp').title = `${cleanCol} · ${tr.up}`;
+    document.getElementById('btnSliceDown').title = `${cleanCol} · ${tr.down}`;
+    document.getElementById('btnSliceLeft').title = `${cleanRow} · ${tr.left}`;
+    document.getElementById('btnSliceRight').title = `${cleanRow} · ${tr.right}`;
 
     document.getElementById('btnUndo').textContent = tr.undo;
     document.getElementById('movesWordLabel').textContent = tr.moves;
@@ -4435,10 +4804,13 @@
       if (dCard) {
         dCard.classList.toggle('active-mode', activePreviewSelection.kind === 'down' && activePreviewSelection.step === s);
       }
+      const isCompact = window.innerWidth <= 900;
+      const fullVertTxt = isEs
+        ? `${s}× ${vWord} (${s} ${s === 1 ? 'vez' : 'veces'})`
+        : `${s}× ${vWord} (${s} ${s === 1 ? 'press' : 'presses'})`;
       if (dLbl) {
-        dLbl.textContent = isEs
-          ? `${s}× ${vWord} (${s} ${s === 1 ? 'vez' : 'veces'})`
-          : `${s}× ${vWord} (${s} ${s === 1 ? 'press' : 'presses'})`;
+        dLbl.textContent = isCompact ? `${s}× ${vWord}` : fullVertTxt;
+        dLbl.title = fullVertTxt;
       }
 
       const rCard = document.getElementById('rightPreviewCard_' + s);
@@ -4446,10 +4818,12 @@
       if (rCard) {
         rCard.classList.toggle('active-mode', activePreviewSelection.kind === 'right' && activePreviewSelection.step === s);
       }
+      const fullHorizTxt = isEs
+        ? `${s}× ${hWord} (${s} ${s === 1 ? 'vez' : 'veces'})`
+        : `${s}× ${hWord} (${s} ${s === 1 ? 'press' : 'presses'})`;
       if (rLbl) {
-        rLbl.textContent = isEs
-          ? `${s}× ${hWord} (${s} ${s === 1 ? 'vez' : 'veces'})`
-          : `${s}× ${hWord} (${s} ${s === 1 ? 'press' : 'presses'})`;
+        rLbl.textContent = isCompact ? `${s}× ${hWord}` : fullHorizTxt;
+        rLbl.title = fullHorizTxt;
       }
     }
   }
@@ -4468,7 +4842,7 @@
     const panel = document.getElementById('viewsPanel');
     panel.innerHTML = '';
 
-    // Izquierda: radio button Down / Up + 3 previsualizaciones (1x, 2x, 3x)
+    // 1. Cluster izquierdo (en escritorio va a la izq, en móvil arriba izq): Down / Up + 3 previsualizaciones
     const leftCluster = document.createElement('div');
     leftCluster.className = 'views-cluster';
     leftCluster.id = 'viewsLeftCluster';
@@ -4510,7 +4884,7 @@
     leftCluster.appendChild(leftCardsRow);
     panel.appendChild(leftCluster);
 
-    // Centro: las 6 caras
+    // 2. Cluster de las 6 caras (en escritorio va al centro, en móvil pasa abajo como 2da fila vía CSS order)
     const facesCluster = document.createElement('div');
     facesCluster.className = 'views-cluster';
     facesCluster.id = 'viewsFacesCluster';
@@ -4543,7 +4917,7 @@
     facesCluster.appendChild(facesRow);
     panel.appendChild(facesCluster);
 
-    // Derecha: radio button Left / Right + 3 previsualizaciones (1x, 2x, 3x)
+    // 3. Cluster derecho (en escritorio va a la der, en móvil arriba der): Left / Right + 3 previsualizaciones
     const rightCluster = document.createElement('div');
     rightCluster.className = 'views-cluster';
     rightCluster.id = 'viewsRightCluster';
@@ -4865,7 +5239,7 @@
     if (!selectedTile || !selectedTile.cubie.stickers[selectedTile.face]) {
       selectedTile = null;
       badge.innerHTML = t().clickTile;
-      badge.style.borderColor = '#3f465e';
+      badge.style.borderColor = '#cbd5e1';
       btnUp.disabled = true;
       btnDown.disabled = true;
       btnLeft.disabled = true;
@@ -5596,13 +5970,15 @@
   document.getElementById('btnToggleViews').addEventListener('click', (e) => {
     const panel = document.getElementById('viewsPanel');
     const isHidden = panel.classList.toggle('hidden');
-    e.currentTarget.textContent = isHidden ? '👁 Mostrar vistas' : '👁 Ocultar vistas';
+    const tr = t();
+    e.currentTarget.textContent = isHidden ? tr.showViews : tr.hideViews;
   });
 
   document.getElementById('btnToggleSideCubes').addEventListener('click', (e) => {
     const isHidden = paneLeft.classList.toggle('hidden');
     paneRight.classList.toggle('hidden', isHidden);
-    e.currentTarget.textContent = isHidden ? '🧊 Mostrar cuadros de ayuda' : '🧊 Ocultar cuadros de ayuda';
+    const tr = t();
+    e.currentTarget.textContent = isHidden ? tr.showHelper : tr.hideHelper;
   });
 
   document.getElementById('btnViewUp').addEventListener('click', viewUp);

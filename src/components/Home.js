@@ -22,16 +22,13 @@ function Home() {
 
   return (
     <div>
-      <h1>Welcome to the Portfolio of Jorge Cardona</h1>
-      <p>Please select an item from the menu to explore the portfolio, or try the interactive Rubik Matrix below.</p>
-
-      <div id="rubik_matrix" style={{ margin: '20px auto', maxWidth: '1400px' }}>
-        <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'flex-end', gap: '10px', marginBottom: '8px' }}>
+      <div id="rubik_matrix" className="rubik-section-fullbleed">
+        <div className="rubik-toolbar-actions">
           <button
             type="button"
             onClick={handleFullScreen}
             style={{
-              padding: '8px 14px',
+              padding: '7px 14px',
               backgroundColor: '#4338ca',
               color: '#f8fafc',
               borderRadius: '8px',
@@ -49,7 +46,7 @@ function Home() {
             rel="noopener noreferrer"
             style={{
               display: 'inline-block',
-              padding: '8px 14px',
+              padding: '7px 14px',
               backgroundColor: '#1f2538',
               color: '#f8fafc',
               textDecoration: 'none',
