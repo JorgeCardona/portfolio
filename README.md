@@ -187,18 +187,25 @@ Visit this URL in your browser to ensure that the application has been deployed 
 
 If your changes do not automatically reflect on the live site, you can manually configure and trigger the deployment workflow by following these steps:
 
-a. **Update Pages Build Source:**
+
+### a. Build and Push to the `gh-pages` Branch
+Run the deployment script locally from your project's root directory to compile the latest build and push it to the `gh-pages` branch:
+```bash
+npm run deploy
+```
+
+b. **Update Pages Build Source:**
 * Navigate to your repository's Pages settings: [https://github.com/JorgeCardona/portfolio/settings/pages](https://github.com/JorgeCardona/portfolio/settings/pages)
 * Under the **Build and deployment** section, locate the **Source** dropdown menu.
 * Change the selection from **Deploy from a branch** to **GitHub Actions**.
 
 
-b. **Re-run the Deployment Workflow:**
+c. **Re-run the Deployment Workflow:**
 * Go to the **Actions** tab of your repository: [https://github.com/JorgeCardona/portfolio/actions](https://github.com/JorgeCardona/portfolio/actions)
 * Click on the most recent workflow run from the list.
 * In the upper-right corner of the workflow summary page, click **Re-run all jobs** to manually trigger a fresh build and deployment.
 
 
-c. **Verify the Live Updates:**
+d. **Verify the Live Updates:**
 * Wait for all workflow jobs to complete successfully (indicated by a green checkmark).
 * Visit [https://jorgecardona.github.io/portfolio/](https://jorgecardona.github.io/portfolio/) to confirm that your latest changes are live. *(Note: You may need to perform a hard refresh—`Ctrl + Shift + R` or `Cmd + Shift + R`—to clear your browser cache).*
