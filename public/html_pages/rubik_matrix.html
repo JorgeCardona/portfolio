@@ -934,6 +934,53 @@
   #fireworksCanvas.active {
     display: block;
   }
+  
+  .win-modal.super-genius {
+    border: 2.5px solid #fbbf24;
+    background: radial-gradient(circle at 50% 0%, rgba(251, 191, 36, 0.22), transparent 58%),
+                linear-gradient(155deg, #241b4b 0%, #14182b 52%, #0f172a 100%);
+    box-shadow: 0 22px 60px rgba(0, 0, 0, 0.72), 0 0 42px rgba(251, 191, 36, 0.45), 0 0 18px rgba(56, 189, 248, 0.35);
+  }
+  .win-genius-badge {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin: 0 auto 10px;
+    padding: 5px 14px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #f59e0b 0%, #eab308 50%, #f97316 100%);
+    color: #0f172a;
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    box-shadow: 0 4px 16px rgba(245, 158, 11, 0.45);
+  }
+  .win-modal.super-genius .win-genius-badge {
+    display: inline-flex;
+  }
+  .win-modal.super-genius .win-title {
+    color: #fde047;
+    font-size: 21px;
+    text-shadow: 0 2px 12px rgba(250, 204, 21, 0.35);
+  }
+  .win-effort-msg {
+    display: none;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #bae6fd;
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(125, 211, 252, 0.35);
+    border-radius: 10px;
+    padding: 8px 12px;
+    margin: 0 auto 12px;
+    line-height: 1.45;
+  }
+  .win-modal.super-genius .win-effort-msg {
+    display: block;
+  }
+
   .win-modal {
     position: relative;
     z-index: 2000005;
@@ -1588,9 +1635,11 @@
 <div class="scramble-toast" id="scrambleToast" aria-live="polite"></div>
 <canvas id="fireworksCanvas"></canvas>
 <div class="win-modal-backdrop" id="winModal">
-  <div class="win-modal">
-    <div class="win-emojis">🎆 💣 🎉 🏆 🎇</div>
+  <div class="win-modal" id="winModalCard">
+    <div class="win-emojis" id="winEmojis">🎆 💣 🎉 🏆 🎇</div>
+    <div class="win-genius-badge" id="winGeniusBadge">👑 0 ASISTENCIAS · MENTE BRILLANTE 🧠</div>
     <div class="win-title" id="winTitle">You have successfully completed the game!</div>
+    <div class="win-effort-msg" id="winEffortMsg"></div>
     <div class="win-sub" id="winSub"></div>
     <div class="win-options">
       <div class="win-opt-box">
@@ -4427,26 +4476,57 @@
     const mainThemeSel = document.getElementById('themeSelect');
     const mainScrSel = document.getElementById('scrambleCount');
 
+    const wCard = document.getElementById('winModalCard');
     const wEmojis = winModal.querySelector('.win-emojis');
+    const wBadge = document.getElementById('winGeniusBadge');
+    const wEffort = document.getElementById('winEffortMsg');
     const assistRatio = playerMoveCount > 0 ? (assistedMoveCount / playerMoveCount) : 0;
     const exceededAssistThreshold = assistRatio > 0.29;
+    const isZeroAssistGenius = celebrate && !exceededAssistThreshold && (assistedMoveCount === 0);
     const showCelebration = celebrate && !exceededAssistThreshold;
     const sessionCompletedMsg = "Session Completed · Start a new game";
+    const isEs = currentLang === 'es';
+
+    if (wCard) {
+      wCard.classList.toggle('super-genius', isZeroAssistGenius);
+    }
 
     if (wEmojis) {
       wEmojis.style.display = showCelebration ? '' : 'none';
+      if (isZeroAssistGenius) {
+        wEmojis.textContent = "👑 🧠 🔥 🏆 🚀 💎 🎆";
+      } else {
+        wEmojis.textContent = "🎆 💣 🎉 🏆 🎇";
+      }
     }
+
+    if (wBadge) {
+      wBadge.textContent = isEs
+        ? "👑 0 ASISTENCIAS · MENTE BRILLANTE 🧠"
+        : "👑 0 ASSISTS · PURE GENIUS MIND 🧠";
+    }
+
+    if (wEffort) {
+      wEffort.textContent = isEs
+        ? "🌟 ¡Eres un verdadero genio! Lo lograste 100% con tu propio esfuerzo, ingenio y sin ninguna ayuda. ¡Hazaña legendaria! 💪🔥"
+        : "🌟 You are a true genius! You solved it 100% through your own effort, skill, and zero assistance. Legendary feat! 💪🔥";
+    }
+
     if (wTitle) {
       if (exceededAssistThreshold) {
         wTitle.textContent = sessionCompletedMsg;
+      } else if (isZeroAssistGenius) {
+        wTitle.textContent = isEs
+          ? "🏆 ¡ERES UN GENIO ABSOLUTO! ¡VICTORIA LEGENDARIA! 🏆"
+          : "🏆 YOU ARE A PURE GENIUS! LEGENDARY VICTORY! 🏆";
       } else {
         wTitle.textContent = celebrate
-          ? (tr.winTitle || (currentLang === 'es' ? "¡Has completado con éxito el juego!" : LANG_PACKS.en.winTitle))
+          ? (tr.winTitle || (isEs ? "¡Has completado con éxito el juego!" : LANG_PACKS.en.winTitle))
           : sessionCompletedMsg;
       }
     }
+
     if (wSub) {
-      const isEs = currentLang === 'es';
       const pct = playerMoveCount > 0 ? Math.round((assistedMoveCount / playerMoveCount) * 100) : 0;
       const assistLabel = isEs
         ? `Asistencias totales: ${assistedMoveCount} (${pct}%)`
@@ -4483,9 +4563,10 @@
     }
 
     winModal.classList.add('open');
+    const isZeroAssistCeleb = celebrate && (assistedMoveCount === 0);
     if (celebrate) {
       fwCanvas.classList.add('active');
-      fwStopTime = performance.now() + 4500;
+      fwStopTime = performance.now() + (isZeroAssistCeleb ? 7000 : 4500);
 
       const dpr = window.devicePixelRatio || 1;
       const cx = window.innerWidth * 0.5 * dpr;
@@ -4493,6 +4574,11 @@
       spawnCelebrationBurst(cx, cy, true);
       spawnCelebrationBurst(cx * 0.6, cy * 0.8, false);
       spawnCelebrationBurst(cx * 1.4, cy * 0.8, true);
+      if (isZeroAssistCeleb) {
+        spawnCelebrationBurst(cx * 0.35, cy * 0.55, true);
+        spawnCelebrationBurst(cx * 1.65, cy * 0.55, true);
+        spawnCelebrationBurst(cx, cy * 0.35, true);
+      }
 
       if (!fwRafId) {
         fwRafId = requestAnimationFrame(loopFireworks);
@@ -4511,6 +4597,8 @@
   // =========================================================================
   let timerRunning = false;
   let timerFinished = false;
+  let waitingForFirstPlayerMove = false;
+  let scrambleToastActive = false;
   let elapsedMs = 0;
   let lastTickPerf = null;
 
@@ -4614,16 +4702,33 @@
       elStatus.textContent = tr.timerFinished;
     } else if (timerRunning) {
       elStatus.textContent = tr.timerRunning;
+    } else if (waitingForFirstPlayerMove) {
+      elStatus.textContent = currentLang === 'es'
+        ? (scrambleToastActive ? '⏳ Espera el mensaje y haz tu primer movimiento...' : '🎯 Haz tu primer movimiento para iniciar el reloj')
+        : (scrambleToastActive ? '⏳ Wait for the message and make your first move...' : '🎯 Make your first move to start the clock');
     } else {
       elStatus.textContent = tr.timerReady;
     }
   }
 
-  function startTimer() {
+  function armTimerForFirstMove() {
     if (timerFinished) {
       elapsedMs = 0;
       timerFinished = false;
     }
+    if (!timerRunning) {
+      waitingForFirstPlayerMove = true;
+      startMusicOnGameplayStart();
+      updateTimerDisplay();
+    }
+  }
+
+  function startTimerNow() {
+    if (timerFinished) {
+      elapsedMs = 0;
+      timerFinished = false;
+    }
+    waitingForFirstPlayerMove = false;
     if (!timerRunning) {
       timerRunning = true;
       lastTickPerf = performance.now();
@@ -4632,12 +4737,17 @@
     }
   }
 
+  function startTimer() {
+    startTimerNow();
+  }
+
   function resetTimer() {
     if (timerRunning && lastTickPerf !== null) {
       elapsedMs += Math.max(0, performance.now() - lastTickPerf);
     }
     timerRunning = false;
     timerFinished = false;
+    waitingForFirstPlayerMove = false;
     elapsedMs = 0;
     lastTickPerf = null;
     updateTimerDisplay();
@@ -5091,12 +5201,12 @@
   function enqueueMove(code, fast = false) {
     const def = MOVE_DEFS[code];
     if (!def) return;
+    if (!fast && (pendingScrambleStartTimer || scrambleToastActive)) return;
     if (!fast) {
       canTriggerVictory = true;
-    }
-    if (!timerRunning) {
-      timerFinished = false;
-      startTimer();
+      if (!timerRunning) {
+        startTimerNow();
+      }
     }
     moveQueue.push({ ...def, speed: fast ? 0.08 : 0.042 });
   }
@@ -5744,6 +5854,7 @@
   // hacia Arriba ('up'), Abajo ('down'), Izquierda ('left') o Derecha ('right') en la pantalla.
   function moveSelectedSlice(direction) {
     if (layerAnim || moveQueue.length > 0) return;
+    if (pendingScrambleStartTimer || scrambleToastActive) return;
 
     if (assistSuggestionActive && suggestedMove) {
       const liveVis = resolveSuggestionScreenDirection(suggestedMove);
@@ -5751,8 +5862,7 @@
       if (direction !== expectedDir) return;
 
       if (!timerRunning) {
-        timerFinished = false;
-        startTimer();
+        startTimerNow();
       }
       canTriggerVictory = true;
       moveQueue.push({
@@ -5786,8 +5896,7 @@
     }
 
     if (!timerRunning) {
-      timerFinished = false;
-      startTimer();
+      startTimerNow();
     }
     canTriggerVictory = true;
     moveQueue.push({
@@ -6248,9 +6357,8 @@
         const hasMoreScramble = moveQueue.some(m => m && m.isScramble);
         if (finishedScrambleMove && pendingScrambleStartTimer && !hasMoreScramble) {
           pendingScrambleStartTimer = false;
-          startTimer();
-          updateTimerDisplay();
           showScrambleGoToast();
+          armTimerForFirstMove();
         }
       }
     }
@@ -6340,7 +6448,7 @@
     if (isCubeCurrentlySolved() && playerMoveCount === 0 && moveHistory.length === 0) {
       scrambleRandomly();
     }
-    startTimer();
+    armTimerForFirstMove();
   });
 
   document.getElementById('btnWinClose').addEventListener('click', closeWinCelebration);
@@ -6821,14 +6929,18 @@
     if (!el) return;
     if (scrambleToastTimer) { clearTimeout(scrambleToastTimer); scrambleToastTimer = null; }
     if (scrambleToastHideTimer) { clearTimeout(scrambleToastHideTimer); scrambleToastHideTimer = null; }
+    scrambleToastActive = true;
     el.textContent = SCRAMBLE_GO_MSGS[currentLang] || SCRAMBLE_GO_MSGS.en;
     el.classList.remove('hiding');
     el.classList.add('show');
+    updateTimerDisplay();
     scrambleToastTimer = setTimeout(() => {
       el.classList.remove('show');
       el.classList.add('hiding');
       scrambleToastHideTimer = setTimeout(() => {
         el.classList.remove('hiding');
+        scrambleToastActive = false;
+        updateTimerDisplay();
       }, 560);
     }, 2200);
   }
