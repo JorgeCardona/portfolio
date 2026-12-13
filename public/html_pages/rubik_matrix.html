@@ -800,6 +800,115 @@
     border-color: #64748b;
     color: #f8fafc;
   }
+  
+  /* MODO ASISTENCIA */
+  button.assist-btn {
+    background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);
+    border-color: #38bdf8;
+    color: #ffffff;
+    box-shadow: 0 3px 12px rgba(14, 165, 233, 0.32);
+  }
+  button.assist-btn:hover:not(:disabled) {
+    background: linear-gradient(135deg, #38bdf8 0%, #1d4ed8 100%);
+    border-color: #7dd3fc;
+  }
+  button.assist-btn.active {
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    border-color: #fde68a;
+    box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.35), 0 4px 14px rgba(217, 119, 6, 0.45);
+  }
+  button:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+    transform: none !important;
+  }
+  .assist-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 15, 28, 0.72);
+    backdrop-filter: blur(6px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 2000020;
+    padding: 16px;
+  }
+  .assist-modal-backdrop.open {
+    display: flex;
+  }
+  .assist-modal {
+    background: linear-gradient(160deg, #1e253b 0%, #131829 100%);
+    color: #f8fafc;
+    border: 1.5px solid rgba(56, 189, 248, 0.55);
+    border-radius: 18px;
+    max-width: 390px;
+    width: 100%;
+    padding: 24px 22px 20px;
+    text-align: center;
+    box-shadow: 0 22px 54px rgba(2, 6, 23, 0.65), 0 0 30px rgba(56, 189, 248, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    animation: winPopIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .assist-modal-icon {
+    width: 52px;
+    height: 52px;
+    margin: 0 auto 12px;
+    border-radius: 15px;
+    background: linear-gradient(135deg, rgba(14, 165, 233, 0.25), rgba(99, 102, 241, 0.28));
+    border: 1px solid rgba(125, 211, 252, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    box-shadow: 0 6px 18px rgba(14, 165, 233, 0.22);
+  }
+  .assist-modal-title {
+    font-size: 18px;
+    font-weight: 800;
+    color: #f1f5f9;
+    margin-bottom: 6px;
+    letter-spacing: 0.2px;
+  }
+  .assist-modal-sub {
+    font-size: 13px;
+    color: #94a3b8;
+    margin-bottom: 18px;
+    line-height: 1.45;
+  }
+  .assist-modal-actions {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+  }
+  .assist-choice-btn {
+    min-width: 108px;
+    padding: 9px 18px;
+    font-size: 14px;
+    font-weight: 800;
+    border-radius: 10px;
+    transition: transform 0.12s, box-shadow 0.16s, background 0.16s, border-color 0.16s;
+  }
+  .assist-choice-yes {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    border: 2px solid #6ee7b7;
+    color: #ffffff;
+    box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+  }
+  .assist-choice-yes:focus,
+  .assist-choice-yes.is-focused {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.75), 0 0 18px rgba(16, 185, 129, 0.65);
+    transform: translateY(-1px) scale(1.03);
+  }
+  .assist-choice-no {
+    background: linear-gradient(180deg, #334155 0%, #1e293b 100%);
+    border: 1.5px solid #64748b;
+    color: #e2e8f0;
+  }
+  .assist-choice-no:focus {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(148, 163, 184, 0.55);
+  }
+
   .win-modal-backdrop {
     position: fixed;
     inset: 0;
@@ -1438,6 +1547,7 @@
     </div>
     <button class="success" id="btnStart">▶ Start</button>
     <button class="success" id="btnReset">♻ Reset Solved</button>
+    <button class="assist-btn" id="btnAssist" disabled>🧭 Asistencia</button>
     <button id="btnToggleViews">👁 Hide views</button>
     <button id="btnToggleSideCubes" id-tip="side">🧊 Show helper cubes</button>
     <div class="lang-group">
@@ -1522,6 +1632,18 @@
     <div class="help-modal-body" id="helpBody"></div>
     <div class="help-modal-footer">
       <button class="primary" id="btnOkHelp">OK</button>
+    </div>
+  </div>
+</div>
+
+<div class="assist-modal-backdrop" id="assistModal" role="dialog" aria-modal="true" aria-labelledby="assistModalTitle">
+  <div class="assist-modal">
+    <div class="assist-modal-icon">🧭</div>
+    <div class="assist-modal-title" id="assistModalTitle">¿Mostrar movimiento?</div>
+    <div class="assist-modal-sub" id="assistModalSub">Se destacará únicamente la fila o columna del siguiente paso óptimo.</div>
+    <div class="assist-modal-actions">
+      <button type="button" class="assist-choice-btn assist-choice-yes is-focused" id="btnAssistYes">Sí</button>
+      <button type="button" class="assist-choice-btn assist-choice-no" id="btnAssistNo">No</button>
     </div>
   </div>
 </div>
@@ -2841,6 +2963,11 @@
     updateSelectionUI();
     updateTimerDisplay();
     updateMusicButtonLabel();
+    const btnAssistEl = document.getElementById('btnAssist');
+    if (btnAssistEl) {
+      btnAssistEl.textContent = currentLang === 'es' ? '🧭 Asistencia' : '🧭 Assist';
+    }
+    updateAssistButtonState();
     const shareBtn = document.getElementById('btnWinShare');
     if (shareBtn) {
       shareBtn.textContent = currentLang === 'es' ? '🔗 Compartir sitio' : '🔗 Share site';
@@ -2926,6 +3053,263 @@
   let layerAnim = null; // { axis, layers, dir, progress, isUndo }
   let moveQueue = [];
   let moveHistory = [];
+  // =========================================================================
+  // MODO ASISTENCIA: ESTADO, RESOLUTOR ÓPTIMO, BLOQUEO ESTRICTO Y CONTEO
+  // =========================================================================
+  let solutionStack = []; // Pila de movimientos inversos exactos desde el estado resuelto
+  let assistModeActive = false;
+  let assistSuggestionActive = false;
+  let suggestedMove = null; // { axis, layerCoord, dir, repCubie, repFace, screenDir }
+  let assistedMoveCount = 0;
+  let assistedStateSignatures = new Set(); // Registra estados donde se activó o marcó ayuda asistida
+  let currentPromptIsRepeat = false;
+
+  function getCubeStateSignature() {
+    // Firma determinista de la configuración actual de los 56 cubitos (posición + color/fruta por cara)
+    const entries = [];
+    for (const c of cubies) {
+      const pKey = `${c.pos[0]},${c.pos[1]},${c.pos[2]}`;
+      const sKeys = Object.keys(c.stickers).sort().map(f => `${f}:${c.stickers[f].face}-${c.stickers[f].fruit}`).join('|');
+      entries.push(`${pKey}=${sKeys}`);
+    }
+    entries.sort();
+    return entries.join(';');
+  }
+
+  function areMovesOpposite(a, b) {
+    if (!a || !b) return false;
+    return a.axis === b.axis &&
+      a.layers.length === b.layers.length &&
+      Math.abs(a.layers[0] - b.layers[0]) < 0.01 &&
+      a.dir === -b.dir;
+  }
+
+  function areMovesSame(a, b) {
+    if (!a || !b) return false;
+    return a.axis === b.axis &&
+      a.layers.length === b.layers.length &&
+      Math.abs(a.layers[0] - b.layers[0]) < 0.01 &&
+      a.dir === b.dir;
+  }
+
+  function recordExecutedMoveForSolver(def) {
+    // Mantiene la pila de solución óptima siempre sincronizada y simplificada (cancela pares opuestos y 4 giros iguales)
+    const moveObj = { axis: def.axis, layers: [...def.layers], dir: def.dir };
+    if (isCubeCurrentlySolved()) {
+      solutionStack = [];
+      return;
+    }
+    const top = solutionStack[solutionStack.length - 1];
+    if (top && areMovesSame(top, moveObj)) {
+      // Ejecutar el movimiento que la pila pedía deshacer -> avanza un paso hacia la solución
+      solutionStack.pop();
+    } else if (
+      solutionStack.length >= 2 &&
+      areMovesOpposite(solutionStack[solutionStack.length - 1], moveObj) &&
+      areMovesOpposite(solutionStack[solutionStack.length - 2], moveObj)
+    ) {
+      // 3 giros en contra equivalen a 1 giro a favor (optimización de ciclo de 4)
+      solutionStack.pop();
+      solutionStack.pop();
+    } else {
+      // Apilar el inverso del movimiento realizado
+      solutionStack.push({ axis: def.axis, layers: [...def.layers], dir: -def.dir });
+    }
+  }
+
+  function hasPendingMovesToSolve() {
+    if (cubies.length === 0) return false;
+    return !isCubeCurrentlySolved();
+  }
+
+  function updateAssistButtonState() {
+    const btnAssist = document.getElementById('btnAssist');
+    if (!btnAssist) return;
+    const pending = hasPendingMovesToSolve();
+    btnAssist.disabled = !pending;
+    btnAssist.classList.toggle('active', assistModeActive && pending);
+    if (!pending && (assistModeActive || assistSuggestionActive)) {
+      assistModeActive = false;
+      assistSuggestionActive = false;
+      suggestedMove = null;
+      closeAssistModal();
+    }
+  }
+
+  function computeOptimalNextMove() {
+    if (!hasPendingMovesToSolve()) return null;
+
+    // 1. Usar la pila inversa simplificada (camino óptimo garantizado)
+    if (solutionStack.length > 0) {
+      const next = solutionStack[solutionStack.length - 1];
+      return { axis: next.axis, layerCoord: next.layers[0], dir: next.dir };
+    }
+
+    // 2. Respaldo heurístico de 1 paso si se llegara a un estado sin historial previo
+    let bestMove = null;
+    let bestScore = -1;
+    const keys = Object.keys(MOVE_DEFS);
+    for (const k of keys) {
+      const d = MOVE_DEFS[k];
+      // Simular movimiento temporalmente
+      for (const c of cubies) {
+        if (Math.abs(c.pos[d.axis] - d.layers[0]) < 0.01) {
+          c.pos = rotateVec90(c.pos, d.axis, d.dir).map(v => Math.round(v * 2) / 2);
+          const ns = {};
+          for (const fs in c.stickers) {
+            ns[normalToFaceId(rotateVec90(FACE_NORMALS[Number(fs)], d.axis, d.dir))] = c.stickers[fs];
+          }
+          c.stickers = ns;
+        }
+      }
+      let score = 0;
+      for (let f = 0; f < 6; f++) {
+        const dominant = getDominantColorOnFace(f);
+        for (const c of cubies) {
+          if (c.stickers[f] && c.stickers[f].face === dominant) score++;
+        }
+      }
+      // Revertir simulación
+      for (const c of cubies) {
+        if (Math.abs(c.pos[d.axis] - d.layers[0]) < 0.01) {
+          c.pos = rotateVec90(c.pos, d.axis, -d.dir).map(v => Math.round(v * 2) / 2);
+          const ns = {};
+          for (const fs in c.stickers) {
+            ns[normalToFaceId(rotateVec90(FACE_NORMALS[Number(fs)], d.axis, -d.dir))] = c.stickers[fs];
+          }
+          c.stickers = ns;
+        }
+      }
+      if (score > bestScore) {
+        bestScore = score;
+        bestMove = { axis: d.axis, layerCoord: d.layers[0], dir: d.dir };
+      }
+    }
+    return bestMove;
+  }
+
+  function resolveSuggestionScreenDirection(moveSpec, customOrientMat = null) {
+    // Encuentra una ficha visible en la capa objetivo y determina la dirección exacta en pantalla ('up'|'down'|'left'|'right')
+    const orientMat = customOrientMat || activeControlOrientMat || getCurrentViewMat();
+    let bestCandidate = null;
+    let bestDot = -1;
+
+    for (const c of cubies) {
+      if (Math.abs(c.pos[moveSpec.axis] - moveSpec.layerCoord) > 0.01) continue;
+      for (const fStr in c.stickers) {
+        const f = Number(fStr);
+        if (Math.abs(FACE_NORMALS[f][moveSpec.axis]) !== 0) continue;
+        const vn = applyMatVec(orientMat, FACE_NORMALS[f]);
+        const dot = vn[0] * CAM_DIR[0] + vn[1] * CAM_DIR[1] + vn[2] * CAM_DIR[2];
+        if (dot > bestDot) {
+          bestDot = dot;
+          bestCandidate = { cubie: c, face: f };
+        }
+      }
+    }
+
+    if (!bestCandidate) return null;
+    const info = getSelectedSlicesInfo(bestCandidate.cubie, bestCandidate.face, orientMat);
+    if (!info) return null;
+
+    let screenDir = 'up';
+    if (info.colAxis === moveSpec.axis) {
+      const upDir = info.colScreenDy < 0 ? 1 : -1;
+      screenDir = (moveSpec.dir === upDir) ? 'up' : 'down';
+    } else {
+      const rightDir = info.rowScreenDx > 0 ? 1 : -1;
+      screenDir = (moveSpec.dir === rightDir) ? 'right' : 'left';
+    }
+
+    return {
+      cubie: bestCandidate.cubie,
+      face: bestCandidate.face,
+      screenDir
+    };
+  }
+
+  function openAssistModal(isRepeat = false) {
+    if (!hasPendingMovesToSolve()) {
+      updateAssistButtonState();
+      return;
+    }
+    currentPromptIsRepeat = isRepeat;
+    const modal = document.getElementById('assistModal');
+    const titleEl = document.getElementById('assistModalTitle');
+    const subEl = document.getElementById('assistModalSub');
+    const yesBtn = document.getElementById('btnAssistYes');
+    const noBtn = document.getElementById('btnAssistNo');
+    if (!modal || !yesBtn) return;
+
+    const isEs = currentLang === 'es';
+    if (titleEl) {
+      titleEl.textContent = isRepeat
+        ? (isEs ? '¿Sugerir movimiento?' : 'Suggest next move?')
+        : (isEs ? '¿Mostrar movimiento?' : 'Show move?');
+    }
+    if (subEl) {
+      subEl.textContent = isEs
+        ? 'Se destacará únicamente la capa del siguiente movimiento óptimo y se bloqueará el resto hasta completarlo.'
+        : 'Only the optimal move layer will stay highlighted and other controls will lock until you complete it.';
+    }
+    yesBtn.textContent = isEs ? 'Sí' : 'Yes';
+    if (noBtn) noBtn.textContent = isEs ? 'No' : 'No';
+
+    modal.classList.add('open');
+    yesBtn.classList.add('is-focused');
+    requestAnimationFrame(() => {
+      yesBtn.focus();
+    });
+  }
+
+  function closeAssistModal() {
+    const modal = document.getElementById('assistModal');
+    if (modal) modal.classList.remove('open');
+  }
+
+  function activateSuggestedMove() {
+    const opt = computeOptimalNextMove();
+    if (!opt) {
+      assistModeActive = false;
+      assistSuggestionActive = false;
+      suggestedMove = null;
+      updateAssistButtonState();
+      return;
+    }
+
+    // Registrar que el estado actual quedó marcado como asistido
+    const sig = getCubeStateSignature();
+    assistedStateSignatures.add(sig);
+
+    const visual = resolveSuggestionScreenDirection(opt);
+    assistModeActive = true;
+    assistSuggestionActive = true;
+    suggestedMove = {
+      axis: opt.axis,
+      layerCoord: opt.layerCoord,
+      dir: opt.dir,
+      repCubie: visual ? visual.cubie : null,
+      repFace: visual ? visual.face : null,
+      screenDir: visual ? visual.screenDir : 'up'
+    };
+
+    if (visual) {
+      selectedTile = { cubie: visual.cubie, face: visual.face };
+      activeControlOrientMat = null;
+    }
+    updateSelectionUI();
+    updateAssistButtonState();
+  }
+
+  function disableAssistMode() {
+    assistModeActive = false;
+    assistSuggestionActive = false;
+    suggestedMove = null;
+    closeAssistModal();
+    updateSelectionUI();
+    updateAssistButtonState();
+  }
+
   let playerMoveCount = 0;
 
   // Selección de cuadro específico en el cubo central
@@ -4044,20 +4428,30 @@
     const mainScrSel = document.getElementById('scrambleCount');
 
     const wEmojis = winModal.querySelector('.win-emojis');
-    const noCelebTitle = currentLang === 'es'
-      ? "Sesión completada · Iniciar nuevo juego"
-      : "Session Completed · Start a new game";
+    const assistRatio = playerMoveCount > 0 ? (assistedMoveCount / playerMoveCount) : 0;
+    const exceededAssistThreshold = assistRatio > 0.29;
+    const showCelebration = celebrate && !exceededAssistThreshold;
+    const sessionCompletedMsg = "Session Completed · Start a new game";
 
     if (wEmojis) {
-      wEmojis.style.display = celebrate ? '' : 'none';
+      wEmojis.style.display = showCelebration ? '' : 'none';
     }
     if (wTitle) {
-      wTitle.textContent = celebrate
-        ? (tr.winTitle || (currentLang === 'es' ? "¡Has completado con éxito el juego!" : LANG_PACKS.en.winTitle))
-        : noCelebTitle;
+      if (exceededAssistThreshold) {
+        wTitle.textContent = sessionCompletedMsg;
+      } else {
+        wTitle.textContent = celebrate
+          ? (tr.winTitle || (currentLang === 'es' ? "¡Has completado con éxito el juego!" : LANG_PACKS.en.winTitle))
+          : sessionCompletedMsg;
+      }
     }
     if (wSub) {
-      wSub.textContent = document.getElementById('timerDays').textContent + " · " + document.getElementById('timerHMS').textContent + " · " + movesFn(playerMoveCount);
+      const isEs = currentLang === 'es';
+      const pct = playerMoveCount > 0 ? Math.round((assistedMoveCount / playerMoveCount) * 100) : 0;
+      const assistLabel = isEs
+        ? `Asistencias totales: ${assistedMoveCount} (${pct}%)`
+        : `Total assists: ${assistedMoveCount} (${pct}%)`;
+      wSub.textContent = document.getElementById('timerDays').textContent + " · " + document.getElementById('timerHMS').textContent + " · " + movesFn(playerMoveCount) + " · " + assistLabel;
     }
     if (wAgain) wAgain.textContent = tr.winPlayAgain || LANG_PACKS.en.winPlayAgain;
     if (wClose) wClose.textContent = tr.winClose || LANG_PACKS.en.winClose;
@@ -4308,7 +4702,14 @@
     cubies = [];
     moveQueue = [];
     moveHistory = [];
+    solutionStack = [];
     playerMoveCount = 0;
+    assistedMoveCount = 0;
+    assistedStateSignatures = new Set();
+    assistModeActive = false;
+    assistSuggestionActive = false;
+    suggestedMove = null;
+    closeAssistModal();
     layerAnim = null;
     canTriggerVictory = false;
     pendingScrambleStartTimer = false;
@@ -4622,6 +5023,9 @@
         }
       }
     }
+    const stateBeforeMove = def._preStateSig || null;
+    recordExecutedMoveForSolver(def);
+
     if (!def.isUndo && !def.isScramble) {
       moveHistory.push({
         axis: def.axis,
@@ -4629,20 +5033,41 @@
         dir: def.dir
       });
       playerMoveCount++;
+      if (def.isAssisted || (stateBeforeMove && assistedStateSignatures.has(stateBeforeMove))) {
+        assistedMoveCount++;
+      }
     }
+
+    const completedSuggested = Boolean(def.isAssisted && assistSuggestionActive);
+    if (completedSuggested) {
+      assistSuggestionActive = false;
+      suggestedMove = null;
+      selectedTile = null;
+    }
+
     updateMiniViews();
+    updateAssistButtonState();
+
+    if (completedSuggested && assistModeActive && hasPendingMovesToSolve() && moveQueue.length === 0) {
+      setTimeout(() => {
+        if (assistModeActive && hasPendingMovesToSolve() && !layerAnim && moveQueue.length === 0) {
+          openAssistModal(true);
+        }
+      }, 140);
+    }
   }
 
   function updateUndoUI() {
     const btnUndo = document.getElementById('btnUndo');
     if (!btnUndo) return;
-    btnUndo.disabled = (moveHistory.length === 0);
+    btnUndo.disabled = assistSuggestionActive || (moveHistory.length === 0);
     btnUndo.title = moveHistory.length > 0
       ? `Deshacer movimientos (disponibles: ${moveHistory.length})`
       : 'No hay movimientos para deshacer';
   }
 
   function undoMoves() {
+    if (assistSuggestionActive) return;
     if (layerAnim || moveQueue.length > 0 || moveHistory.length === 0) return;
     const sel = document.getElementById('undoCount');
     const requested = Math.min(5, Math.max(1, parseInt(sel ? sel.value : '1', 10) || 1));
@@ -5200,7 +5625,9 @@
     }
 
     if (isCompleted) {
-      if (playerMoveCount >= 10) {
+      const assistRatio = playerMoveCount > 0 ? (assistedMoveCount / playerMoveCount) : 0;
+      const highAssist = assistRatio > 0.29;
+      if (playerMoveCount >= 10 && !highAssist) {
         elDone.textContent = tr.doneOk;
         elDone.className = 'val-pill ok';
         if (canTriggerVictory) {
@@ -5213,10 +5640,11 @@
           }
         }
       } else {
-        elDone.textContent = tr.inProgress;
+        elDone.textContent = highAssist ? 'Session Completed · Start a new game' : tr.inProgress;
         elDone.className = 'val-pill warn';
         if (canTriggerVictory) {
           completeTimerIfRunning();
+          stopBgMusicOnWin();
           if (!hasPlayedWinFanfare) {
             hasPlayedWinFanfare = true;
             openWinCelebration(false);
@@ -5255,10 +5683,20 @@
     const fName = ((t().faces && t().faces[st.face]) || info.name).split('·')[1].trim(); badge.innerHTML = `<span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:${info.bg};border:1px solid #0f172a;"></span> ${symbolText} · ${fName}`;
     badge.style.borderColor = info.border;
 
-    btnUp.disabled = false;
-    btnDown.disabled = false;
-    btnLeft.disabled = false;
-    btnRight.disabled = false;
+    if (assistSuggestionActive && suggestedMove) {
+      const liveVis = resolveSuggestionScreenDirection(suggestedMove);
+      const allowedDir = liveVis ? liveVis.screenDir : suggestedMove.screenDir;
+      suggestedMove.screenDir = allowedDir;
+      btnUp.disabled = (allowedDir !== 'up');
+      btnDown.disabled = (allowedDir !== 'down');
+      btnLeft.disabled = (allowedDir !== 'left');
+      btnRight.disabled = (allowedDir !== 'right');
+    } else {
+      btnUp.disabled = false;
+      btnDown.disabled = false;
+      btnLeft.disabled = false;
+      btnRight.disabled = false;
+    }
   }
 
   // Determina cuál eje perpendicular corresponde a la Columna (movimiento vertical ↑↓)
@@ -5305,8 +5743,29 @@
   // Calcula el eje de corte y dirección (+1 o -1) para mover la fila o columna del cuadro seleccionado
   // hacia Arriba ('up'), Abajo ('down'), Izquierda ('left') o Derecha ('right') en la pantalla.
   function moveSelectedSlice(direction) {
-    if (!selectedTile || !selectedTile.cubie.stickers[selectedTile.face]) return;
     if (layerAnim || moveQueue.length > 0) return;
+
+    if (assistSuggestionActive && suggestedMove) {
+      const liveVis = resolveSuggestionScreenDirection(suggestedMove);
+      const expectedDir = liveVis ? liveVis.screenDir : suggestedMove.screenDir;
+      if (direction !== expectedDir) return;
+
+      if (!timerRunning) {
+        timerFinished = false;
+        startTimer();
+      }
+      canTriggerVictory = true;
+      moveQueue.push({
+        axis: suggestedMove.axis,
+        layers: [suggestedMove.layerCoord],
+        dir: suggestedMove.dir,
+        speed: 0.042,
+        isAssisted: true
+      });
+      return;
+    }
+
+    if (!selectedTile || !selectedTile.cubie.stickers[selectedTile.face]) return;
 
     const info = getSelectedSlicesInfo(selectedTile.cubie, selectedTile.face);
     if (!info) return;
@@ -5515,22 +5974,28 @@
 
     renderedPolysByCanvas.set(canvas, facesToDraw);
 
-    // Determinar los 2 anillos (fila y columna) asociados al cuadro seleccionado en esta vista
+    // Determinar los 2 anillos (fila y columna) asociados al cuadro seleccionado o sugerido en esta vista
+    const assistActive = Boolean(assistSuggestionActive && suggestedMove);
     let sliceInfo = null;
-    if (selectedTile && selectedTile.cubie && selectedTile.cubie.stickers[selectedTile.face]) {
+    if (!assistActive && selectedTile && selectedTile.cubie && selectedTile.cubie.stickers[selectedTile.face]) {
       sliceInfo = getSelectedSlicesInfo(selectedTile.cubie, selectedTile.face, orientMat);
     }
 
     let selectedItem = null;
     const rowItems = [];
     const colItems = [];
+    const assistActiveItems = [];
 
     for (const item of facesToDraw) {
       const [p0, p1, p2, p3] = item.pts;
-      // 1. Fondo pastel y sombreado 3D que siguen el giro del cubo/capa
+      const inSuggestedLayer = assistActive &&
+        Math.abs(item.cubie.pos[suggestedMove.axis] - suggestedMove.layerCoord) < 0.01 &&
+        Math.abs(FACE_NORMALS[item.face][suggestedMove.axis]) === 0;
+
+      // 1. Fondo pastel original intacto (sin alterar colores originales)
       drawTexturedQuad(ctx, item.bgSprite, p0, p1, p2, p3, item.shade);
 
-      // 2. Icono/símbolo siempre derecho (sin rotar ni invertir) dentro de la casilla
+      // 2. Icono/símbolo original intacto siempre derecho dentro de la casilla
       if (item.iconSprite) {
         const qcx = (p0.x + p1.x + p2.x + p3.x) * 0.25;
         const qcy = (p0.y + p1.y + p2.y + p3.y) * 0.25;
@@ -5558,7 +6023,27 @@
         ctx.restore();
       }
 
-      if (sliceInfo) {
+      // 3. En modo asistencia: mantener intactos colores/frutas de la capa activa y aplicar
+      // únicamente un ligero sombreado/oscurecimiento neutro al resto del cubo
+      if (assistActive) {
+        if (inSuggestedLayer) {
+          assistActiveItems.push(item);
+          if (suggestedMove.repCubie === item.cubie && suggestedMove.repFace === item.face) {
+            selectedItem = item;
+          }
+        } else {
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(p0.x, p0.y);
+          ctx.lineTo(p1.x, p1.y);
+          ctx.lineTo(p2.x, p2.y);
+          ctx.lineTo(p3.x, p3.y);
+          ctx.closePath();
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.36)';
+          ctx.fill();
+          ctx.restore();
+        }
+      } else if (sliceInfo) {
         const isSel = (selectedTile.cubie === item.cubie && selectedTile.face === item.face);
         if (isSel) {
           selectedItem = item;
@@ -5648,8 +6133,43 @@
       ctx.restore();
     }
 
-    drawSideColoredPerimeter(colItems, 'up', 'down', true);
-    drawSideColoredPerimeter(rowItems, 'right', 'left', false);
+    if (assistActive && assistActiveItems.length > 0) {
+      const liveVis = resolveSuggestionScreenDirection(suggestedMove, orientMat);
+      const dirKey = liveVis ? liveVis.screenDir : (suggestedMove.screenDir || 'up');
+      const col = DIR_COLORS[dirKey] || DIR_COLORS.up;
+      ctx.save();
+      ctx.lineJoin = 'round';
+      const dashLen = (isCenter ? 7 : 5.5) * dpr;
+      const patternSpan = dashLen * 2;
+      const offset = cycleProgress * 60 * patternSpan;
+      const lw = Math.max(2.3, (isCenter ? 2.9 : 2.2) * dpr);
+
+      for (const it of assistActiveItems) {
+        const [p0, p1, p2, p3] = it.pts;
+        ctx.beginPath();
+        ctx.moveTo(p0.x, p0.y);
+        ctx.lineTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.lineTo(p3.x, p3.y);
+        ctx.closePath();
+
+        // Conserva bordes punteados animados originales sin tintar ni alterar colores originales
+        ctx.setLineDash([]);
+        ctx.strokeStyle = col.stroke;
+        ctx.lineWidth = lw;
+        ctx.stroke();
+
+        ctx.setLineDash([dashLen, dashLen]);
+        ctx.lineDashOffset = col.rev ? offset : -offset;
+        ctx.strokeStyle = col.dash;
+        ctx.lineWidth = lw * 0.85;
+        ctx.stroke();
+      }
+      ctx.restore();
+    } else {
+      drawSideColoredPerimeter(colItems, 'up', 'down', true);
+      drawSideColoredPerimeter(rowItems, 'right', 'left', false);
+    }
 
     if (selectedItem) {
       const [p0, p1, p2, p3] = selectedItem.pts;
@@ -5661,8 +6181,10 @@
       ctx.lineTo(p3.x, p3.y);
       ctx.closePath();
 
-      ctx.fillStyle = 'rgba(239, 68, 68, 0.24)';
-      ctx.fill();
+      if (!assistActive) {
+        ctx.fillStyle = 'rgba(239, 68, 68, 0.24)';
+        ctx.fill();
+      }
 
       ctx.lineJoin = 'round';
       const selLw = Math.max(4, (isCenter ? 5.2 : 4.0) * dpr);
@@ -5715,7 +6237,7 @@
     // 2. Actualizar cola de movimientos de capas
     if (!layerAnim && moveQueue.length > 0) {
       const next = moveQueue.shift();
-      layerAnim = { ...next, progress: 0 };
+      layerAnim = { ...next, progress: 0, _preStateSig: getCubeStateSignature() };
     }
     if (layerAnim) {
       layerAnim.progress += layerAnim.speed;
@@ -5942,8 +6464,15 @@
   let lastScrambleTurns = null;
 
   function scrambleRandomly() {
+    if (assistSuggestionActive) return;
     moveHistory = [];
     playerMoveCount = 0;
+    assistedMoveCount = 0;
+    assistedStateSignatures = new Set();
+    assistModeActive = false;
+    assistSuggestionActive = false;
+    suggestedMove = null;
+    closeAssistModal();
     updateUndoUI();
     const keys = Object.keys(MOVE_DEFS);
     const sel = document.getElementById('scrambleCount');
@@ -5981,10 +6510,10 @@
     e.currentTarget.textContent = isHidden ? tr.showHelper : tr.hideHelper;
   });
 
-  document.getElementById('btnViewUp').addEventListener('click', viewUp);
-  document.getElementById('btnViewDown').addEventListener('click', viewDown);
-  document.getElementById('btnViewLeft').addEventListener('click', viewLeft);
-  document.getElementById('btnViewRight').addEventListener('click', viewRight);
+  document.getElementById('btnViewUp').addEventListener('click', () => { if (!assistSuggestionActive) viewUp(); });
+  document.getElementById('btnViewDown').addEventListener('click', () => { if (!assistSuggestionActive) viewDown(); });
+  document.getElementById('btnViewLeft').addEventListener('click', () => { if (!assistSuggestionActive) viewLeft(); });
+  document.getElementById('btnViewRight').addEventListener('click', () => { if (!assistSuggestionActive) viewRight(); });
 
   function pointInQuad(px, py, pts) {
     // Expande ligeramente el cuadrilátero hacia su centro para facilitar el clic
@@ -6081,6 +6610,18 @@
         ? (dx > 0 ? 'right' : 'left')
         : (dy > 0 ? 'down' : 'up');
 
+      if (assistSuggestionActive && suggestedMove) {
+        if (
+          touchGesture.hitTile &&
+          Math.abs(touchGesture.hitTile.cubie.pos[suggestedMove.axis] - suggestedMove.layerCoord) < 0.01 &&
+          Math.abs(FACE_NORMALS[touchGesture.hitTile.face][suggestedMove.axis]) === 0
+        ) {
+          activeControlOrientMat = touchGesture.getOrientForCanvas ? touchGesture.getOrientForCanvas() : null;
+          moveSelectedSlice(dir);
+        }
+        return;
+      }
+
       if (touchGesture.hitTile) {
         selectedTile = touchGesture.hitTile;
         activeControlOrientMat = touchGesture.getOrientForCanvas ? touchGesture.getOrientForCanvas() : null;
@@ -6108,7 +6649,7 @@
     }, { passive: false });
 
     canvas.addEventListener('click', (e) => {
-      if (layerAnim) return;
+      if (layerAnim || assistSuggestionActive) return;
       selectOrToggleTileAtClientPos(canvas, getOrientForCanvas, e.clientX, e.clientY, false);
     });
   }
@@ -6159,8 +6700,38 @@
   });
 
   window.addEventListener('keydown', (e) => {
+    const assistModalEl = document.getElementById('assistModal');
+    if (assistModalEl && assistModalEl.classList.contains('open')) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        closeAssistModal();
+        activateSuggestedMove();
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        disableAssistMode();
+      }
+      return;
+    }
+
     const tag = e.target && e.target.tagName;
     if (tag === 'SELECT' || tag === 'INPUT' || tag === 'TEXTAREA') return;
+
+    if (assistSuggestionActive && suggestedMove) {
+      if (e.key === 'w' || e.key === 'W' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        moveSelectedSlice('up');
+      } else if (e.key === 's' || e.key === 'S' || e.key === 'ArrowDown') {
+        e.preventDefault();
+        moveSelectedSlice('down');
+      } else if (e.key === 'a' || e.key === 'A' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        moveSelectedSlice('left');
+      } else if (e.key === 'd' || e.key === 'D' || e.key === 'ArrowRight') {
+        e.preventDefault();
+        moveSelectedSlice('right');
+      }
+      return;
+    }
 
     const hasTile = Boolean(selectedTile && selectedTile.cubie && selectedTile.cubie.stickers[selectedTile.face]);
 
@@ -6199,6 +6770,31 @@
 
 
   const helpModal = document.getElementById('helpModal');
+  
+  document.getElementById('btnAssist').addEventListener('click', () => {
+    if (!hasPendingMovesToSolve() || layerAnim || moveQueue.length > 0) return;
+    if (assistSuggestionActive) {
+      openAssistModal(true);
+    } else {
+      openAssistModal(false);
+    }
+  });
+
+  document.getElementById('btnAssistYes').addEventListener('click', () => {
+    closeAssistModal();
+    activateSuggestedMove();
+  });
+
+  document.getElementById('btnAssistNo').addEventListener('click', () => {
+    disableAssistMode();
+  });
+
+  document.getElementById('assistModal').addEventListener('click', (e) => {
+    if (e.target === document.getElementById('assistModal')) {
+      disableAssistMode();
+    }
+  });
+
   document.getElementById('btnHelp').addEventListener('click', () => {
     if (helpModal) helpModal.classList.add('open');
   });
