@@ -1577,7 +1577,7 @@
     min-height: 0;
     overflow: hidden;
     gap: 20px;
-    background: radial-gradient(circle at 50% 42%, #ffffff 0%, #e7edf5 100%);
+    background: #ffffff;
   }
   .sudoku-stage-area.active {
     display: flex;
@@ -2072,45 +2072,83 @@
     .sudoku-stage-area.active {
       flex-direction: column;
       align-items: center;
-      padding: 10px 8px 24px;
-      gap: 10px;
+      justify-content: flex-start;
+      padding: 6px 6px 12px;
+      gap: 8px;
       overflow-y: auto;
       height: auto;
     }
-    .sudoku-board-container {
-      max-width: 94vw;
-      width: 100%;
+    .sudoku-left-dock.active {
+      order: -1;
+      flex-direction: column;
+      align-items: center;
+      width: 96vw;
+      max-width: 96vw;
       height: auto;
+      padding: 6px 8px;
+      gap: 5px;
+      border-radius: 12px;
+    }
+    .sudoku-stage-area.active > div {
+      order: 1;
+      width: 100%;
+      flex: 0 0 auto;
+    }
+    .sudoku-board-container {
+      max-width: 96vw;
+      width: 96vw;
+      height: auto;
+      flex: 0 0 auto;
+      gap: 3px;
+    }
+    .sdk-coord-top-row {
+      padding-left: 22px;
+      font-size: 10.5px;
+    }
+    .sdk-coord-body-row {
+      grid-template-columns: 22px minmax(0, 1fr);
+      gap: 2px;
+      height: auto;
+    }
+    .sdk-coord-left-col {
+      font-size: 10.5px;
     }
     .sudoku-grid {
       width: 100%;
       height: auto;
       aspect-ratio: 1 / 1;
+      border-width: 3px;
+      border-radius: 10px;
     }
-    .sudoku-left-dock.active {
-      flex-direction: row;
-      flex-wrap: wrap;
-      width: 100%;
-      max-width: 94vw;
-      height: auto;
-      padding: 8px;
-      gap: 6px;
+    .sudoku-pad-label {
+      font-size: 11px;
+      min-height: 14px;
     }
     .sudoku-symbol-pad {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      flex: 1 1 100%;
+      flex: 0 0 auto;
+      gap: 4px;
     }
     .sudoku-num-btn {
-      width: auto;
-      min-width: 34px;
+      width: 36px;
+      min-width: 36px;
       height: 34px;
+      min-height: 34px;
+      padding: 2px;
+      border-radius: 8px;
       font-size: 15px;
     }
     .sudoku-dock-tools {
       flex-direction: row;
       justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .sudoku-tool-btn {
+      padding: 5px 9px;
+      font-size: 11px;
     }
   }
 
@@ -2122,6 +2160,8 @@
   <div class="title-box">
     <span id="appTitle">🧊 Rubik Matrix 4×4</span>
     <button class="primary" id="btnNewSession" title="Open initial session setup modal">✨ New Session</button>
+    <button class="success" id="btnStart">🎮 New Game</button>
+    <button type="button" id="btnToggleRubikSolutionPause" style="display:none;padding:6px 12px;font-size:12.5px;border-radius:8px;background:linear-gradient(135deg,#0284c7 0%,#0369a1 100%);border-color:#38bdf8;color:#fff;">⏸ Pausar Solución</button>
     <div class="theme-group" id="gameSelectGroup">
       <span class="theme-label" id="gameSelectLabel">Game:</span>
       <select class="theme-select" id="gameSelect" title="Select Game">
@@ -2178,7 +2218,6 @@
         <option value="30">5</option>
       </select>
     </div>
-    <button class="success" id="btnStart">🎮 New Game</button>
     <button class="assist-btn" id="btnPauseGame">⏸ Pause Game</button>
     <button class="success" id="btnReset">♻ Reset Solved</button>
     <button class="assist-btn" id="btnSudokuRadar" style="display: none;">📡 Radar: OFF</button>
@@ -2371,13 +2410,23 @@
 <div class="views-panel hidden" id="viewsPanel"></div>
 
 <div class="play-area" id="rubikPlayArea">
-  <div id="rubikSolutionBanner" style="display:none;margin:6px 14px 8px;padding:10px 16px;border-radius:14px;background:linear-gradient(135deg,#0f172a,#1e293b);border:1.5px solid rgba(56,189,248,0.55);color:#f8fafc;font-size:14px;font-weight:700;text-align:center;box-shadow:0 8px 24px rgba(15,23,42,0.22);z-index:25;flex-shrink:0;">
-    <span id="rubikSolutionBannerText"></span>
-    <button type="button" id="btnToggleRubikSolutionPause" style="margin-left:12px;padding:4px 11px;font-size:12px;border-radius:8px;background:#0284c7;border-color:#38bdf8;color:#fff;">⏸ Pausar Solución</button>
-    <label style="display:inline-flex;align-items:center;gap:4px;margin-left:10px;font-size:12px;font-weight:700;color:#e2e8f0;cursor:pointer;vertical-align:middle;">
-      <input type="checkbox" id="chkShowSolutionAxes" style="accent-color:#38bdf8;cursor:pointer;">
-      <span id="lblShowSolutionAxes">Show Axis</span>
-    </label>
+  <div id="rubikSolutionBanner" style="display:none;margin:4px 12px 6px;padding:6px 12px;border-radius:12px;background:linear-gradient(135deg,#0f172a,#1e293b);border:1.5px solid rgba(56,189,248,0.55);color:#f8fafc;font-size:12px;font-weight:700;box-shadow:0 6px 18px rgba(15,23,42,0.22);z-index:25;flex-shrink:0;">
+    <div id="rubikSolutionStep1" style="text-align:center;font-size:13px;font-weight:800;color:#7dd3fc;margin-bottom:4px;line-height:1.22;"></div>
+    <div id="rubikSolutionCols" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:start;text-align:left;line-height:1.22;">
+      <div style="background:rgba(15,23,42,0.55);border:1px solid rgba(148,163,184,0.2);border-radius:8px;padding:4px 8px;">
+        <div id="rubikSolCol2Title" style="color:#fcd34d;font-weight:800;margin-bottom:2px;font-size:11.5px;"></div>
+        <div id="rubikSolCol2Body" style="white-space:pre-line;font-size:11px;color:#f1f5f9;"></div>
+      </div>
+      <div style="background:rgba(15,23,42,0.55);border:1px solid rgba(148,163,184,0.2);border-radius:8px;padding:4px 8px;">
+        <div id="rubikSolCol3Title" style="color:#6ee7b7;font-weight:800;margin-bottom:2px;font-size:11.5px;"></div>
+        <div id="rubikSolCol3Body" style="white-space:pre-line;font-size:11px;color:#f1f5f9;"></div>
+      </div>
+      <div style="background:rgba(15,23,42,0.55);border:1px solid rgba(148,163,184,0.2);border-radius:8px;padding:4px 8px;">
+        <div id="rubikSolCol4Title" style="color:#fda4af;font-weight:800;margin-bottom:2px;font-size:11.5px;"></div>
+        <div id="rubikSolCol4Body" style="white-space:pre-line;font-size:11px;color:#f1f5f9;"></div>
+      </div>
+    </div>
+    <span id="rubikSolutionBannerText" style="display:none;"></span>
   </div>
   <div class="stage">
     <div class="cube-pane pane-side hidden" id="paneLeft">
@@ -2736,7 +2785,7 @@
       winMovesText: (n) => `Completado en ${n} ${n === 1 ? "movimiento" : "movimientos"}`,
       winClose: "Cerrar",
       inProgress: "⏳ En progreso",
-      faces: ["1 · Superior", "2 · Inferior", "3 · Izquierda", "4 · Derecha", "5 · Frontal", "6 · Trasera"],
+      faces: ["1 · Cara superior", "2 · Cara baja", "3 · Cara izquierda", "4 · Cara derecha", "5 · Cara izquierda", "6 · Cara derecha"],
       topStar: () => `1 · ★ Superior`,
       helpTitle: "Cómo se juega",
       helpClose: "Entendido",
@@ -3872,6 +3921,7 @@
     if (shareBtn) {
       shareBtn.textContent = currentLang === 'es' ? '🔗 Compartir sitio' : '🔗 Share site';
     }
+    enforceNewGameBesideNewSession();
   }
 
   const THEME_KEYS = Object.keys(THEMES);
@@ -4146,17 +4196,11 @@
     }
 
     if (!bestCandidate) return null;
-    const info = getSelectedSlicesInfo(bestCandidate.cubie, bestCandidate.face, orientMat);
-    if (!info) return null;
-
-    let screenDir = 'up';
-    if (info.colAxis === moveSpec.axis) {
-      const upDir = info.colScreenDy < 0 ? 1 : -1;
-      screenDir = (moveSpec.dir === upDir) ? 'up' : 'down';
-    } else {
-      const rightDir = info.rowScreenDx > 0 ? 1 : -1;
-      screenDir = (moveSpec.dir === rightDir) ? 'right' : 'left';
-    }
+    const screenDir = computeLayerScreenDirection(
+      { axis: moveSpec.axis, layers: [moveSpec.layerCoord], dir: moveSpec.dir },
+      orientMat,
+      bestCandidate.cubie.pos
+    ) || 'right';
 
     return {
       cubie: bestCandidate.cubie,
@@ -5954,7 +5998,13 @@
     const span = targetGame === 'sudoku'
       ? document.getElementById('sudokuSolutionBannerText')
       : document.getElementById('rubikSolutionBannerText');
-    if (span) span.textContent = msg;
+    if (span) {
+      span.style.whiteSpace = 'pre-line';
+      span.style.display = 'inline-block';
+      span.style.textAlign = 'left';
+      span.style.lineHeight = '1.45';
+      span.textContent = msg;
+    }
   }
 
   function updateSolutionPauseButtonsUI() {
@@ -5973,35 +6023,111 @@
     updateSolutionPauseButtonsUI();
     if (solutionPlaybackPaused) {
       if (sdkSolutionTimer) {
-        clearInterval(sdkSolutionTimer);
+        clearTimeout(sdkSolutionTimer);
         sdkSolutionTimer = null;
       }
-    } else if (activeGame === 'sudoku' && sdkSolutionQueue.length > 0 && !sdkSolutionTimer) {
-      startSudokuSolutionInterval();
+    } else if (activeGame === 'sudoku' && isShowingSolutionSequence && sdkSolutionQueue.length > 0 && !sdkSolutionTimer) {
+      scheduleNextSudokuSolutionStep(getSolutionIntervalMs());
     }
   }
 
   function getSolutionIntervalMs() {
     const lvl = Math.min(9, Math.max(1, Number(solutionSpeedLevel) || 5));
-    const baseMs = 1000 + (lvl - 1) * 500; // 1=>1s .. 5=>3s .. 9=>5s
-    return baseMs * 2; // Mitad de velocidad para ver bien cada movimiento y comentario
+    // Level 1 = 1s, Level 5 (default) = 3s (3000ms), Level 9 = 5s
+    return 1000 + (lvl - 1) * 500;
   }
 
   function getRubikSolutionFrameSpeed() {
     const intervalMs = getSolutionIntervalMs();
-    // En 60fps, un movimiento tarda `intervalMs / 1000` segundos -> `60 * (intervalMs / 1000)` frames
-    const framesPerMove = Math.max(12, (intervalMs / 1000) * 60);
-    return 1 / framesPerMove;
+    // At ~60fps, each move completes in roughly `intervalMs / 1000` seconds
+    const frames = Math.max(6, (intervalMs / 1000) * 60);
+    return 1 / frames;
+  }
+
+
+  function enforceNewGameBesideNewSession() {
+    const newSess = document.getElementById('btnNewSession');
+    const allStarts = Array.from(document.querySelectorAll('#btnStart'));
+    const primaryStart = allStarts[0] || document.getElementById('btnStart');
+    for (let i = 1; i < allStarts.length; i++) {
+      allStarts[i].remove();
+    }
+    if (newSess && primaryStart && newSess.parentElement) {
+      if (newSess.nextElementSibling !== primaryStart) {
+        newSess.insertAdjacentElement('afterend', primaryStart);
+      }
+      primaryStart.style.display = '';
+    }
   }
 
   function setSolutionBarsVisibility(inRubikSol, inSudokuSol) {
+    const inSol = Boolean(inRubikSol || inSudokuSol);
+    const timerBarEl = document.getElementById('timerBar');
+    const valBarEl = document.getElementById('validationBar');
+    const viewsPanelEl = document.getElementById('viewsPanel');
+    const leftPaneEl = document.getElementById('paneLeft');
+    const rightPaneEl = document.getElementById('paneRight');
+
+    if (timerBarEl) timerBarEl.style.display = inSol ? 'none' : '';
+    if (valBarEl) valBarEl.style.display = inSol ? 'none' : '';
+    if (viewsPanelEl) viewsPanelEl.style.display = inSol ? 'none' : '';
+    if (inRubikSol) {
+      if (leftPaneEl) leftPaneEl.classList.remove('hidden');
+      if (rightPaneEl) rightPaneEl.classList.remove('hidden');
+      const btnSide = document.getElementById('btnToggleSideCubes');
+      if (btnSide) btnSide.textContent = t().hideHelper;
+    } else if (inSudokuSol) {
+      if (leftPaneEl) leftPaneEl.classList.add('hidden');
+      if (rightPaneEl) rightPaneEl.classList.add('hidden');
+    }
+
+    // En la barra superior, dejar visibles únicamente: New Session, New Game (al lado), Show Comments y Speed
+    const keepIds = new Set([
+      'btnNewSession',
+      'btnStart',
+      'btnToggleRubikSolutionPause',
+      'solutionOptsGroup',
+      'chkShowSolutionComments',
+      'lblShowSolutionComments',
+      'lblSolutionSpeed',
+      'selSolutionSpeed',
+      'langGroup',
+      'langLabel',
+      'langSelect'
+    ]);
+    enforceNewGameBesideNewSession();
+    const speedSelSync = document.getElementById('selSolutionSpeed');
+    if (speedSelSync && String(solutionSpeedLevel)) {
+      speedSelSync.value = String(solutionSpeedLevel);
+    }
+    const topbarEl = document.querySelector('.topbar');
+    if (topbarEl) {
+      topbarEl.querySelectorAll('.title-box > *, .actions > *').forEach(el => {
+        if (!inSol) {
+          if (el.dataset.prevDisplay !== undefined) {
+            el.style.display = el.dataset.prevDisplay;
+          }
+          return;
+        }
+        if (el.dataset.prevDisplay === undefined) {
+          el.dataset.prevDisplay = el.style.display || '';
+        }
+        const hasKeptChild = keepIds.has(el.id) || Boolean(Array.from(keepIds).some(id => el.querySelector && el.querySelector('#' + id)));
+        el.style.display = hasKeptChild ? '' : 'none';
+      });
+    }
+
     const rBottomBar = document.querySelector('#rubikPlayArea .bottombar');
     const rBanner = document.getElementById('rubikSolutionBanner');
+    const rPauseTopBtn = document.getElementById('btnToggleRubikSolutionPause');
     if (rBottomBar) {
       rBottomBar.style.display = inRubikSol ? 'none' : '';
     }
     if (rBanner) {
       rBanner.style.display = inRubikSol ? 'block' : 'none';
+    }
+    if (rPauseTopBtn) {
+      rPauseTopBtn.style.display = inRubikSol ? 'inline-flex' : 'none';
     }
 
     const sPadBar = document.getElementById('sudokuBottomPadBar');
@@ -6016,13 +6142,92 @@
   }
 
   function renderSolutionBannerMessage(targetGame, msg) {
-    if (!showSolutionCommentsEnabled) {
-      setSolutionBannerMessage(targetGame, (currentLang === 'es')
-        ? '⚙️ Reproduciendo solución paso a paso...'
-        : '⚙️ Playing solution step by step...');
+    if (targetGame === 'sudoku') {
+      const span = document.getElementById('sudokuSolutionBannerText');
+      if (!span) return;
+      span.style.whiteSpace = 'pre-line';
+      span.style.display = 'inline-block';
+      span.style.textAlign = 'left';
+      span.style.lineHeight = '1.45';
+      if (!showSolutionCommentsEnabled) {
+        span.textContent = (currentLang === 'es')
+          ? '⚙️ Reproduciendo solución paso a paso...'
+          : '⚙️ Playing solution step by step...';
+        return;
+      }
+      const escaped = String(msg)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+      span.innerHTML = escaped.replace(
+        /&quot;([^&]+?)&quot;/g,
+        '<span style="display:inline-flex;align-items:center;justify-content:center;padding:0 5px;margin:0 2px;border-radius:6px;background:rgba(255,255,255,0.16);border:1px solid rgba(125,211,252,0.55);font-family:\'Apple Color Emoji\',\'Segoe UI Emoji\',\'Noto Color Emoji\',sans-serif;font-size:18px;line-height:1.2;color:#ffffff;">$1</span>'
+      );
       return;
     }
-    setSolutionBannerMessage(targetGame, msg);
+
+    const step1El = document.getElementById('rubikSolutionStep1');
+    const colsEl = document.getElementById('rubikSolutionCols');
+    const t2El = document.getElementById('rubikSolCol2Title');
+    const b2El = document.getElementById('rubikSolCol2Body');
+    const t3El = document.getElementById('rubikSolCol3Title');
+    const b3El = document.getElementById('rubikSolCol3Body');
+    const t4El = document.getElementById('rubikSolCol4Title');
+    const b4El = document.getElementById('rubikSolCol4Body');
+    const hiddenSpan = document.getElementById('rubikSolutionBannerText');
+    if (!step1El || !colsEl) return;
+
+    if (!showSolutionCommentsEnabled) {
+      step1El.textContent = (currentLang === 'es')
+        ? '⚙️ Reproduciendo solución paso a paso...'
+        : '⚙️ Playing solution step by step...';
+      colsEl.style.display = 'none';
+      if (hiddenSpan) hiddenSpan.textContent = '';
+      return;
+    }
+
+    colsEl.style.display = 'grid';
+    const rawLines = String(msg).split('\n');
+    const line1 = rawLines[0] || '';
+    const fmtSym = (s) => String(s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(
+        /&quot;([^&]+?)&quot;/g,
+        '<span style="display:inline-flex;align-items:center;justify-content:center;padding:0 5px;margin:0 2px;border-radius:6px;background:rgba(255,255,255,0.16);border:1px solid rgba(125,211,252,0.55);font-family:\'Apple Color Emoji\',\'Segoe UI Emoji\',\'Noto Color Emoji\',sans-serif;font-size:16px;line-height:1.15;color:#ffffff;">$1</span>'
+      );
+
+    step1El.innerHTML = fmtSym(line1);
+
+    const sections = { s2: [], s3: [], s4: [] };
+    let curSec = null;
+    for (let i = 1; i < rawLines.length; i++) {
+      const ln = rawLines[i];
+      if (/^(2\.\s*(Junta|Joins):)/i.test(ln.trim())) {
+        curSec = 's2';
+        if (t2El) t2El.textContent = ln.trim();
+        continue;
+      }
+      if (/^(3\.\s*(Sin repetir|Unique):)/i.test(ln.trim())) {
+        curSec = 's3';
+        if (t3El) t3El.textContent = ln.trim();
+        continue;
+      }
+      if (/^(4\.\s*(Repetidos|Repeated):)/i.test(ln.trim())) {
+        curSec = 's4';
+        if (t4El) t4El.textContent = ln.trim();
+        continue;
+      }
+      if (curSec && ln.trim()) {
+        sections[curSec].push(ln.replace(/^\s*-\s*/, '• '));
+      }
+    }
+
+    if (b2El) b2El.textContent = sections.s2.join('\n');
+    if (b3El) b3El.textContent = sections.s3.join('\n');
+    if (b4El) b4El.textContent = sections.s4.join('\n');
+    if (hiddenSpan) hiddenSpan.textContent = String(msg);
   }
 
   function updatePauseGameButtonLabel() {
@@ -7517,10 +7722,16 @@
 
     renderedPolysByCanvas.set(canvas, facesToDraw);
 
-    // Determinar los 2 anillos (fila y columna) asociados al cuadro seleccionado o sugerido en esta vista
+    // Determinar los 2 anillos (fila y columna) asociados al cuadro seleccionado o sugerido/solución en esta vista
     const assistActive = Boolean(assistSuggestionActive && suggestedMove);
+    const activeSolStep = (isShowingSolutionSequence && layerAnim && (layerAnim.isSolutionStep || layerAnim.isScramble))
+      ? layerAnim
+      : ((isShowingSolutionSequence && window.__currentRubikSolStep) ? window.__currentRubikSolStep : null);
+    const solMoveActive = Boolean(activeSolStep);
+    const solOnlySelectedTilePhase = Boolean(solMoveActive && window.__rubikSolStage === 'select_tile');
+    const solShowDirPhase = Boolean(solMoveActive && !solOnlySelectedTilePhase);
     let sliceInfo = null;
-    if (!assistActive && selectedTile && selectedTile.cubie && selectedTile.cubie.stickers[selectedTile.face]) {
+    if (!assistActive && !solMoveActive && selectedTile && selectedTile.cubie && selectedTile.cubie.stickers[selectedTile.face]) {
       sliceInfo = getSelectedSlicesInfo(selectedTile.cubie, selectedTile.face, orientMat);
     }
 
@@ -7534,6 +7745,9 @@
       const inSuggestedLayer = assistActive &&
         Math.abs(item.cubie.pos[suggestedMove.axis] - suggestedMove.layerCoord) < 0.01 &&
         Math.abs(FACE_NORMALS[item.face][suggestedMove.axis]) === 0;
+      const inSolMovingLayer = solShowDirPhase &&
+        activeSolStep.layers.some(l => Math.abs(item.cubie.pos[activeSolStep.axis] - l) < 0.01) &&
+        Math.abs(FACE_NORMALS[item.face][activeSolStep.axis]) === 0;
 
       // 1. Fondo pastel original intacto (sin alterar colores originales)
       drawTexturedQuad(ctx, item.bgSprite, p0, p1, p2, p3, item.shade);
@@ -7568,13 +7782,21 @@
 
       // 3. En modo asistencia: mantener intactos colores/frutas de la capa activa y aplicar
       // únicamente un ligero sombreado/oscurecimiento neutro al resto del cubo
-      if (assistActive) {
-        if (inSuggestedLayer) {
+      if (assistActive || solMoveActive) {
+        const isSelectedNow = Boolean(selectedTile && selectedTile.cubie === item.cubie && selectedTile.face === item.face);
+        const isHighlightedLayer = assistActive
+          ? inSuggestedLayer
+          : (solShowDirPhase ? inSolMovingLayer : false);
+
+        if (isSelectedNow) {
+          selectedItem = item;
+        }
+        if (isHighlightedLayer) {
           assistActiveItems.push(item);
-          if (suggestedMove.repCubie === item.cubie && suggestedMove.repFace === item.face) {
+          if (assistActive && suggestedMove.repCubie === item.cubie && suggestedMove.repFace === item.face) {
             selectedItem = item;
           }
-        } else {
+        } else if (!isSelectedNow) {
           ctx.save();
           ctx.beginPath();
           ctx.moveTo(p0.x, p0.y);
@@ -7676,16 +7898,23 @@
       ctx.restore();
     }
 
-    if (assistActive && assistActiveItems.length > 0) {
-      const liveVis = resolveSuggestionScreenDirection(suggestedMove, orientMat);
-      const dirKey = liveVis ? liveVis.screenDir : (suggestedMove.screenDir || 'up');
+    if ((assistActive || solShowDirPhase) && assistActiveItems.length > 0) {
+      let dirKey = 'up';
+      if (assistActive) {
+        const liveVis = resolveSuggestionScreenDirection(suggestedMove, orientMat);
+        dirKey = liveVis ? liveVis.screenDir : (suggestedMove.screenDir || 'up');
+      } else if (solMoveActive && activeSolStep) {
+        const probeMove = { axis: activeSolStep.axis, layerCoord: activeSolStep.layers[0], dir: activeSolStep.dir };
+        const liveVis = resolveSuggestionScreenDirection(probeMove, orientMat);
+        dirKey = liveVis ? liveVis.screenDir : (activeSolStep.dir > 0 ? 'up' : 'down');
+      }
       const col = DIR_COLORS[dirKey] || DIR_COLORS.up;
       ctx.save();
       ctx.lineJoin = 'round';
       const dashLen = (isCenter ? 7 : 5.5) * dpr;
       const patternSpan = dashLen * 2;
       const offset = cycleProgress * 60 * patternSpan;
-      const lw = Math.max(2.3, (isCenter ? 2.9 : 2.2) * dpr);
+      const lw = Math.max(2.5, (isCenter ? 3.2 : 2.4) * dpr);
 
       for (const it of assistActiveItems) {
         const [p0, p1, p2, p3] = it.pts;
@@ -7696,7 +7925,11 @@
         ctx.lineTo(p3.x, p3.y);
         ctx.closePath();
 
-        // Conserva bordes punteados animados originales sin tintar ni alterar colores originales
+        if (solMoveActive) {
+          ctx.fillStyle = col.tint;
+          ctx.fill();
+        }
+
         ctx.setLineDash([]);
         ctx.strokeStyle = col.stroke;
         ctx.lineWidth = lw;
@@ -7749,60 +7982,6 @@
       ctx.restore();
     }
 
-    // Dibujar indicadores visuales de los ejes X, Y y Z sobre el cubo central SOLO al mostrar solución
-    if (isCenter && isShowingSolutionSequence && showSolutionAxesEnabled) {
-      const originView = applyMatVec(orientMat, [0, 0, 0]);
-      const p0 = projectIso(originView, scale, cx, cy);
-      const axisLen = gridN * 0.78;
-      const axesSpec = [
-        { vec: [axisLen, 0, 0], label: 'X', color: '#ef4444' }, // X: Rojo (Izq <-> Der)
-        { vec: [0, axisLen, 0], label: 'Y', color: '#16a34a' }, // Y: Verde (Arriba <-> Abajo)
-        { vec: [0, 0, axisLen], label: 'Z', color: '#2563eb' }  // Z: Azul (Frente <-> Atrás)
-      ];
-
-      ctx.save();
-      for (const ax of axesSpec) {
-        const endView = applyMatVec(orientMat, ax.vec);
-        const p1 = projectIso(endView, scale, cx, cy);
-        ctx.beginPath();
-        ctx.moveTo(p0.x, p0.y);
-        ctx.lineTo(p1.x, p1.y);
-        ctx.strokeStyle = ax.color;
-        ctx.lineWidth = Math.max(2.5, 3.2 * dpr);
-        ctx.lineCap = 'round';
-        ctx.stroke();
-
-        // Punta de flecha
-        const ang = Math.atan2(p1.y - p0.y, p1.x - p0.x);
-        const head = Math.max(7, 9 * dpr);
-        ctx.beginPath();
-        ctx.moveTo(p1.x, p1.y);
-        ctx.lineTo(p1.x - Math.cos(ang - 0.45) * head, p1.y - Math.sin(ang - 0.45) * head);
-        ctx.lineTo(p1.x - Math.cos(ang + 0.45) * head, p1.y - Math.sin(ang + 0.45) * head);
-        ctx.closePath();
-        ctx.fillStyle = ax.color;
-        ctx.fill();
-
-        // Etiqueta con fondo legible
-        const lx = p1.x + Math.cos(ang) * (12 * dpr);
-        const ly = p1.y + Math.sin(ang) * (12 * dpr);
-        const rBadge = Math.max(10, 12 * dpr);
-        ctx.beginPath();
-        ctx.arc(lx, ly, rBadge, 0, Math.PI * 2);
-        ctx.fillStyle = ax.color;
-        ctx.fill();
-        ctx.lineWidth = Math.max(1.5, 2 * dpr);
-        ctx.strokeStyle = '#ffffff';
-        ctx.stroke();
-
-        ctx.font = `900 ${Math.round(12 * dpr)}px system-ui, sans-serif`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillStyle = '#ffffff';
-        ctx.fillText(ax.label, lx, ly + 0.5 * dpr);
-      }
-      ctx.restore();
-    }
   }
 
   // BUCLE PRINCIPAL DE ANIMACIÓN Y RENDER
@@ -7818,6 +7997,47 @@
   const LEFT_REL = rotAxisMat(0, 1, 0, Math.PI);
   const RIGHT_REL = rotAxisMat(DIAG_H[0], DIAG_H[1], DIAG_H[2], Math.PI);
 
+
+  function pickRepresentativeTileForLayerMove(def) {
+    if (!def || !Array.isArray(cubies) || cubies.length === 0) return null;
+    const orientMat = getCurrentViewMat();
+    let best = null;
+    let bestDepth = -1e9;
+    for (const c of cubies) {
+      if (!def.layers.some(l => Math.abs(c.pos[def.axis] - l) < 0.01)) continue;
+      for (const fStr in c.stickers) {
+        const f = Number(fStr);
+        if (Math.abs(FACE_NORMALS[f][def.axis]) !== 0) continue;
+        const vn = applyMatVec(orientMat, FACE_NORMALS[f]);
+        const dot = vn[0] * CAM_DIR[0] + vn[1] * CAM_DIR[1] + vn[2] * CAM_DIR[2];
+        if (dot <= 0.02) continue;
+        const quad = FACE_QUADS[f];
+        let depthSum = 0;
+        for (let k = 0; k < 4; k++) {
+          const vp = applyMatVec(orientMat, [
+            c.pos[0] + quad[k][0],
+            c.pos[1] + quad[k][1],
+            c.pos[2] + quad[k][2]
+          ]);
+          depthSum += vp[0] + vp[1] + vp[2];
+        }
+        const avgDepth = depthSum / 4;
+        if (avgDepth > bestDepth) {
+          bestDepth = avgDepth;
+          best = { cubie: c, face: f };
+        }
+      }
+    }
+    if (best) return best;
+    for (const c of cubies) {
+      if (def.layers.some(l => Math.abs(c.pos[def.axis] - l) < 0.01)) {
+        const keys = Object.keys(c.stickers);
+        if (keys.length > 0) return { cubie: c, face: Number(keys[0]) };
+      }
+    }
+    return null;
+  }
+
   function tick() {
     // 1. Actualizar transición suave de vista eje-ángulo sin deformación ni estados ambiguos
     if (viewRotAnim) {
@@ -7832,30 +8052,73 @@
       }
     }
 
-    // 2. Actualizar cola de movimientos de capas (respetando pausa de solución)
-    if (!layerAnim && moveQueue.length > 0 && !(isShowingSolutionSequence && solutionPlaybackPaused)) {
+    // 2. Actualizar cola de movimientos de capas (respetando pausa de solución y paso a paso)
+    const nowPerf = performance.now();
+    const canAdvanceSolution = !(isShowingSolutionSequence && solutionPlaybackPaused) &&
+      (!isShowingSolutionSequence || nowPerf >= (window.__rubikSolutionPauseUntil || 0));
+
+    if (isShowingSolutionSequence && !solutionPlaybackPaused && !layerAnim && window.__currentRubikSolStep) {
+      const curStep = window.__currentRubikSolStep;
+      const stage = window.__rubikSolStage || 'select_tile';
+      if (stage === 'select_tile' && nowPerf >= (window.__rubikSolStageUntil || 0)) {
+        // After 1s of showing the selected tile, show the direction color on the slice for 1s
+        window.__rubikSolStage = 'show_dir';
+        window.__rubikSolStageUntil = nowPerf + getSolutionIntervalMs();
+      } else if (stage === 'show_dir' && nowPerf >= (window.__rubikSolStageUntil || 0)) {
+        // Now perform the turn at the speed configured by the user
+        window.__rubikSolStage = 'turning';
+        layerAnim = {
+          ...curStep,
+          speed: getRubikSolutionFrameSpeed(),
+          progress: 0,
+          _preStateSig: getCubeStateSignature()
+        };
+      }
+    }
+
+    if (!layerAnim && moveQueue.length > 0 && canAdvanceSolution && !window.__currentRubikSolStep) {
       const next = moveQueue.shift();
-      if (isShowingSolutionSequence && next && next.isScramble) {
+      if (isShowingSolutionSequence && next && (next.isScramble || next.isSolutionStep)) {
+        selectedTile = pickRepresentativeTileForLayerMove(next);
+        activeControlOrientMat = null;
+        updateSelectionUI();
         const reasonText = buildRubikTurnReason(next);
         renderSolutionBannerMessage('rubik', reasonText);
-        if (showSolutionCommentsEnabled) {
-          showStepExplanationToast(reasonText, Math.min(2200, Math.max(900, Math.round(getSolutionIntervalMs() * 0.55))));
-        }
+        window.__currentRubikSolStep = next;
+        window.__rubikSolStage = 'select_tile';
+        window.__rubikSolStageUntil = nowPerf + 1000;
+      } else {
+        layerAnim = { ...next, speed: next.speed, progress: 0, _preStateSig: getCubeStateSignature() };
       }
-      layerAnim = { ...next, progress: 0, _preStateSig: getCubeStateSignature() };
     }
     if (layerAnim && !(isShowingSolutionSequence && solutionPlaybackPaused)) {
       layerAnim.progress += layerAnim.speed;
       if (layerAnim.progress >= 1) {
         const finishedScrambleMove = Boolean(layerAnim.isScramble);
+        const wasSolStep = Boolean(layerAnim.isSolutionStep);
         commitLayerMove(layerAnim);
         layerAnim = null;
-        const hasMoreScramble = moveQueue.some(m => m && m.isScramble);
+        if (wasSolStep) {
+          window.__currentRubikSolStep = null;
+          window.__rubikSolStage = null;
+          if (Array.isArray(window.__pendingRubikSolutionSteps) && window.__pendingRubikSolutionSteps.length > 0) {
+            const nextStep = window.__pendingRubikSolutionSteps.shift();
+            moveQueue.push(nextStep);
+            window.__rubikSolutionPauseUntil = performance.now() + getSolutionIntervalMs();
+          }
+        }
+        const hasMoreScramble = moveQueue.some(m => m && m.isScramble) ||
+          (Array.isArray(window.__pendingRubikSolutionSteps) && window.__pendingRubikSolutionSteps.length > 0) ||
+          Boolean(window.__currentRubikSolStep);
         if (finishedScrambleMove && pendingScrambleStartTimer && !hasMoreScramble) {
           pendingScrambleStartTimer = false;
           showScrambleGoToast();
           armTimerForFirstMove();
         } else if (isShowingSolutionSequence && !hasMoreScramble && moveQueue.length === 0) {
+          window.__pendingRubikSolutionSteps = null;
+          window.__currentRubikSolStep = null;
+          window.__rubikSolStage = null;
+          window.__rubikSolutionPauseUntil = 0;
           isShowingSolutionSequence = false;
           solutionSequenceLocked = true;
           selectedTile = null;
@@ -8204,17 +8467,31 @@
       ? '🧊 Preparando movimientos de solución...'
       : '🧊 Preparing solution turns...');
 
-    const solutionTurnSpeed = getRubikSolutionFrameSpeed();
-
+    const steps = [];
     while (solutionStack.length > 0) {
       const step = solutionStack.pop();
-      moveQueue.push({
+      steps.push({
         axis: step.axis,
         layers: [...step.layers],
         dir: step.dir,
-        speed: solutionTurnSpeed,
-        isScramble: true
+        speed: getRubikSolutionFrameSpeed(),
+        isScramble: true,
+        isSolutionStep: true
       });
+    }
+    moveQueue = [];
+    if (steps.length > 0) {
+      const first = steps.shift();
+      window.__pendingRubikSolutionSteps = steps;
+      window.__rubikSolutionPauseUntil = 0;
+      activeControlOrientMat = getCurrentViewMat();
+      selectedTile = pickRepresentativeTileForLayerMove(first);
+      updateSelectionUI();
+      const reasonText = buildRubikTurnReason(first);
+      renderSolutionBannerMessage('rubik', reasonText);
+      window.__currentRubikSolStep = first;
+      window.__rubikSolStage = 'select_tile';
+      window.__rubikSolStageUntil = performance.now() + 1000;
     }
     if (!timerRunning) {
       startTimerNow();
@@ -8873,13 +9150,47 @@
       toggleSolutionPlaybackPause();
     });
   }
+  let sdkSolutionStepStartPerf = null;
+  let sdkSolutionCurrentDelayMs = null;
+
+  function applyLiveSolutionSpeedChange(newLevel) {
+    const v = parseInt(newLevel, 10);
+    if (!(v >= 1 && v <= 9)) return;
+    solutionSpeedLevel = v;
+    const speedSel = document.getElementById('selSolutionSpeed');
+    if (speedSel && speedSel.value !== String(v)) {
+      speedSel.value = String(v);
+    }
+
+    // Actualizar en vivo todos los movimientos en cola y el giro actual de Rubik
+    // El próximo paso de Sudoku leerá automáticamente `getSolutionIntervalMs()`
+    const newRubikSpeed = getRubikSolutionFrameSpeed();
+    if (layerAnim && (layerAnim.isScramble || layerAnim.isSolutionStep)) {
+      layerAnim.speed = newRubikSpeed;
+    }
+    for (let i = 0; i < moveQueue.length; i++) {
+      if (moveQueue[i] && (moveQueue[i].isScramble || moveQueue[i].isSolutionStep)) {
+        moveQueue[i].speed = newRubikSpeed;
+      }
+    }
+    if (Array.isArray(window.__pendingRubikSolutionSteps)) {
+      for (let i = 0; i < window.__pendingRubikSolutionSteps.length; i++) {
+        window.__pendingRubikSolutionSteps[i].speed = newRubikSpeed;
+      }
+    }
+  }
+
   const selSolSpeedEl = document.getElementById('selSolutionSpeed');
   if (selSolSpeedEl) {
     selSolSpeedEl.value = '5';
     solutionSpeedLevel = 5;
     selSolSpeedEl.addEventListener('change', (e) => {
-      const v = parseInt(e.target.value, 10);
-      if (v >= 1 && v <= 9) solutionSpeedLevel = v;
+      e.stopPropagation();
+      applyLiveSolutionSpeedChange(e.target.value);
+    });
+    selSolSpeedEl.addEventListener('input', (e) => {
+      e.stopPropagation();
+      applyLiveSolutionSpeedChange(e.target.value);
     });
   }
 
@@ -8953,68 +9264,375 @@
     return `🧩 ${colChar}${rowNum} (Row ${rowNum}, Col ${colChar}) → ${sym}: placed where row, column, and region stay free of duplicates.`;
   }
 
-  function buildRubikTurnReason(def) {
-    const isEs = currentLang === 'es';
-    const axisNames = isEs
-      ? ['Eje X (Izquierda ↔ Derecha)', 'Eje Y (Arriba ↔ Abajo)', 'Eje Z (Frente ↔ Atrás)']
-      : ['X Axis (Left ↔ Right)', 'Y Axis (Up ↔ Down)', 'Z Axis (Front ↔ Back)'];
-    const dirWord = isEs
-      ? (def.dir > 0 ? 'sentido +90°' : 'sentido -90°')
-      : (def.dir > 0 ? '+90° turn' : '-90° turn');
+  function computeLayerScreenDirection(def, orientMat, refPos = null) {
+    if (!def) return null;
+    const m = orientMat || activeControlOrientMat || getCurrentViewMat();
 
-    // Contar cuántas pegatinas coinciden con el color dominante de su cara antes y después de la capa
-    let beforeMatch = 0;
-    for (let f = 0; f < 6; f++) {
-      const dom = getDominantColorOnFace(f);
-      for (const c of cubies) {
-        if (c.stickers[f] && c.stickers[f].face === dom) beforeMatch++;
-      }
-    }
+    const rep = (selectedTile && selectedTile.cubie && selectedTile.cubie.stickers[selectedTile.face])
+      ? selectedTile
+      : null;
 
-    // Simular solo para evaluar el efecto concreto de este giro
-    for (const c of cubies) {
-      if (def.layers.some(l => Math.abs(c.pos[def.axis] - l) < 0.01)) {
-        c.pos = rotateVec90(c.pos, def.axis, def.dir).map(v => Math.round(v * 2) / 2);
-        const ns = {};
-        for (const fs in c.stickers) {
-          ns[normalToFaceId(rotateVec90(FACE_NORMALS[Number(fs)], def.axis, def.dir))] = c.stickers[fs];
+    if (rep) {
+      const info = getSelectedSlicesInfo(rep.cubie, rep.face, m);
+      if (info) {
+        if (info.colAxis === def.axis && Math.abs(info.colCoord - def.layers[0]) < 0.01) {
+          const upDir = info.colScreenDy < 0 ? 1 : -1;
+          return (def.dir === upDir) ? 'up' : 'down';
         }
-        c.stickers = ns;
-      }
-    }
-
-    let afterMatch = 0;
-    for (let f = 0; f < 6; f++) {
-      const dom = getDominantColorOnFace(f);
-      for (const c of cubies) {
-        if (c.stickers[f] && c.stickers[f].face === dom) afterMatch++;
-      }
-    }
-
-    // Revertir simulación para que la animación renderice el giro real
-    for (const c of cubies) {
-      if (def.layers.some(l => Math.abs(c.pos[def.axis] - l) < 0.01)) {
-        c.pos = rotateVec90(c.pos, def.axis, -def.dir).map(v => Math.round(v * 2) / 2);
-        const ns = {};
-        for (const fs in c.stickers) {
-          ns[normalToFaceId(rotateVec90(FACE_NORMALS[Number(fs)], def.axis, -def.dir))] = c.stickers[fs];
+        if (info.rowAxis === def.axis && Math.abs(info.rowCoord - def.layers[0]) < 0.01) {
+          const rightDir = info.rowScreenDx > 0 ? 1 : -1;
+          return (def.dir === rightDir) ? 'right' : 'left';
         }
-        c.stickers = ns;
       }
     }
 
-    const delta = afterMatch - beforeMatch;
-    const axLabel = axisNames[def.axis] || '';
-    if (isEs) {
-      if (delta > 0) return `🧊 Capa ${axLabel} (${dirWord}): agrupa +${delta} fichas con el color de su cara.`;
-      if (delta < 0) return `🧊 Capa ${axLabel} (${dirWord}): desplaza fichas bloqueadas para reordenar colores y filas.`;
-      return `🧊 Capa ${axLabel} (${dirWord}): reubica fichas entre caras sin romper colores ya agrupados.`;
+    // Pick a front-facing sticker on the moving layer so the screen direction matches what the user sees
+    let targetCubie = null;
+    let targetFace = null;
+    let bestDot = -1e9;
+    for (const c of cubies) {
+      if (!def.layers.some(l => Math.abs(c.pos[def.axis] - l) < 0.01)) continue;
+      for (const fStr in c.stickers) {
+        const f = Number(fStr);
+        if (Math.abs(FACE_NORMALS[f][def.axis]) !== 0) continue;
+        const vn = applyMatVec(m, FACE_NORMALS[f]);
+        const dot = vn[0] * CAM_DIR[0] + vn[1] * CAM_DIR[1] + vn[2] * CAM_DIR[2];
+        if (dot > bestDot) {
+          bestDot = dot;
+          targetCubie = c;
+          targetFace = f;
+        }
+      }
     }
-    if (delta > 0) return `🧊 Layer ${axLabel} (${dirWord}): aligns +${delta} stickers with their face color.`;
-    if (delta < 0) return `🧊 Layer ${axLabel} (${dirWord}): clears a blocked piece to align colors and rows.`;
-    return `🧊 Layer ${axLabel} (${dirWord}): repositions pieces toward their target face/row.`;
+
+    if (targetCubie && targetFace !== null) {
+      const n = FACE_NORMALS[targetFace];
+      const pLocal = [
+        targetCubie.pos[0] + 0.5 * n[0],
+        targetCubie.pos[1] + 0.5 * n[1],
+        targetCubie.pos[2] + 0.5 * n[2]
+      ];
+      let tLocal;
+      if (def.axis === 0) tLocal = [0, -pLocal[2], pLocal[1]];
+      else if (def.axis === 1) tLocal = [pLocal[2], 0, -pLocal[0]];
+      else tLocal = [-pLocal[1], pLocal[0], 0];
+
+      const dispLocal = [def.dir * tLocal[0], def.dir * tLocal[1], def.dir * tLocal[2]];
+      const dispView = applyMatVec(m, dispLocal);
+      const dx = (dispView[0] - dispView[2]) * ISO_COS;
+      const dy = (dispView[0] + dispView[2]) * ISO_SIN - dispView[1];
+      if (Math.abs(dy) > Math.abs(dx)) {
+        return dy <= 0 ? 'up' : 'down';
+      }
+      return dx >= 0 ? 'right' : 'left';
+    }
+
+    return def.dir > 0 ? 'up' : 'down';
   }
 
+  function getMoveScreenDirectionForTile(def, rep) {
+    if (!def) return null;
+    const orientMat = activeControlOrientMat || getCurrentViewMat();
+    const refPos = (rep && rep.cubie && Array.isArray(rep.cubie.pos)) ? rep.cubie.pos : null;
+    return computeLayerScreenDirection(def, orientMat, refPos);
+  }
+
+  function getCenterCubeFaceMap(orientMat) {
+    const m = orientMat || getCurrentViewMat();
+    const normals = [0, 1, 2, 3, 4, 5].map(f => ({
+      f,
+      vn: applyMatVec(m, FACE_NORMALS[f])
+    }));
+
+    // Definición de caras basada estrictamente en el cubo central isométrico:
+    // - Superior: mayor componente vertical +Y
+    const topObj = normals.slice().sort((a, b) => b.vn[1] - a.vn[1])[0];
+    // - Baja: menor componente vertical -Y (opuesta a la superior)
+    const bottomObj = normals.slice().sort((a, b) => a.vn[1] - b.vn[1])[0];
+
+    const remaining = normals.filter(x => x.f !== topObj.f && x.f !== bottomObj.f);
+    // En proyección isométrica sx = (vx - vz)*cos(30):
+    // Las caras visibles en el frente del cubo central tienen proyección hacia la cámara (vn · CAM_DIR > 0):
+    // - Izquierda (frontal izquierda): menor proyección horizontal (vx - vz) entre las caras visibles
+    // - Derecha (frontal derecha): mayor proyección horizontal (vx - vz) entre las caras visibles
+    const visibleSides = remaining.filter(x => {
+      const dot = x.vn[0] * CAM_DIR[0] + x.vn[1] * CAM_DIR[1] + x.vn[2] * CAM_DIR[2];
+      return dot > 0.02;
+    });
+    const sortedAllSides = remaining.slice().sort((a, b) => (a.vn[0] - a.vn[2]) - (b.vn[0] - b.vn[2]));
+    const leftObj = (visibleSides.length >= 2
+      ? visibleSides.slice().sort((a, b) => (a.vn[0] - a.vn[2]) - (b.vn[0] - b.vn[2]))[0]
+      : sortedAllSides[0]);
+    const rightObj = (visibleSides.length >= 2
+      ? visibleSides.slice().sort((a, b) => (a.vn[0] - a.vn[2]) - (b.vn[0] - b.vn[2]))[visibleSides.length - 1]
+      : sortedAllSides[sortedAllSides.length - 1]);
+
+    // Las otras 2 caras no visibles al frente en el cubo central:
+    const restTwo = remaining.filter(x => (!leftObj || x.f !== leftObj.f) && (!rightObj || x.f !== rightObj.f));
+    const backLeftObj = restTwo[0] || sortedAllSides[0];
+    const backRightObj = restTwo[1] || restTwo[0] || sortedAllSides[sortedAllSides.length - 1];
+
+    const faceToEs = new Map();
+    const faceToEn = new Map();
+    if (topObj)       { faceToEs.set(topObj.f, 'cara superior');            faceToEn.set(topObj.f, 'top face'); }
+    if (bottomObj)    { faceToEs.set(bottomObj.f, 'cara baja');               faceToEn.set(bottomObj.f, 'bottom face'); }
+    if (leftObj)      { faceToEs.set(leftObj.f, 'cara izquierda');          faceToEn.set(leftObj.f, 'left face'); }
+    if (rightObj)     { faceToEs.set(rightObj.f, 'cara derecha');            faceToEn.set(rightObj.f, 'right face'); }
+    if (backLeftObj)  { faceToEs.set(backLeftObj.f, 'cara trasera izq.');   faceToEn.set(backLeftObj.f, 'back-left face'); }
+    if (backRightObj) { faceToEs.set(backRightObj.f, 'cara trasera der.');  faceToEn.set(backRightObj.f, 'back-right face'); }
+
+    return {
+      topFace: topObj ? topObj.f : 0,
+      bottomFace: bottomObj ? bottomObj.f : 1,
+      leftFace: leftObj ? leftObj.f : 2,
+      rightFace: rightObj ? rightObj.f : 3,
+      backLeftFace: backLeftObj ? backLeftObj.f : 5,
+      backRightFace: backRightObj ? backRightObj.f : 2,
+      faceToEs,
+      faceToEn
+    };
+  }
+
+  function pickRepresentativeTileForLayerMove(def) {
+    if (!def || !Array.isArray(cubies) || cubies.length === 0) return null;
+    const orientMat = activeControlOrientMat || getCurrentViewMat();
+    const faceMap = getCenterCubeFaceMap(orientMat);
+
+    // Preferir primero casillas de la capa en movimiento que estén en una cara visible
+    // (superior, baja, izquierda o derecha) para que la instrucción siempre nombre una cara visible
+    let bestVisible = null;
+    let bestVisibleScore = -1e9;
+    let bestAny = null;
+    let bestAnyScore = -1e9;
+
+    for (const c of cubies) {
+      if (!def.layers.some(l => Math.abs(c.pos[def.axis] - l) < 0.01)) continue;
+      for (const fStr in c.stickers) {
+        const f = Number(fStr);
+        if (Math.abs(FACE_NORMALS[f][def.axis]) !== 0) continue;
+        const vn = applyMatVec(orientMat, FACE_NORMALS[f]);
+        const dot = vn[0] * CAM_DIR[0] + vn[1] * CAM_DIR[1] + vn[2] * CAM_DIR[2];
+
+        const quad = FACE_QUADS[f];
+        let depthSum = 0;
+        for (let k = 0; k < 4; k++) {
+          const vp = applyMatVec(orientMat, [
+            c.pos[0] + quad[k][0],
+            c.pos[1] + quad[k][1],
+            c.pos[2] + quad[k][2]
+          ]);
+          depthSum += vp[0] + vp[1] + vp[2];
+        }
+        const avgDepth = depthSum / 4;
+        const score = dot * 10 + avgDepth;
+
+        if (score > bestAnyScore) {
+          bestAnyScore = score;
+          bestAny = { cubie: c, face: f };
+        }
+
+        const isFrontVisibleFace = (f === faceMap.topFace || f === faceMap.leftFace || f === faceMap.rightFace);
+        if (dot > 0.02 && isFrontVisibleFace && score > bestVisibleScore) {
+          bestVisibleScore = score;
+          bestVisible = { cubie: c, face: f };
+        }
+      }
+    }
+
+    if (bestVisible) return bestVisible;
+    if (bestAny) return bestAny;
+
+    for (const c of cubies) {
+      if (def.layers.some(l => Math.abs(c.pos[def.axis] - l) < 0.01)) {
+        const keys = Object.keys(c.stickers);
+        if (keys.length > 0) return { cubie: c, face: Number(keys[0]) };
+      }
+    }
+    return null;
+  }
+
+  function buildRubikTurnReason(def) {
+    const isEs = currentLang === 'es';
+    const orientMat = activeControlOrientMat || getCurrentViewMat();
+    const faceMap = getCenterCubeFaceMap(orientMat);
+    const rep = (selectedTile && selectedTile.cubie && selectedTile.cubie.stickers[selectedTile.face])
+      ? selectedTile
+      : pickRepresentativeTileForLayerMove(def);
+
+    let dirScreen = getMoveScreenDirectionForTile(def, rep);
+    if (!dirScreen) {
+      const vis = resolveSuggestionScreenDirection({ axis: def.axis, layerCoord: def.layers[0], dir: def.dir }, orientMat);
+      dirScreen = vis ? vis.screenDir : (def.dir > 0 ? 'right' : 'left');
+    }
+
+    const dirPhraseEs = {
+      up: 'arriba (azul)',
+      down: 'abajo (morado)',
+      left: 'la izquierda (verde)',
+      right: 'la derecha (naranja)'
+    }[dirScreen] || 'arriba (azul)';
+
+    const dirPhraseEn = {
+      up: 'up (blue)',
+      down: 'down (purple)',
+      left: 'left (green)',
+      right: 'right (orange)'
+    }[dirScreen] || 'up (blue)';
+
+    const shortColorNamesEs = ['rosa', 'lila', 'verde menta', 'azul', 'amarillo', 'naranja'];
+    const shortColorNamesEn = ['pink', 'lavender', 'mint', 'blue', 'yellow', 'orange'];
+    const classicNamesEs = ['blanco', 'amarillo', 'naranja', 'rojo', 'verde', 'azul'];
+    const classicNamesEn = ['white', 'yellow', 'orange', 'red', 'green', 'blue'];
+
+    const getShortColor = (colorId) => {
+      if (cubeMode !== 'matrix4') {
+        return isEs ? (classicNamesEs[colorId] || '') : (classicNamesEn[colorId] || '');
+      }
+      return isEs ? (shortColorNamesEs[colorId] || '') : (shortColorNamesEn[colorId] || '');
+    };
+
+    const simPos = new Map();
+    const simStickers = new Map();
+    for (let idx = 0; idx < cubies.length; idx++) {
+      const c = cubies[idx];
+      simPos.set(idx, c.pos.slice());
+      const copySt = {};
+      for (const fStr in c.stickers) {
+        copySt[fStr] = { ...c.stickers[fStr] };
+      }
+      simStickers.set(idx, copySt);
+    }
+
+    const beforeFaceStickers = new Map();
+    const afterFaceStickers = new Map();
+
+    for (let idx = 0; idx < cubies.length; idx++) {
+      const pos = simPos.get(idx);
+      const stMap = simStickers.get(idx);
+      const inLayer = def.layers.some(l => Math.abs(pos[def.axis] - l) < 0.01);
+      for (const fStr in stMap) {
+        const f = Number(fStr);
+        if (!beforeFaceStickers.has(f)) beforeFaceStickers.set(f, []);
+        beforeFaceStickers.get(f).push(stMap[f]);
+      }
+      if (inLayer) {
+        const np = rotateVec90(pos, def.axis, def.dir);
+        simPos.set(idx, [
+          Math.round(np[0] * 2) / 2,
+          Math.round(np[1] * 2) / 2,
+          Math.round(np[2] * 2) / 2
+        ]);
+        const nextSt = {};
+        for (const fStr in stMap) {
+          const f = Number(fStr);
+          const nf = normalToFaceId(rotateVec90(FACE_NORMALS[f], def.axis, def.dir));
+          nextSt[nf] = stMap[f];
+        }
+        simStickers.set(idx, nextSt);
+      }
+    }
+
+    for (let idx = 0; idx < cubies.length; idx++) {
+      const stMap = simStickers.get(idx);
+      for (const fStr in stMap) {
+        const f = Number(fStr);
+        if (!afterFaceStickers.has(f)) afterFaceStickers.set(f, []);
+        afterFaceStickers.get(f).push(stMap[f]);
+      }
+    }
+
+    const items = (cubeMode === 'matrix4') ? getActiveItems() : [];
+
+    let line1 = '';
+    if (rep && rep.cubie && rep.cubie.stickers[rep.face]) {
+      const st = rep.cubie.stickers[rep.face];
+      const fEs = faceMap.faceToEs.get(rep.face) || 'cara superior';
+      const fEn = faceMap.faceToEn.get(rep.face) || 'top face';
+      const locEs = fEs.replace(/^cara\s+/i, '');
+      const locEn = fEn.replace(/\s+face$/i, '');
+      if (cubeMode === 'matrix4' && st.fruit !== null && st.fruit !== undefined) {
+        const sym = (items && items[st.fruit]) ? items[st.fruit] : ((THEMES.frutas && THEMES.frutas.items[st.fruit]) ? THEMES.frutas.items[st.fruit] : '');
+        line1 = isEs
+          ? `1. Selecciona "${sym}" de la cara ${locEs} y gira hacia ${dirPhraseEs}`
+          : `1. Select "${sym}" on the ${locEn} face and turn ${dirPhraseEn}`;
+      } else {
+        line1 = isEs
+          ? `1. Selecciona de la cara ${locEs} y gira hacia ${dirPhraseEs}`
+          : `1. Select on the ${locEn} face and turn ${dirPhraseEn}`;
+      }
+    } else {
+      line1 = isEs
+        ? `1. Gira hacia ${dirPhraseEs}`
+        : `1. Turn ${dirPhraseEn}`;
+    }
+
+    // Todas las 6 caras del cubo basadas en la definición del cubo central
+    const slots = [
+      { f: faceMap.topFace,       es: 'Superior',     en: 'Top' },
+      { f: faceMap.bottomFace,    es: 'Baja',         en: 'Bottom' },
+      { f: faceMap.leftFace,      es: 'Izquierda',    en: 'Left' },
+      { f: faceMap.rightFace,     es: 'Derecha',      en: 'Right' },
+      { f: faceMap.backLeftFace,  es: 'Trasera izq.', en: 'Back-Left' },
+      { f: faceMap.backRightFace, es: 'Trasera der.', en: 'Back-Right' }
+    ];
+
+    const joinLines = [];
+    const uniqueLines = [];
+    const dupLines = [];
+
+    for (const slot of slots) {
+      const lbl = isEs ? slot.es : slot.en;
+      const bList = beforeFaceStickers.get(slot.f) || [];
+      const aList = afterFaceStickers.get(slot.f) || [];
+
+      const bColCnt = {};
+      const aColCnt = {};
+      for (const s of bList) bColCnt[s.face] = (bColCnt[s.face] || 0) + 1;
+      for (const s of aList) aColCnt[s.face] = (aColCnt[s.face] || 0) + 1;
+
+      const gained = [];
+      for (const cidStr in aColCnt) {
+        const cid = Number(cidStr);
+        const beforeC = bColCnt[cid] || 0;
+        const afterC = aColCnt[cid] || 0;
+        if (afterC > beforeC) {
+          gained.push(`${getShortColor(cid)} (${beforeC}→${afterC})`);
+        }
+      }
+      joinLines.push(`   - ${lbl}: ${gained.length > 0 ? gained.join(', ') : (isEs ? 'ninguno' : 'none')}`);
+
+      if (cubeMode === 'matrix4') {
+        const aSymCnt = {};
+        for (const s of aList) {
+          if (s.fruit !== null && s.fruit !== undefined) aSymCnt[s.fruit] = (aSymCnt[s.fruit] || 0) + 1;
+        }
+        const uniq = Object.keys(aSymCnt).filter(k => aSymCnt[k] === 1).map(k => items[Number(k)]);
+        const dups = Object.keys(aSymCnt).filter(k => aSymCnt[k] > 1).map(k => `${items[Number(k)]}×${aSymCnt[k]}`);
+
+        uniqueLines.push(`   - ${lbl}: ${uniq.length > 0 ? uniq.join(' ') : (isEs ? 'ninguno' : 'none')}`);
+        dupLines.push(`   - ${lbl}: ${dups.length > 0 ? dups.join(' ') : (isEs ? 'ninguno' : 'none')}`);
+      }
+    }
+
+    if (cubeMode !== 'matrix4') {
+      const h2 = isEs ? '2. Junta:' : '2. Joins:';
+      return `${line1}\n${h2}\n${joinLines.join('\n')}`;
+    }
+
+    const h2 = isEs ? '2. Junta:' : '2. Joins:';
+    const h3 = isEs ? '3. Sin repetir:' : '3. Unique:';
+    const h4 = isEs ? '4. Repetidos:' : '4. Repeated:';
+
+    return [
+      line1,
+      h2,
+      ...joinLines,
+      h3,
+      ...uniqueLines,
+      h4,
+      ...dupLines
+    ].join('\n');
+  }
   function launchGameBySpec(targetGame, opts = {}) {
     clearSdkSolutionPlayback();
     usedShowSolution = false;
@@ -9388,26 +10006,8 @@
     const puzzle = solved.map(row => row.slice());
     const coords = sdkBuildBalancedRemovalOrder(bSize, levelVal, targetEmpty);
 
-    if (bSize === 2) {
-      // Tablero 2×2 (4×4): mantiene solución única y asegura ningún bloque lleno
-      let removed = 0;
-      for (let i = 0; i < coords.length && removed < targetEmpty; i++) {
-        const idx = coords[i];
-        const r = Math.floor(idx / n);
-        const c = idx % n;
-        const backup = puzzle[r][c];
-        puzzle[r][c] = 0;
-        const testCopy = puzzle.map(row => row.slice());
-        if (sdkCountSolutions(testCopy, 2, 2) === 1) {
-          removed++;
-        } else {
-          puzzle[r][c] = backup;
-        }
-      }
-      return puzzle;
-    }
-
-    for (let i = 0; i < coords.length; i++) {
+    const limit = Math.min(coords.length, targetEmpty);
+    for (let i = 0; i < limit; i++) {
       const idx = coords[i];
       puzzle[Math.floor(idx / n)][idx % n] = 0;
     }
@@ -9440,17 +10040,18 @@
   }
 
   function sdkComputeCellIconFontSize(cellEl, symStr) {
-    const rect = cellEl ? cellEl.getBoundingClientRect() : null;
-    const minDim = rect && rect.width > 8 && rect.height > 8
-      ? Math.min(rect.width, rect.height)
-      : Math.max(40, Math.min(180, 620 / Math.max(2, sdkGridSize)));
+    const isMobile = window.innerWidth <= 640;
+    const boardSpan = isMobile
+      ? Math.min(window.innerWidth * 0.86, 360)
+      : Math.min(window.innerWidth * 0.52, window.innerHeight * 0.68, 600);
+    const estCellPx = boardSpan / Math.max(2, sdkGridSize);
     const len = (symStr || '').length;
     const isEmoji = currentTheme !== 'numeros' && currentTheme !== 'romanos' && currentTheme !== 'matematicos' && currentTheme !== 'griego';
-    const gridScale = sdkGridSize >= 25 ? 0.62 : (sdkGridSize >= 16 ? 0.72 : 0.80);
+    const gridScale = sdkGridSize >= 25 ? 0.58 : (sdkGridSize >= 16 ? 0.68 : 0.76);
     let ratio = isEmoji
       ? gridScale
-      : (len >= 4 ? 0.36 * gridScale : (len === 3 ? 0.46 * gridScale : (len === 2 ? 0.58 * gridScale : 0.76 * gridScale)));
-    return `${Math.max(12, Math.round(minDim * ratio))}px`;
+      : (len >= 4 ? 0.34 * gridScale : (len === 3 ? 0.44 * gridScale : (len === 2 ? 0.56 * gridScale : 0.72 * gridScale)));
+    return `${Math.max(11, Math.round(estCellPx * ratio))}px`;
   }
 
   function sdkApplyAllCellIconSizes() {
@@ -9502,10 +10103,7 @@
         cell.dataset.c = String(c);
         cell.style.fontSize = cellFont;
 
-        const br = Math.floor(r / sdkBoxSize);
-        const bc = Math.floor(c / sdkBoxSize);
-        const colorObj = SUDOKU_PASTEL_COLORS[sdkRegionColorMap[br][bc] % 6];
-        cell.style.backgroundColor = colorObj.bg;
+        cell.style.backgroundColor = '#ffffff';
 
         if ((c + 1) % sdkBoxSize === 0 && c !== sdkGridSize - 1) {
           cell.style.borderRight = '2.5px solid #0f172a';
@@ -9533,12 +10131,54 @@
     if (!isMobile) {
       const cols = sdkGridSize >= 16 ? 4 : (sdkGridSize >= 9 ? 3 : 2);
       const rows = Math.ceil(sdkGridSize / cols);
+      pad.style.display = 'grid';
+      pad.style.flexWrap = '';
       pad.style.gridTemplateColumns = `repeat(${cols}, minmax(56px, 1fr))`;
       pad.style.gridTemplateRows = `repeat(${rows}, minmax(0, 1fr))`;
+    } else if (sdkGridSize === 9) {
+      // En móvil (3x3 -> 9 fichas): 2 filas exactas: fila 1 con 5 fichas, fila 2 con 4 fichas
+      pad.style.display = 'flex';
+      pad.style.flexWrap = 'wrap';
+      pad.style.justifyContent = 'center';
+      pad.style.gridTemplateColumns = '';
+      pad.style.gridTemplateRows = '';
+    } else if (sdkGridSize === 25) {
+      // En móvil (5x5 -> 25 fichas): 3 filas exactas -> 1-8, 9-16, 17-25
+      pad.style.display = 'flex';
+      pad.style.flexDirection = 'column';
+      pad.style.flexWrap = 'nowrap';
+      pad.style.alignItems = 'center';
+      pad.style.justifyContent = 'center';
+      pad.style.gridTemplateColumns = '';
+      pad.style.gridTemplateRows = '';
     } else {
+      pad.style.display = 'flex';
+      pad.style.flexWrap = 'wrap';
+      pad.style.justifyContent = 'center';
       pad.style.gridTemplateColumns = '';
       pad.style.gridTemplateRows = '';
     }
+    let row25_1 = null, row25_2 = null, row25_3 = null;
+    if (isMobile && sdkGridSize === 25) {
+      const mkRow = () => {
+        const d = document.createElement('div');
+        d.style.display = 'flex';
+        d.style.flexDirection = 'row';
+        d.style.flexWrap = 'nowrap';
+        d.style.justifyContent = 'center';
+        d.style.alignItems = 'center';
+        d.style.gap = '3px';
+        d.style.width = '100%';
+        return d;
+      };
+      row25_1 = mkRow();
+      row25_2 = mkRow();
+      row25_3 = mkRow();
+      pad.appendChild(row25_1);
+      pad.appendChild(row25_2);
+      pad.appendChild(row25_3);
+    }
+
     for (let v = 1; v <= sdkGridSize; v++) {
       const sym = sdkGetSymbol(v);
       const btn = document.createElement('button');
@@ -9546,6 +10186,14 @@
       btn.dataset.val = String(v);
       btn.textContent = sym;
       btn.style.backgroundColor = SUDOKU_PASTEL_COLORS[(v - 1) % 6].bg;
+      if (isMobile && sdkGridSize === 25) {
+        btn.style.width = '31px';
+        btn.style.minWidth = '31px';
+        btn.style.height = '31px';
+        btn.style.minHeight = '31px';
+        btn.style.fontSize = '13px';
+        btn.style.padding = '1px';
+      }
       const showPreview = () => {
         if (padLbl) {
           padLbl.textContent = (currentLang === 'es') ? `Seleccionar: ${sym}` : `Select: ${sym}`;
@@ -9567,13 +10215,81 @@
         }
         sdkRefreshUI();
       });
-      pad.appendChild(btn);
+      if (isMobile && sdkGridSize === 25) {
+        if (v <= 8) row25_1.appendChild(btn);
+        else if (v <= 16) row25_2.appendChild(btn);
+        else row25_3.appendChild(btn);
+      } else {
+        pad.appendChild(btn);
+        if (isMobile && sdkGridSize === 9 && v === 5) {
+          const brk = document.createElement('div');
+          brk.style.flexBasis = '100%';
+          brk.style.height = '0';
+          pad.appendChild(brk);
+        }
+      }
     }
   }
 
   let sdkLastPickedVal = 0;
 
+  let sdkDigitBuffer = '';
+  let sdkDigitBufferTimer = null;
+
+  function sdkResetDigitBuffer() {
+    sdkDigitBuffer = '';
+    if (sdkDigitBufferTimer) {
+      clearTimeout(sdkDigitBufferTimer);
+      sdkDigitBufferTimer = null;
+    }
+  }
+
+  function sdkBufferMultiDigitInput(digit) {
+    if (!sdkSelectedCell || sdkGameCompleted || solutionSequenceLocked) return;
+    const { r, c } = sdkSelectedCell;
+    if (sdkInitialBoard[r][c] !== 0) return;
+
+    if (sdkDigitBufferTimer) {
+      clearTimeout(sdkDigitBufferTimer);
+      sdkDigitBufferTimer = null;
+    }
+
+    const candidateBuf = sdkDigitBuffer + String(digit);
+    const candidateNum = parseInt(candidateBuf, 10);
+
+    let targetNum = candidateNum;
+    if (targetNum > sdkGridSize) {
+      sdkDigitBuffer = String(digit);
+      targetNum = digit;
+    } else {
+      sdkDigitBuffer = candidateBuf;
+    }
+
+    if (targetNum < 1 || targetNum > sdkGridSize) return;
+
+    if (candidateBuf.length > 1 && targetNum === candidateNum && sdkUndoStack.length > 0) {
+      const topUndo = sdkUndoStack[sdkUndoStack.length - 1];
+      if (topUndo && topUndo.r === r && topUndo.c === c && !sdkNotesMode && sdkCurrentBoard[r][c] === Math.floor(targetNum / 10)) {
+        sdkCurrentBoard[r][c] = topUndo.prevVal;
+        sdkNotesBoard[r][c] = new Set(topUndo.prevNotes);
+        sdkUndoStack.pop();
+        if (sdkMoveCount > 0) {
+          sdkMoveCount--;
+          playerMoveCount = sdkMoveCount;
+        }
+      }
+    }
+
+    sdkHandleValueInput(targetNum);
+
+    sdkDigitBufferTimer = setTimeout(() => {
+      sdkDigitBuffer = '';
+      sdkDigitBufferTimer = null;
+    }, 750);
+  }
+
   function sdkSelectCell(r, c, openPicker = true) {
+    sdkResetDigitBuffer();
     sdkLastPickedVal = 0;
     sdkSelectedCell = { r, c };
     sdkPlayTone(540, 0, 0.04, 0.05, 'sine');
@@ -10332,11 +11048,13 @@
     sdkSolutionQueue = steps;
     const stepDelayMs = getSolutionIntervalMs();
 
-    function finishSdkSolutionSequence() {
+function finishSdkSolutionSequence() {
       if (sdkSolutionTimer) {
-        clearInterval(sdkSolutionTimer);
+        clearTimeout(sdkSolutionTimer);
         sdkSolutionTimer = null;
       }
+      sdkSolutionStepStartPerf = null;
+      sdkSolutionCurrentDelayMs = null;
       isShowingSolutionSequence = false;
       solutionSequenceLocked = true;
       sdkAssistCell = null;
@@ -10349,26 +11067,49 @@
       showMotivatingSolutionToast();
     }
 
-    sdkSolutionTimer = setInterval(() => {
+    function scheduleNextSudokuSolutionStep(delayMs = null) {
+      if (sdkSolutionTimer) {
+        clearTimeout(sdkSolutionTimer);
+        sdkSolutionTimer = null;
+      }
+      if (solutionPlaybackPaused || !isShowingSolutionSequence) return;
       if (sdkSolutionQueue.length === 0) {
         finishSdkSolutionSequence();
         return;
       }
+      const stepDelayMs = (typeof delayMs === 'number' && delayMs > 0) ? delayMs : getSolutionIntervalMs();
+      sdkSolutionStepStartPerf = performance.now();
+      sdkSolutionCurrentDelayMs = stepDelayMs;
+      sdkSolutionTimer = setTimeout(() => {
+        sdkSolutionTimer = null;
+        if (solutionPlaybackPaused || !isShowingSolutionSequence) return;
+        if (sdkSolutionQueue.length === 0) {
+          finishSdkSolutionSequence();
+          return;
+        }
+        const nextStep = sdkSolutionQueue.shift();
+        const reasonMsg = buildSudokuLogicalReason(nextStep.r, nextStep.c, nextStep.val);
+        renderSolutionBannerMessage('sudoku', reasonMsg);
+        sdkCurrentBoard[nextStep.r][nextStep.c] = nextStep.val;
+        sdkNotesBoard[nextStep.r][nextStep.c].clear();
+        sdkSelectedCell = { r: nextStep.r, c: nextStep.c };
+        sdkAssistCell = { r: nextStep.r, c: nextStep.c };
+        sdkPlayTone(520 + ((nextStep.val * 24) % 420), 0, 0.05, 0.05, 'triangle');
+        sdkRefreshUI();
 
-      const nextStep = sdkSolutionQueue.shift();
-      const reasonMsg = buildSudokuLogicalReason(nextStep.r, nextStep.c, nextStep.val);
-      renderSolutionBannerMessage('sudoku', reasonMsg);
-      sdkCurrentBoard[nextStep.r][nextStep.c] = nextStep.val;
-      sdkNotesBoard[nextStep.r][nextStep.c].clear();
-      sdkSelectedCell = { r: nextStep.r, c: nextStep.c };
-      sdkAssistCell = { r: nextStep.r, c: nextStep.c };
-      sdkPlayTone(520 + ((nextStep.val * 24) % 420), 0, 0.05, 0.05, 'triangle');
-      sdkRefreshUI();
+        if (sdkSolutionQueue.length === 0) {
+          finishSdkSolutionSequence();
+        } else {
+          scheduleNextSudokuSolutionStep(getSolutionIntervalMs());
+        }
+      }, stepDelayMs);
+    }
 
-      if (sdkSolutionQueue.length === 0) {
-        finishSdkSolutionSequence();
-      }
-    }, stepDelayMs);
+    function startSudokuSolutionInterval() {
+      scheduleNextSudokuSolutionStep(getSolutionIntervalMs());
+    }
+
+    startSudokuSolutionInterval();
   }
 
   function switchActiveGame(targetGame) {
@@ -10647,11 +11388,14 @@
       e.preventDefault();
       sdkHandleValueInput(0);
       sdkCloseCellPickerSheet();
-    } else if (/^[1-9]$/.test(e.key)) {
-      const num = Number(e.key);
-      if (num <= sdkGridSize) {
+    } else if (/^[0-9]$/.test(e.key)) {
+      const digit = Number(e.key);
+      if (sdkGridSize > 9) {
         e.preventDefault();
-        sdkHandleValueInput(num);
+        sdkBufferMultiDigitInput(digit);
+      } else if (digit >= 1 && digit <= sdkGridSize) {
+        e.preventDefault();
+        sdkHandleValueInput(digit);
         sdkCloseCellPickerSheet();
       }
     } else if (e.key === 'Escape') {
@@ -10679,7 +11423,8 @@
   applyFixedDifficultyForAnyGame('20');
 
   buildSprites();
-  buildMiniViewsDOM();
+  enforceNewGameBesideNewSession();
+    buildMiniViewsDOM();
   initSolved();
   applyLanguage();
   updateTimerDisplay();
