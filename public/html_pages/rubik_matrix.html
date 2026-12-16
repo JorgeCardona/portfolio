@@ -347,9 +347,10 @@
     color: #7dd3fc;
   }
   .mini-grid {
+    --grid-n: 4;
     display: grid;
-    grid-template-columns: repeat(4, 19px);
-    grid-template-rows: repeat(4, 19px);
+    grid-template-columns: repeat(var(--grid-n), calc(76px / var(--grid-n)));
+    grid-template-rows: repeat(var(--grid-n), calc(76px / var(--grid-n)));
     gap: 1.5px;
     background: #11131a;
     padding: 2px;
@@ -1257,8 +1258,8 @@
       gap: 3px;
     }
     .mini-grid {
-      grid-template-columns: repeat(4, 15px);
-      grid-template-rows: repeat(4, 15px);
+      grid-template-columns: repeat(var(--grid-n), calc(60px / var(--grid-n)));
+      grid-template-rows: repeat(var(--grid-n), calc(60px / var(--grid-n)));
       gap: 1px;
     }
     .mini-cell {
@@ -1424,8 +1425,8 @@
       gap: 2px;
     }
     .mini-grid {
-      grid-template-columns: repeat(4, 11.5px);
-      grid-template-rows: repeat(4, 11.5px);
+      grid-template-columns: repeat(var(--grid-n), calc(46px / var(--grid-n)));
+      grid-template-rows: repeat(var(--grid-n), calc(46px / var(--grid-n)));
       gap: 1px;
       padding: 1.5px;
     }
@@ -1562,7 +1563,16 @@
 <div class="topbar">
   <div class="title-box">
     <span id="appTitle">🧊 Rubik Matrix 4×4</span>
-    <div class="theme-group">
+    <div class="theme-group" id="gameModeGroup">
+      <span class="theme-label" id="gameModeLabel">Mode:</span>
+      <select class="theme-select" id="gameModeSelect" title="Select game mode">
+        <option value="matrix4" selected>🧩 Rubik Matrix 4×4</option>
+        <option value="classic2">🧊 Classic Rubik 2×2</option>
+        <option value="classic3">🧊 Classic Rubik 3×3</option>
+        <option value="classic4">🧊 Classic Rubik 4×4</option>
+      </select>
+    </div>
+    <div class="theme-group" id="themeGroup">
       <span class="theme-label" id="themeLabel">Theme:</span>
       <select class="theme-select" id="themeSelect" title="Select the 16-item theme set or choose Random">
         <option value="random" selected>❓ Random</option>
@@ -1643,6 +1653,10 @@
     <div class="win-sub" id="winSub"></div>
     <div class="win-options">
       <div class="win-opt-box">
+        <span class="win-opt-label" id="winModeLabel">Mode</span>
+        <select class="win-opt-select" id="winModeSelect"></select>
+      </div>
+      <div class="win-opt-box" id="winThemeBox">
         <span class="win-opt-label" id="winThemeLabel">Theme</span>
         <select class="win-opt-select" id="winThemeSelect"></select>
       </div>
@@ -2814,6 +2828,41 @@
     }
   }
 
+  const MODE_I18N = {
+    en: { modeLabel: "Mode:", modes: { matrix4: "🧩 Rubik Matrix 4×4", classic2: "🧊 Classic Rubik 2×2", classic3: "🧊 Classic Rubik 3×3", classic4: "🧊 Classic Rubik 4×4" } },
+    es: { modeLabel: "Modo:", modes: { matrix4: "🧩 Matriz de Rubik 4×4", classic2: "🧊 Rubik Clásico 2×2", classic3: "🧊 Rubik Clásico 3×3", classic4: "🧊 Rubik Clásico 4×4" } },
+    de: { modeLabel: "Modus:", modes: { matrix4: "🧩 Rubik-Matrix 4×4", classic2: "🧊 Klassischer Rubik 2×2", classic3: "🧊 Klassischer Rubik 3×3", classic4: "🧊 Klassischer Rubik 4×4" } },
+    it: { modeLabel: "Modalità:", modes: { matrix4: "🧩 Matrice di Rubik 4×4", classic2: "🧊 Rubik Classico 2×2", classic3: "🧊 Rubik Classico 3×3", classic4: "🧊 Rubik Classico 4×4" } },
+    zh: { modeLabel: "模式:", modes: { matrix4: "🧩 魔方矩阵 4×4", classic2: "🧊 经典魔方 2×2", classic3: "🧊 经典魔方 3×3", classic4: "🧊 经典魔方 4×4" } },
+    fr: { modeLabel: "Mode:", modes: { matrix4: "🧩 Matrice Rubik 4×4", classic2: "🧊 Rubik Classique 2×2", classic3: "🧊 Rubik Classique 3×3", classic4: "🧊 Rubik Classique 4×4" } },
+    pt: { modeLabel: "Modo:", modes: { matrix4: "🧩 Matriz Rubik 4×4", classic2: "🧊 Rubik Clássico 2×2", classic3: "🧊 Rubik Clássico 3×3", classic4: "🧊 Rubik Clássico 4×4" } },
+    ar: { modeLabel: "الوضع:", modes: { matrix4: "🧩 مصفوفة روبيك 4×4", classic2: "🧊 روبيك كلاسيكي 2×2", classic3: "🧊 روبيك كلاسيكي 3×3", classic4: "🧊 روبيك كلاسيكي 4×4" } },
+    ru: { modeLabel: "Режим:", modes: { matrix4: "🧩 Матрица Рубика 4×4", classic2: "🧊 Классический Рубик 2×2", classic3: "🧊 Классический Рубик 3×3", classic4: "🧊 Классический Рубик 4×4" } },
+    ja: { modeLabel: "モード:", modes: { matrix4: "🧩 ルービックマトリックス 4×4", classic2: "🧊 クラシックルービック 2×2", classic3: "🧊 クラシックルービック 3×3", classic4: "🧊 クラシックルービック 4×4" } },
+    ko: { modeLabel: "모드:", modes: { matrix4: "🧩 루빅 매트릭스 4×4", classic2: "🧊 클래식 루빅 2×2", classic3: "🧊 클래식 루빅 3×3", classic4: "🧊 클래식 루빅 4×4" } },
+    hi: { modeLabel: "मोड:", modes: { matrix4: "🧩 रूबिक मैट्रिक्स 4×4", classic2: "🧊 क्लासिक रूबिक 2×2", classic3: "🧊 क्लासिक रूबिक 3×3", classic4: "🧊 क्लासिक रूबिक 4×4" } },
+    bn: { modeLabel: "মোড:", modes: { matrix4: "🧩 রুবিক ম্যাট্রিক্স 4×4", classic2: "🧊 ক্লাসিক রूबিক 2×2", classic3: "🧊 ক্লাসিক রूबিক 3×3", classic4: "🧊 ক্লাসিক রूबিক 4×4" } },
+    tr: { modeLabel: "Mod:", modes: { matrix4: "🧩 Rubik Matrisi 4×4", classic2: "🧊 Klasik Rubik 2×2", classic3: "🧊 Klasik Rubik 3×3", classic4: "🧊 Klasik Rubik 4×4" } },
+    vi: { modeLabel: "Chế độ:", modes: { matrix4: "🧩 Ma Trận Rubik 4×4", classic2: "🧊 Rubik Cổ Điển 2×2", classic3: "🧊 Rubik Cổ Điển 3×3", classic4: "🧊 Rubik Cổ Điển 4×4" } },
+    nl: { modeLabel: "Modus:", modes: { matrix4: "🧩 Rubik Matrix 4×4", classic2: "🧊 Klassieke Rubik 2×2", classic3: "🧊 Klassieke Rubik 3×3", classic4: "🧊 Klassieke Rubik 4×4" } },
+    pl: { modeLabel: "Tryb:", modes: { matrix4: "🧩 Macierz Rubika 4×4", classic2: "🧊 Klasyczny Rubik 2×2", classic3: "🧊 Klasyczny Rubik 3×3", classic4: "🧊 Klasyczny Rubik 4×4" } },
+    sv: { modeLabel: "Läge:", modes: { matrix4: "🧩 Rubik-matris 4×4", classic2: "🧊 Klassisk Rubik 2×2", classic3: "🧊 Klassisk Rubik 3×3", classic4: "🧊 Klassisk Rubik 4×4" } },
+    fa: { modeLabel: "حالت:", modes: { matrix4: "🧩 ماتریس روبیک ۴×۴", classic2: "🧊 روبیک کلاسیک ۲×۲", classic3: "🧊 روبیک کلاسیک ۳×۳", classic4: "🧊 روبیک کلاسیک ۴×۴" } },
+    th: { modeLabel: "โหมด:", modes: { matrix4: "🧩 เมทริกซ์รูบิค 4×4", classic2: "🧊 รูบิคคลาสสิก 2×2", classic3: "🧊 รูบิคคลาสสิก 3×3", classic4: "🧊 รูบิคคลาสสิก 4×4" } },
+    id: { modeLabel: "Mode:", modes: { matrix4: "🧩 Matriks Rubik 4×4", classic2: "🧊 Rubik Klasik 2×2", classic3: "🧊 Rubik Klasik 3×3", classic4: "🧊 Rubik Klasik 4×4" } },
+    uk: { modeLabel: "Режим:", modes: { matrix4: "🧩 Матриця Рубіка 4×4", classic2: "🧊 Класичний Рубік 2×2", classic3: "🧊 Класичний Рубік 3×3", classic4: "🧊 Класичний Рубік 4×4" } },
+    el: { modeLabel: "Λειτουργία:", modes: { matrix4: "🧩 Μήτρα Ρούμπικ 4×4", classic2: "🧊 Κλασικό Ρούμπικ 2×2", classic3: "🧊 Κλασικό Ρούμπικ 3×3", classic4: "🧊 Κλασικό Ρούμπικ 4×4" } },
+    he: { modeLabel: "מצב:", modes: { matrix4: "🧩 מטריצת רוביק 4×4", classic2: "🧊 רוביק קלאסי 2×2", classic3: "🧊 רוביק קלאסי 3×3", classic4: "🧊 רוביק קלאסי 4×4" } },
+    tl: { modeLabel: "Mode:", modes: { matrix4: "🧩 Rubik Matrix 4×4", classic2: "🧊 Classic Rubik 2×2", classic3: "🧊 Classic Rubik 3×3", classic4: "🧊 Classic Rubik 4×4" } }
+  };
+
+  for (const [code, mPack] of Object.entries(MODE_I18N)) {
+    if (I18N[code]) {
+      I18N[code].modeLabel = mPack.modeLabel;
+      I18N[code].modes = mPack.modes;
+    }
+  }
+
 
   const MUSIC_BTN_LABELS = {
     en: { on: "🎵 Music: ON", off: "🎵 Music: OFF" },
@@ -2857,13 +2906,42 @@
     return I18N[currentLang] || I18N.en;
   }
 
+  function getActiveModeTitle(tr) {
+    const mMap = tr.modes || MODE_I18N.en.modes;
+    const raw = mMap[cubeMode] || tr.title;
+    return raw.replace(/^🧩\s*/, '🧊 ');
+  }
+
+  function syncModeUI() {
+    const isClassic = (cubeMode !== 'matrix4');
+    const themeGrp = document.getElementById('themeGroup');
+    if (themeGrp) themeGrp.style.display = isClassic ? 'none' : '';
+    const winThemeBox = document.getElementById('winThemeBox');
+    if (winThemeBox) winThemeBox.style.display = isClassic ? 'none' : '';
+    const elFruits = document.getElementById('valFruits');
+    const elRings = document.getElementById('valRings');
+    if (elFruits) elFruits.style.display = isClassic ? 'none' : '';
+    if (elRings) elRings.style.display = isClassic ? 'none' : '';
+  }
+
   function applyLanguage() {
     const tr = t();
-    document.getElementById('appTitle').textContent = tr.title;
+    const activeTitle = getActiveModeTitle(tr);
+    document.getElementById('appTitle').textContent = activeTitle;
     document.documentElement.lang = currentLang;
     document.documentElement.dir = ['ar', 'fa', 'he'].includes(currentLang) ? 'rtl' : 'ltr';
-    document.title = tr.title.replace(/^[^a-zA-ZÀ-ɏ0-9\u0600-\u06FF\u4e00-\u9fff\u3040-\u30ff\uac00-\ud7af\u0900-\u097f\u0980-\u09ff\u0e00-\u0e7f\u0370-\u03ff]+\s*/, '') || 'Rubik Matrix 4×4';
+    document.title = activeTitle.replace(/^[^a-zA-ZÀ-ɏ0-9\u0600-\u06FF\u4e00-\u9fff\u3040-\u30ff\uac00-\ud7af\u0900-\u097f\u0980-\u09ff\u0e00-\u0e7f\u0370-\u03ff]+\s*/, '') || 'Rubik Matrix 4×4';
     document.getElementById('langLabel').textContent = "🌐 Language:";
+    const gmLbl = document.getElementById('gameModeLabel');
+    if (gmLbl) gmLbl.textContent = tr.modeLabel || "Mode:";
+    const gmSel = document.getElementById('gameModeSelect');
+    if (gmSel) {
+      const mMap = tr.modes || MODE_I18N.en.modes;
+      for (const opt of gmSel.options) {
+        if (mMap[opt.value]) opt.textContent = mMap[opt.value];
+      }
+      gmSel.value = cubeMode;
+    }
     document.getElementById('themeLabel').textContent = tr.themeLabel;
     document.getElementById('btnScramble').textContent = tr.scramble;
     document.getElementById('btnStart').textContent = tr.start;
@@ -2972,10 +3050,19 @@
     if (wThemeLbl) wThemeLbl.textContent = tr.themeLabel.replace(":", "");
     if (wScrLbl) wScrLbl.textContent = tr.scramble.replace(/^[^a-zA-ZÀ-ɏ]+\s*/, "");
 
+    const wModeLbl = document.getElementById('winModeLabel');
+    const wModeSel = document.getElementById('winModeSelect');
+    const mainModeSel = document.getElementById('gameModeSelect');
+    if (wModeLbl) wModeLbl.textContent = (tr.modeLabel || "Mode:").replace(/[:：]\s*$/, "");
+    if (wModeSel && mainModeSel) {
+      wModeSel.innerHTML = mainModeSel.innerHTML;
+      wModeSel.value = mainModeSel.value;
+    }
     if (wThemeSel && mainThemeSel) {
       wThemeSel.innerHTML = mainThemeSel.innerHTML;
       wThemeSel.value = mainThemeSel.value;
     }
+    syncModeUI();
     if (wScrSel && mainScrSel) {
       wScrSel.innerHTML = mainScrSel.innerHTML;
       wScrSel.value = mainScrSel.value;
@@ -3012,9 +3099,16 @@
     updateSelectionUI();
     updateTimerDisplay();
     updateMusicButtonLabel();
+    const ASSIST_BTN_LABELS = {
+      en: '🧭 Assist', es: '🧭 Asistencia', de: '🧭 Hilfe', it: '🧭 Assistenza', zh: '🧭 辅助',
+      fr: '🧭 Assistance', pt: '🧭 Assistência', ar: '🧭 مساعدة', ru: '🧭 Помощь', ja: '🧭 アシスト',
+      ko: '🧭 도우미', hi: '🧭 सहायता', bn: '🧭 সহায়তা', tr: '🧭 Yardım', vi: '🧭 Trợ giúp',
+      nl: '🧭 Hulp', pl: '🧭 Pomoc', sv: '🧭 Hjälp', fa: '🧭 راهنما', th: '🧭 ช่วยเหลือ',
+      id: '🧭 Bantuan', uk: '🧭 Допомога', el: '🧭 Βοήθεια', he: '🧭 עזרה', tl: '🧭 Tulong'
+    };
     const btnAssistEl = document.getElementById('btnAssist');
     if (btnAssistEl) {
-      btnAssistEl.textContent = currentLang === 'es' ? '🧭 Asistencia' : '🧭 Assist';
+      btnAssistEl.textContent = ASSIST_BTN_LABELS[currentLang] || ASSIST_BTN_LABELS.en;
     }
     updateAssistButtonState();
     const shareBtn = document.getElementById('btnWinShare');
@@ -3060,16 +3154,27 @@
     return THEMES[currentTheme].items;
   }
 
-  // 6 COLORES PASTEL POR CARA (0:U, 1:D, 2:L, 3:R, 4:F, 5:B)
-  // 6 colores pastel suaves tipo segunda imagen, sin tono piel, y bien diferenciados entre sí
-  const FACE_INFO = [
+  // 6 COLORES PASTEL POR CARA PARA MATRIX 4x4 (0:U, 1:D, 2:L, 3:R, 4:F, 5:B)
+  const MATRIX_FACE_INFO = [
     { id: 0, name: '1 · Superior',  bg: '#ffc2d4', border: '#db2777' }, // Rosa pastel suave
     { id: 1, name: '2 · Inferior',  bg: '#dcd0ff', border: '#7c3aed' }, // Lila lavanda pastel
     { id: 2, name: '3 · Izquierda', bg: '#bcefd0', border: '#059669' }, // Verde menta pastel
     { id: 3, name: '4 · Derecha',   bg: '#7cc4fa', border: '#0369a1' }, // Azul pastel
-    { id: 4, name: '5 · Frontal',   bg: '#fff0a8', border: '#ca8a04' }, // Amarillo mantequilla pastel (opuesto a Trasera/Naranja)
-    { id: 5, name: '6 · Trasera',   bg: '#ffc999', border: '#ea580c' }  // Naranja pastel (opuesto a Frontal/Amarillo)
+    { id: 4, name: '5 · Frontal',   bg: '#fff0a8', border: '#ca8a04' }, // Amarillo mantequilla pastel
+    { id: 5, name: '6 · Trasera',   bg: '#ffc999', border: '#ea580c' }  // Naranja pastel
   ];
+
+  // 6 COLORES SÓLIDOS CLÁSICOS DE RUBIK (Blanco, Amarillo, Naranja, Rojo, Verde, Azul)
+  const CLASSIC_FACE_INFO = [
+    { id: 0, name: '1 · Superior',  bg: '#ffffff', border: '#64748b' }, // Blanco
+    { id: 1, name: '2 · Inferior',  bg: '#ffd500', border: '#b45309' }, // Amarillo
+    { id: 2, name: '3 · Izquierda', bg: '#ff5800', border: '#9a3412' }, // Naranja
+    { id: 3, name: '4 · Derecha',   bg: '#b71234', border: '#7f1d1d' }, // Rojo
+    { id: 4, name: '5 · Frontal',   bg: '#009b48', border: '#065f46' }, // Verde
+    { id: 5, name: '6 · Trasera',   bg: '#0046ad', border: '#1e3a8a' }  // Azul
+  ];
+
+  let FACE_INFO = MATRIX_FACE_INFO;
 
   // Vectores normales de cada cara en el espacio del cubo
   const FACE_NORMALS = [
@@ -3081,8 +3186,16 @@
     [ 0,  0, -1]  // 5: B (-Z)
   ];
 
-  // Coordenadas del cubo 4x4: índices 0,1,2,3 -> posiciones -1.5, -0.5, 0.5, 1.5
-  const COORDS = [-1.5, -0.5, 0.5, 1.5];
+  // Modo del juego y coordenadas dinámicas (2x2, 3x3, 4x4)
+  let cubeMode = 'matrix4'; // 'matrix4' | 'classic2' | 'classic3' | 'classic4'
+  let gridN = 4;
+  let COORDS = [-1.5, -0.5, 0.5, 1.5];
+
+  function getCoordsForN(n) {
+    if (n === 2) return [-0.5, 0.5];
+    if (n === 3) return [-1, 0, 1];
+    return [-1.5, -0.5, 0.5, 1.5];
+  }
 
   // Estado de los 56 cubitos exteriores
   let cubies = [];
@@ -3197,9 +3310,10 @@
     // 2. Respaldo heurístico de 1 paso si se llegara a un estado sin historial previo
     let bestMove = null;
     let bestScore = -1;
-    const keys = Object.keys(MOVE_DEFS);
+    const activeDefs = getActiveMoveDefs();
+    const keys = Object.keys(activeDefs);
     for (const k of keys) {
-      const d = MOVE_DEFS[k];
+      const d = activeDefs[k];
       // Simular movimiento temporalmente
       for (const c of cubies) {
         if (Math.abs(c.pos[d.axis] - d.layers[0]) < 0.01) {
@@ -4537,10 +4651,19 @@
     if (wClose) wClose.textContent = tr.winClose || LANG_PACKS.en.winClose;
     if (wThemeLbl) wThemeLbl.textContent = tr.themeLabel.replace(":", "");
     if (wScrLbl) wScrLbl.textContent = tr.scramble.replace(/^[^a-zA-ZÀ-ɏ]+\s*/, "");
+    const wModeLbl = document.getElementById('winModeLabel');
+    const wModeSel = document.getElementById('winModeSelect');
+    const mainModeSel = document.getElementById('gameModeSelect');
+    if (wModeLbl) wModeLbl.textContent = (tr.modeLabel || "Mode:").replace(/[:：]\s*$/, "");
+    if (wModeSel && mainModeSel) {
+      wModeSel.innerHTML = mainModeSel.innerHTML;
+      wModeSel.value = mainModeSel.value;
+    }
     if (wThemeSel && mainThemeSel) {
       wThemeSel.innerHTML = mainThemeSel.innerHTML;
       wThemeSel.value = mainThemeSel.value;
     }
+    syncModeUI();
     if (wScrSel && mainScrSel) {
       wScrSel.innerHTML = mainScrSel.innerHTML;
       wScrSel.value = mainScrSel.value;
@@ -4809,6 +4932,12 @@
       ? getDominantColorOnFace(targetFace)
       : targetFace;
 
+    gridN = (cubeMode === 'classic2') ? 2 : (cubeMode === 'classic3') ? 3 : 4;
+    COORDS = getCoordsForN(gridN);
+    const isClassic = (cubeMode !== 'matrix4');
+    FACE_INFO = isClassic ? CLASSIC_FACE_INFO : MATRIX_FACE_INFO;
+    buildSprites();
+
     cubies = [];
     moveQueue = [];
     moveHistory = [];
@@ -4830,22 +4959,23 @@
     const flipX = Math.random() < 0.5;
     const flipY = Math.random() < 0.5;
     const flipZ = Math.random() < 0.5;
+    const last = gridN - 1;
 
-    for (let ix = 0; ix < 4; ix++) {
-      for (let iy = 0; iy < 4; iy++) {
-        for (let iz = 0; iz < 4; iz++) {
-          if (ix > 0 && ix < 3 && iy > 0 && iy < 3 && iz > 0 && iz < 3) continue;
-          const sx = flipX ? (3 - ix) : ix;
-          const sy = flipY ? (3 - iy) : iy;
-          const sz = flipZ ? (3 - iz) : iz;
+    for (let ix = 0; ix < gridN; ix++) {
+      for (let iy = 0; iy < gridN; iy++) {
+        for (let iz = 0; iz < gridN; iz++) {
+          if (ix > 0 && ix < last && iy > 0 && iy < last && iz > 0 && iz < last) continue;
+          const sx = flipX ? (last - ix) : ix;
+          const sy = flipY ? (last - iy) : iy;
+          const sz = flipZ ? (last - iz) : iz;
 
           const stickers = {};
-          if (iy === 3) stickers[0] = { face: 0, fruit: symPerm[SOLVED_SUDOKU[0][sz * 4 + sx]] };
-          if (iy === 0) stickers[1] = { face: 1, fruit: symPerm[SOLVED_SUDOKU[1][sz * 4 + sx]] };
-          if (ix === 0) stickers[2] = { face: 2, fruit: symPerm[SOLVED_SUDOKU[2][sy * 4 + sz]] };
-          if (ix === 3) stickers[3] = { face: 3, fruit: symPerm[SOLVED_SUDOKU[3][sy * 4 + sz]] };
-          if (iz === 3) stickers[4] = { face: 4, fruit: symPerm[SOLVED_SUDOKU[4][sy * 4 + sx]] };
-          if (iz === 0) stickers[5] = { face: 5, fruit: symPerm[SOLVED_SUDOKU[5][sy * 4 + sx]] };
+          if (iy === last) stickers[0] = { face: 0, fruit: isClassic ? null : symPerm[SOLVED_SUDOKU[0][sz * 4 + sx]] };
+          if (iy === 0)    stickers[1] = { face: 1, fruit: isClassic ? null : symPerm[SOLVED_SUDOKU[1][sz * 4 + sx]] };
+          if (ix === 0)    stickers[2] = { face: 2, fruit: isClassic ? null : symPerm[SOLVED_SUDOKU[2][sy * 4 + sz]] };
+          if (ix === last) stickers[3] = { face: 3, fruit: isClassic ? null : symPerm[SOLVED_SUDOKU[3][sy * 4 + sz]] };
+          if (iz === last) stickers[4] = { face: 4, fruit: isClassic ? null : symPerm[SOLVED_SUDOKU[4][sy * 4 + sx]] };
+          if (iz === 0)    stickers[5] = { face: 5, fruit: isClassic ? null : symPerm[SOLVED_SUDOKU[5][sy * 4 + sx]] };
 
           cubies.push({
             pos: [COORDS[ix], COORDS[iy], COORDS[iz]],
@@ -4856,7 +4986,7 @@
     }
 
     // Si estamos reiniciando sobre la cara actual, aplicar el color dominante de esa cara
-    // a los 16 cuadros de targetFace (intercambiando de forma limpia el color de cara con la cara que tenía dominantColor)
+    // a los cuadros de targetFace (intercambiando de forma limpia el color de cara con la cara que tenía dominantColor)
     if (preserveCurrentFace && dominantColor !== targetFace) {
       const swapColor = (col) => {
         if (col === targetFace) return dominantColor;
@@ -4870,7 +5000,9 @@
       }
     }
 
+    syncModeUI();
     updateMiniViews();
+    updateAssistButtonState();
   }
 
   // Utilidades matriciales 3x3
@@ -5060,35 +5192,75 @@
     enqueueViewTurn([0, 1, 0], -Math.PI / 2);
   }
 
-  // DEFINICIÓN DE MOVIMIENTOS 4x4
-  const MOVE_DEFS = {
-    "U":  { axis: 1, layers: [1.5],  dir: -1 },
-    "U'": { axis: 1, layers: [1.5],  dir:  1 },
-    "u":  { axis: 1, layers: [0.5],  dir: -1 },
-    "u'": { axis: 1, layers: [0.5],  dir:  1 },
-    "D":  { axis: 1, layers: [-1.5], dir:  1 },
-    "D'": { axis: 1, layers: [-1.5], dir: -1 },
-    "d":  { axis: 1, layers: [-0.5], dir:  1 },
-    "d'": { axis: 1, layers: [-0.5], dir: -1 },
+  // DEFINICIÓN DE MOVIMIENTOS DINÁMICOS (2x2, 3x3 y 4x4)
+  function getActiveMoveDefs() {
+    if (gridN === 2) {
+      return {
+        "U":  { axis: 1, layers: [ 0.5], dir: -1 },
+        "U'": { axis: 1, layers: [ 0.5], dir:  1 },
+        "D":  { axis: 1, layers: [-0.5], dir:  1 },
+        "D'": { axis: 1, layers: [-0.5], dir: -1 },
+        "R":  { axis: 0, layers: [ 0.5], dir: -1 },
+        "R'": { axis: 0, layers: [ 0.5], dir:  1 },
+        "L":  { axis: 0, layers: [-0.5], dir:  1 },
+        "L'": { axis: 0, layers: [-0.5], dir: -1 },
+        "F":  { axis: 2, layers: [ 0.5], dir: -1 },
+        "F'": { axis: 2, layers: [ 0.5], dir:  1 },
+        "B":  { axis: 2, layers: [-0.5], dir:  1 },
+        "B'": { axis: 2, layers: [-0.5], dir: -1 }
+      };
+    }
+    if (gridN === 3) {
+      return {
+        "U":  { axis: 1, layers: [ 1], dir: -1 },
+        "U'": { axis: 1, layers: [ 1], dir:  1 },
+        "E":  { axis: 1, layers: [ 0], dir:  1 },
+        "E'": { axis: 1, layers: [ 0], dir: -1 },
+        "D":  { axis: 1, layers: [-1], dir:  1 },
+        "D'": { axis: 1, layers: [-1], dir: -1 },
+        "R":  { axis: 0, layers: [ 1], dir: -1 },
+        "R'": { axis: 0, layers: [ 1], dir:  1 },
+        "M":  { axis: 0, layers: [ 0], dir:  1 },
+        "M'": { axis: 0, layers: [ 0], dir: -1 },
+        "L":  { axis: 0, layers: [-1], dir:  1 },
+        "L'": { axis: 0, layers: [-1], dir: -1 },
+        "F":  { axis: 2, layers: [ 1], dir: -1 },
+        "F'": { axis: 2, layers: [ 1], dir:  1 },
+        "S":  { axis: 2, layers: [ 0], dir: -1 },
+        "S'": { axis: 2, layers: [ 0], dir:  1 },
+        "B":  { axis: 2, layers: [-1], dir:  1 },
+        "B'": { axis: 2, layers: [-1], dir: -1 }
+      };
+    }
+    return {
+      "U":  { axis: 1, layers: [1.5],  dir: -1 },
+      "U'": { axis: 1, layers: [1.5],  dir:  1 },
+      "u":  { axis: 1, layers: [0.5],  dir: -1 },
+      "u'": { axis: 1, layers: [0.5],  dir:  1 },
+      "D":  { axis: 1, layers: [-1.5], dir:  1 },
+      "D'": { axis: 1, layers: [-1.5], dir: -1 },
+      "d":  { axis: 1, layers: [-0.5], dir:  1 },
+      "d'": { axis: 1, layers: [-0.5], dir: -1 },
 
-    "R":  { axis: 0, layers: [1.5],  dir: -1 },
-    "R'": { axis: 0, layers: [1.5],  dir:  1 },
-    "r":  { axis: 0, layers: [0.5],  dir: -1 },
-    "r'": { axis: 0, layers: [0.5],  dir:  1 },
-    "L":  { axis: 0, layers: [-1.5], dir:  1 },
-    "L'": { axis: 0, layers: [-1.5], dir: -1 },
-    "l":  { axis: 0, layers: [-0.5], dir:  1 },
-    "l'": { axis: 0, layers: [-0.5], dir: -1 },
+      "R":  { axis: 0, layers: [1.5],  dir: -1 },
+      "R'": { axis: 0, layers: [1.5],  dir:  1 },
+      "r":  { axis: 0, layers: [0.5],  dir: -1 },
+      "r'": { axis: 0, layers: [0.5],  dir:  1 },
+      "L":  { axis: 0, layers: [-1.5], dir:  1 },
+      "L'": { axis: 0, layers: [-1.5], dir: -1 },
+      "l":  { axis: 0, layers: [-0.5], dir:  1 },
+      "l'": { axis: 0, layers: [-0.5], dir: -1 },
 
-    "F":  { axis: 2, layers: [1.5],  dir: -1 },
-    "F'": { axis: 2, layers: [1.5],  dir:  1 },
-    "f":  { axis: 2, layers: [0.5],  dir: -1 },
-    "f'": { axis: 2, layers: [0.5],  dir:  1 },
-    "B":  { axis: 2, layers: [-1.5], dir:  1 },
-    "B'": { axis: 2, layers: [-1.5], dir: -1 },
-    "b":  { axis: 2, layers: [-0.5], dir:  1 },
-    "b'": { axis: 2, layers: [-0.5], dir: -1 }
-  };
+      "F":  { axis: 2, layers: [1.5],  dir: -1 },
+      "F'": { axis: 2, layers: [1.5],  dir:  1 },
+      "f":  { axis: 2, layers: [0.5],  dir: -1 },
+      "f'": { axis: 2, layers: [0.5],  dir:  1 },
+      "B":  { axis: 2, layers: [-1.5], dir:  1 },
+      "B'": { axis: 2, layers: [-1.5], dir: -1 },
+      "b":  { axis: 2, layers: [-0.5], dir:  1 },
+      "b'": { axis: 2, layers: [-0.5], dir: -1 }
+    };
+  }
 
   function rotateVec90(v, axis, dir) {
     const [x, y, z] = v;
@@ -5199,7 +5371,7 @@
   let pendingScrambleStartTimer = false;
 
   function enqueueMove(code, fast = false) {
-    const def = MOVE_DEFS[code];
+    const def = getActiveMoveDefs()[code];
     if (!def) return;
     if (!fast && (pendingScrambleStartTimer || scrambleToastActive)) return;
     if (!fast) {
@@ -5522,63 +5694,79 @@
   }
 
   function updateMiniViews() {
-    // Extraer matriz 4x4 de cada cara
-    const grids = Array.from({ length: 6 }, () => Array(16).fill(null));
+    const isClassic = (cubeMode !== 'matrix4');
+    const totalCells = gridN * gridN;
+    const halfOffset = (gridN - 1) / 2;
+    const last = gridN - 1;
+
+    // Extraer matriz NxN de cada cara
+    const grids = Array.from({ length: 6 }, () => Array(totalCells).fill(null));
     for (const c of cubies) {
-      const ix = Math.round(c.pos[0] + 1.5);
-      const iy = Math.round(c.pos[1] + 1.5);
-      const iz = Math.round(c.pos[2] + 1.5);
-      if (c.stickers[0]) grids[0][iz * 4 + ix] = c.stickers[0];
-      if (c.stickers[1]) grids[1][(3 - iz) * 4 + ix] = c.stickers[1];
-      if (c.stickers[2]) grids[2][(3 - iy) * 4 + iz] = c.stickers[2];
-      if (c.stickers[3]) grids[3][(3 - iy) * 4 + (3 - iz)] = c.stickers[3];
-      if (c.stickers[4]) grids[4][(3 - iy) * 4 + ix] = c.stickers[4];
-      if (c.stickers[5]) grids[5][(3 - iy) * 4 + (3 - ix)] = c.stickers[5];
+      const ix = Math.round(c.pos[0] + halfOffset);
+      const iy = Math.round(c.pos[1] + halfOffset);
+      const iz = Math.round(c.pos[2] + halfOffset);
+      if (c.stickers[0]) grids[0][iz * gridN + ix] = c.stickers[0];
+      if (c.stickers[1]) grids[1][(last - iz) * gridN + ix] = c.stickers[1];
+      if (c.stickers[2]) grids[2][(last - iy) * gridN + iz] = c.stickers[2];
+      if (c.stickers[3]) grids[3][(last - iy) * gridN + (last - iz)] = c.stickers[3];
+      if (c.stickers[4]) grids[4][(last - iy) * gridN + ix] = c.stickers[4];
+      if (c.stickers[5]) grids[5][(last - iy) * gridN + (last - ix)] = c.stickers[5];
     }
 
     for (let f = 0; f < 6; f++) {
       const gridEl = document.getElementById('miniGrid_' + f);
       if (!gridEl) continue;
+      gridEl.style.setProperty('--grid-n', gridN);
+      while (gridEl.children.length < totalCells) {
+        const cell = document.createElement('div');
+        cell.className = 'mini-cell';
+        gridEl.appendChild(cell);
+      }
+      while (gridEl.children.length > totalCells) {
+        gridEl.removeChild(gridEl.lastChild);
+      }
+
       const cells = gridEl.children;
       const items = getActiveItems();
       const themeType = THEMES[currentTheme].type;
 
-      // Detectar repeticiones por fila (r = 0..3) y por columna (col = 0..3) en la cara f
-      const rowDupMask = Array(16).fill(false);
-      const colDupMask = Array(16).fill(false);
+      // Detectar repeticiones por fila y por columna en la cara f (solo Matrix 4x4)
+      const rowDupMask = Array(totalCells).fill(false);
+      const colDupMask = Array(totalCells).fill(false);
 
-      for (let r = 0; r < 4; r++) {
-        const counts = {};
-        for (let cIdx = 0; cIdx < 4; cIdx++) {
-          const st = grids[f][r * 4 + cIdx];
-          if (st) counts[st.fruit] = (counts[st.fruit] || 0) + 1;
+      if (!isClassic) {
+        for (let r = 0; r < gridN; r++) {
+          const counts = {};
+          for (let cIdx = 0; cIdx < gridN; cIdx++) {
+            const st = grids[f][r * gridN + cIdx];
+            if (st) counts[st.fruit] = (counts[st.fruit] || 0) + 1;
+          }
+          for (let cIdx = 0; cIdx < gridN; cIdx++) {
+            const idx = r * gridN + cIdx;
+            const st = grids[f][idx];
+            if (st && counts[st.fruit] > 1) rowDupMask[idx] = true;
+          }
         }
-        for (let cIdx = 0; cIdx < 4; cIdx++) {
-          const idx = r * 4 + cIdx;
-          const st = grids[f][idx];
-          if (st && counts[st.fruit] > 1) rowDupMask[idx] = true;
+
+        for (let cIdx = 0; cIdx < gridN; cIdx++) {
+          const counts = {};
+          for (let r = 0; r < gridN; r++) {
+            const st = grids[f][r * gridN + cIdx];
+            if (st) counts[st.fruit] = (counts[st.fruit] || 0) + 1;
+          }
+          for (let r = 0; r < gridN; r++) {
+            const idx = r * gridN + cIdx;
+            const st = grids[f][idx];
+            if (st && counts[st.fruit] > 1) colDupMask[idx] = true;
+          }
         }
       }
 
-      for (let cIdx = 0; cIdx < 4; cIdx++) {
-        const counts = {};
-        for (let r = 0; r < 4; r++) {
-          const st = grids[f][r * 4 + cIdx];
-          if (st) counts[st.fruit] = (counts[st.fruit] || 0) + 1;
-        }
-        for (let r = 0; r < 4; r++) {
-          const idx = r * 4 + cIdx;
-          const st = grids[f][idx];
-          if (st && counts[st.fruit] > 1) colDupMask[idx] = true;
-        }
-      }
-
-      for (let i = 0; i < 16; i++) {
+      for (let i = 0; i < totalCells; i++) {
         const st = grids[f][i];
         if (st) {
-          const val = items[st.fruit];
           cells[i].style.background = FACE_INFO[st.face].bg;
-          cells[i].textContent = val;
+          cells[i].textContent = isClassic ? '' : items[st.fruit];
           cells[i].style.color = '#0f172a';
           cells[i].style.fontWeight = '800';
           cells[i].style.position = 'relative';
@@ -5586,13 +5774,13 @@
 
           const isRowDup = rowDupMask[i];
           const isColDup = colDupMask[i];
-          if (isRowDup && isColDup) {
+          if (!isClassic && isRowDup && isColDup) {
             cells[i].style.boxShadow = 'inset 0 0 0 2px #ef4444, inset 0 0 0 4px #f97316';
             cells[i].style.border = 'none';
-          } else if (isRowDup) {
+          } else if (!isClassic && isRowDup) {
             cells[i].style.boxShadow = 'inset 0 0 0 2.5px #ef4444';
             cells[i].style.border = 'none';
-          } else if (isColDup) {
+          } else if (!isClassic && isColDup) {
             cells[i].style.boxShadow = 'inset 0 0 0 2.5px #f97316';
             cells[i].style.border = 'none';
           } else {
@@ -5600,12 +5788,15 @@
             cells[i].style.border = 'none';
           }
 
-          if (themeType === 'emoji') {
-            cells[i].style.fontSize = '12px';
-          } else if (themeType === 'roman') {
-            cells[i].style.fontSize = val.length >= 4 ? '7.5px' : (val.length === 3 ? '8.5px' : '10px');
-          } else {
-            cells[i].style.fontSize = '10.5px';
+          if (!isClassic) {
+            const val = items[st.fruit];
+            if (themeType === 'emoji') {
+              cells[i].style.fontSize = '12px';
+            } else if (themeType === 'roman') {
+              cells[i].style.fontSize = val.length >= 4 ? '7.5px' : (val.length === 3 ? '8.5px' : '10px');
+            } else {
+              cells[i].style.fontSize = '10.5px';
+            }
           }
         }
       }
@@ -5622,29 +5813,41 @@
     const elDone   = document.getElementById('valDone');
     if (!elColors || !elFruits || !elRings || !elDone) return;
 
+    const isClassic = (cubeMode !== 'matrix4');
+    elFruits.style.display = isClassic ? 'none' : '';
+    elRings.style.display  = isClassic ? 'none' : '';
+
     // 1. Verificar colores por cara (1..6)
     const colorOkFaces = [];
     const fruitOkFaces = [];
+    const expectedFaceStickers = gridN * gridN;
     for (let f = 0; f < 6; f++) {
       const faceStickers = [];
       for (const c of cubies) {
         if (c.stickers[f]) faceStickers.push(c.stickers[f]);
       }
       const uniqueColors = new Set(faceStickers.map(s => s.face));
-      if (uniqueColors.size === 1) colorOkFaces.push(f + 1);
+      if (faceStickers.length === expectedFaceStickers && uniqueColors.size === 1) {
+        colorOkFaces.push(f + 1);
+      }
 
-      const uniqueFruits = new Set(faceStickers.map(s => s.fruit));
-      if (uniqueFruits.size === 16) fruitOkFaces.push(f + 1);
+      if (!isClassic) {
+        const uniqueFruits = new Set(faceStickers.map(s => s.fruit));
+        if (uniqueFruits.size === 16) fruitOkFaces.push(f + 1);
+      }
     }
 
-    // 2. Verificar los 12 anillos completos alrededor del cubo (4 en X, 4 en Y, 4 en Z)
+    // 2. Verificar los anillos completos alrededor del cubo (3 * gridN anillos)
     const okRings = [];
+    const totalRings = 3 * gridN;
+    const expectedRingCount = 4 * gridN;
     let ringNum = 0;
     for (let axis = 0; axis < 3; axis++) {
-      for (let layerIdx = 0; layerIdx < 4; layerIdx++) {
+      for (let layerIdx = 0; layerIdx < gridN; layerIdx++) {
         ringNum++;
         const coord = COORDS[layerIdx];
         const ringFruits = new Set();
+        const ringFaceColors = new Map();
         let count = 0;
         for (const c of cubies) {
           if (Math.abs(c.pos[axis] - coord) < 0.01) {
@@ -5652,53 +5855,69 @@
               const f = Number(fStr);
               // Excluir las tapas perpendiculares al eje del anillo
               if (Math.abs(FACE_NORMALS[f][axis]) === 0) {
-                ringFruits.add(c.stickers[f].fruit);
+                if (!ringFaceColors.has(f)) ringFaceColors.set(f, new Set());
+                ringFaceColors.get(f).add(c.stickers[f].face);
+                if (!isClassic) {
+                  ringFruits.add(c.stickers[f].fruit);
+                }
                 count++;
               }
             }
           }
         }
-        if (count === 16 && ringFruits.size === 16) {
-          okRings.push(ringNum);
+        if (isClassic) {
+          let classicRingOk = (count === expectedRingCount && ringFaceColors.size === 4);
+          if (classicRingOk) {
+            for (const colorSet of ringFaceColors.values()) {
+              if (colorSet.size !== 1) { classicRingOk = false; break; }
+            }
+          }
+          if (classicRingOk) okRings.push(ringNum);
+        } else {
+          if (count === 16 && ringFruits.size === 16) {
+            okRings.push(ringNum);
+          }
         }
       }
     }
 
-    // Verificar que en las 6 caras no haya elementos repetidos en ninguna fila ni columna
+    // Verificar que en las 6 caras no haya elementos repetidos en ninguna fila ni columna (solo Matrix 4x4)
     let anyRowOrColDup = false;
-    for (let f = 0; f < 6; f++) {
-      const fGrid = Array(16).fill(null);
-      for (const c of cubies) {
-        const ix = Math.round(c.pos[0] + 1.5);
-        const iy = Math.round(c.pos[1] + 1.5);
-        const iz = Math.round(c.pos[2] + 1.5);
-        if (f === 0 && c.stickers[0]) fGrid[iz * 4 + ix] = c.stickers[0].fruit;
-        if (f === 1 && c.stickers[1]) fGrid[(3 - iz) * 4 + ix] = c.stickers[1].fruit;
-        if (f === 2 && c.stickers[2]) fGrid[(3 - iy) * 4 + iz] = c.stickers[2].fruit;
-        if (f === 3 && c.stickers[3]) fGrid[(3 - iy) * 4 + (3 - iz)] = c.stickers[3].fruit;
-        if (f === 4 && c.stickers[4]) fGrid[(3 - iy) * 4 + ix] = c.stickers[4].fruit;
-        if (f === 5 && c.stickers[5]) fGrid[(3 - iy) * 4 + (3 - ix)] = c.stickers[5].fruit;
+    if (!isClassic) {
+      for (let f = 0; f < 6; f++) {
+        const fGrid = Array(16).fill(null);
+        for (const c of cubies) {
+          const ix = Math.round(c.pos[0] + 1.5);
+          const iy = Math.round(c.pos[1] + 1.5);
+          const iz = Math.round(c.pos[2] + 1.5);
+          if (f === 0 && c.stickers[0]) fGrid[iz * 4 + ix] = c.stickers[0].fruit;
+          if (f === 1 && c.stickers[1]) fGrid[(3 - iz) * 4 + ix] = c.stickers[1].fruit;
+          if (f === 2 && c.stickers[2]) fGrid[(3 - iy) * 4 + iz] = c.stickers[2].fruit;
+          if (f === 3 && c.stickers[3]) fGrid[(3 - iy) * 4 + (3 - iz)] = c.stickers[3].fruit;
+          if (f === 4 && c.stickers[4]) fGrid[(3 - iy) * 4 + ix] = c.stickers[4].fruit;
+          if (f === 5 && c.stickers[5]) fGrid[(3 - iy) * 4 + (3 - ix)] = c.stickers[5].fruit;
+        }
+        if (fGrid.some(v => v === null)) {
+          anyRowOrColDup = true;
+          break;
+        }
+        for (let r = 0; r < 4; r++) {
+          const rowSet = new Set([fGrid[r*4], fGrid[r*4+1], fGrid[r*4+2], fGrid[r*4+3]]);
+          if (rowSet.size < 4) { anyRowOrColDup = true; break; }
+        }
+        if (anyRowOrColDup) break;
+        for (let col = 0; col < 4; col++) {
+          const colSet = new Set([fGrid[col], fGrid[4+col], fGrid[8+col], fGrid[12+col]]);
+          if (colSet.size < 4) { anyRowOrColDup = true; break; }
+        }
+        if (anyRowOrColDup) break;
       }
-      if (fGrid.some(v => v === null)) {
-        anyRowOrColDup = true;
-        break;
-      }
-      for (let r = 0; r < 4; r++) {
-        const rowSet = new Set([fGrid[r*4], fGrid[r*4+1], fGrid[r*4+2], fGrid[r*4+3]]);
-        if (rowSet.size < 4) { anyRowOrColDup = true; break; }
-      }
-      if (anyRowOrColDup) break;
-      for (let col = 0; col < 4; col++) {
-        const colSet = new Set([fGrid[col], fGrid[4+col], fGrid[8+col], fGrid[12+col]]);
-        if (colSet.size < 4) { anyRowOrColDup = true; break; }
-      }
-      if (anyRowOrColDup) break;
     }
 
     const allColorsOk = colorOkFaces.length === 6;
     const allFruitsOk = (fruitOkFaces.length === 6) && !anyRowOrColDup;
-    const allRingsOk  = okRings.length === 12;
-    const isCompleted = allColorsOk && allFruitsOk && allRingsOk;
+    const allRingsOk  = okRings.length === totalRings;
+    const isCompleted = isClassic ? (allColorsOk && allRingsOk) : (allColorsOk && allFruitsOk && allRingsOk);
 
     const tr = t();
     if (allColorsOk) {
@@ -5711,27 +5930,29 @@
       elColors.className = 'val-pill warn';
     }
 
-    const tInfo = THEMES[currentTheme];
-    const tLabel = (tr.themes && tr.themes[currentTheme]) || tInfo.label;
-    const tIcon = tInfo.badgeIcon;
-    if (allFruitsOk) {
-      elFruits.textContent = tr.itemsOk(tIcon, tLabel);
-      elFruits.className = 'val-pill ok';
-    } else {
-      elFruits.textContent = fruitOkFaces.length > 0
-        ? tr.itemsPartial(tIcon, tLabel, fruitOkFaces.join(', '))
-        : tr.itemsNone(tIcon, tLabel);
-      elFruits.className = 'val-pill warn';
-    }
+    if (!isClassic) {
+      const tInfo = THEMES[currentTheme];
+      const tLabel = (tr.themes && tr.themes[currentTheme]) || tInfo.label;
+      const tIcon = tInfo.badgeIcon;
+      if (allFruitsOk) {
+        elFruits.textContent = tr.itemsOk(tIcon, tLabel);
+        elFruits.className = 'val-pill ok';
+      } else {
+        elFruits.textContent = fruitOkFaces.length > 0
+          ? tr.itemsPartial(tIcon, tLabel, fruitOkFaces.join(', '))
+          : tr.itemsNone(tIcon, tLabel);
+        elFruits.className = 'val-pill warn';
+      }
 
-    if (allRingsOk) {
-      elRings.textContent = tr.ringsOk;
-      elRings.className = 'val-pill ok';
-    } else {
-      elRings.textContent = okRings.length > 0
-        ? tr.ringsPartial(okRings.join(', '))
-        : tr.ringsNone;
-      elRings.className = 'val-pill warn';
+      if (allRingsOk) {
+        elRings.textContent = tr.ringsOk;
+        elRings.className = 'val-pill ok';
+      } else {
+        elRings.textContent = okRings.length > 0
+          ? tr.ringsPartial(okRings.join(', '))
+          : tr.ringsNone;
+        elRings.className = 'val-pill warn';
+      }
     }
 
     if (isCompleted) {
@@ -5789,8 +6010,11 @@
 
     const st = selectedTile.cubie.stickers[selectedTile.face];
     const info = FACE_INFO[st.face];
-    const symbolText = getActiveItems()[st.fruit];
-    const fName = ((t().faces && t().faces[st.face]) || info.name).split('·')[1].trim(); badge.innerHTML = `<span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:${info.bg};border:1px solid #0f172a;"></span> ${symbolText} · ${fName}`;
+    const symbolText = (cubeMode === 'matrix4' && st.fruit !== null) ? getActiveItems()[st.fruit] : '';
+    const fName = ((t().faces && t().faces[st.face]) || info.name).split('·')[1].trim();
+    badge.innerHTML = symbolText
+      ? `<span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:${info.bg};border:1px solid #0f172a;"></span> ${symbolText} · ${fName}`
+      : `<span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:${info.bg};border:1px solid #0f172a;"></span> ${fName}`;
     badge.style.borderColor = info.border;
 
     if (assistSuggestionActive && suggestedMove) {
@@ -5854,7 +6078,10 @@
   // hacia Arriba ('up'), Abajo ('down'), Izquierda ('left') o Derecha ('right') en la pantalla.
   function moveSelectedSlice(direction) {
     if (layerAnim || moveQueue.length > 0) return;
-    if (pendingScrambleStartTimer || scrambleToastActive) return;
+    if (pendingScrambleStartTimer) return;
+    if (scrambleToastActive) {
+      clearScrambleToast();
+    }
 
     if (assistSuggestionActive && suggestedMove) {
       const liveVis = resolveSuggestionScreenDirection(suggestedMove);
@@ -6007,8 +6234,8 @@
     const usableH = Math.max(20 * dpr, h - topReserve - bottomReserve);
     // Tamaño máximo posible sin recortes ni solapamiento con otros elementos
     const spanMult = isPreview ? 0.90 : 1.0;
-    const maxSpanX = 4 * Math.sqrt(3) * spanMult;
-    const maxSpanY = 8 * spanMult;
+    const maxSpanX = gridN * Math.sqrt(3) * spanMult;
+    const maxSpanY = (gridN * 2) * spanMult;
     const safeFactor = isCenter ? 0.99 : (isPreview ? 1.04 : 0.93);
     const scale = (isCenter || isPreview)
       ? Math.min(w / maxSpanX, h / maxSpanY) * safeFactor
@@ -6104,8 +6331,8 @@
       // 1. Fondo pastel original intacto (sin alterar colores originales)
       drawTexturedQuad(ctx, item.bgSprite, p0, p1, p2, p3, item.shade);
 
-      // 2. Icono/símbolo original intacto siempre derecho dentro de la casilla
-      if (item.iconSprite) {
+      // 2. Icono/símbolo original intacto siempre derecho dentro de la casilla (solo Matrix 4x4)
+      if (cubeMode === 'matrix4' && item.iconSprite) {
         const qcx = (p0.x + p1.x + p2.x + p3.x) * 0.25;
         const qcy = (p0.y + p1.y + p2.y + p3.y) * 0.25;
         const e01 = Math.hypot(p1.x - p0.x, p1.y - p0.y);
@@ -6430,15 +6657,20 @@
   });
 
   function isCubeCurrentlySolved() {
+    const isClassic = (cubeMode !== 'matrix4');
+    const expectedPerFace = gridN * gridN;
     for (let f = 0; f < 6; f++) {
       const faceStickers = [];
       for (const c of cubies) {
         if (c.stickers[f]) faceStickers.push(c.stickers[f]);
       }
-      if (faceStickers.length !== 16) return false;
+      if (faceStickers.length !== expectedPerFace) return false;
       const uniqueColors = new Set(faceStickers.map(s => s.face));
-      const uniqueFruits = new Set(faceStickers.map(s => s.fruit));
-      if (uniqueColors.size !== 1 || uniqueFruits.size !== 16) return false;
+      if (uniqueColors.size !== 1) return false;
+      if (!isClassic) {
+        const uniqueFruits = new Set(faceStickers.map(s => s.fruit));
+        if (uniqueFruits.size !== expectedPerFace) return false;
+      }
     }
     return true;
   }
@@ -6486,6 +6718,13 @@
     }
   });
   document.getElementById('btnWinPlayAgain').addEventListener('click', () => {
+    const wModeSel = document.getElementById('winModeSelect');
+    const mainModeSel = document.getElementById('gameModeSelect');
+    if (wModeSel && mainModeSel) {
+      cubeMode = wModeSel.value || 'matrix4';
+      mainModeSel.value = cubeMode;
+    }
+
     const wThemeSel = document.getElementById('winThemeSelect');
     const wScrSel = document.getElementById('winScrambleSelect');
     const mainThemeSel = document.getElementById('themeSelect');
@@ -6542,6 +6781,7 @@
     hasPlayedWinFanfare = false;
     playerMoveCount = 0;
     initSolved();
+    applyLanguage();
     renderViewsOrder();
     resetTimer();
     scrambleRandomly();
@@ -6572,7 +6812,10 @@
   let lastScrambleTurns = null;
 
   function scrambleRandomly() {
-    if (assistSuggestionActive) return;
+    if (layerAnim || assistSuggestionActive) return;
+    clearScrambleToast();
+    moveQueue = [];
+    solutionStack = [];
     moveHistory = [];
     playerMoveCount = 0;
     assistedMoveCount = 0;
@@ -6582,20 +6825,23 @@
     suggestedMove = null;
     closeAssistModal();
     updateUndoUI();
-    const keys = Object.keys(MOVE_DEFS);
+    const moveDefs = getActiveMoveDefs();
+    const keys = Object.keys(moveDefs);
     const sel = document.getElementById('scrambleCount');
     const rawVal = sel ? sel.value : 'random';
     const turns = (rawVal === 'random')
       ? (lastScrambleTurns = nextFromBag(scrambleBagState, SCRAMBLE_PRESETS, lastScrambleTurns))
       : (parseInt(rawVal, 10) || 10);
     let lastAxis = -1;
+    let lastLayer = null;
     for (let i = 0; i < turns; i++) {
-      let pick;
+      let pick, def;
       do {
         pick = keys[Math.floor(Math.random() * keys.length)];
-      } while (MOVE_DEFS[pick].axis === lastAxis);
-      lastAxis = MOVE_DEFS[pick].axis;
-      const def = MOVE_DEFS[pick];
+        def = moveDefs[pick];
+      } while (def.axis === lastAxis && def.layers[0] === lastLayer);
+      lastAxis = def.axis;
+      lastLayer = def.layers[0];
       timerFinished = false;
       pendingScrambleStartTimer = true;
       moveQueue.push({ ...def, speed: 0.08, isScramble: true });
@@ -6757,7 +7003,30 @@
     }, { passive: false });
 
     canvas.addEventListener('click', (e) => {
-      if (layerAnim || assistSuggestionActive) return;
+      if (layerAnim) return;
+      if (assistSuggestionActive && suggestedMove) {
+        const rect = canvas.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        const x = (e.clientX - rect.left) * dpr;
+        const y = (e.clientY - rect.top) * dpr;
+        const polys = renderedPolysByCanvas.get(canvas) || [];
+        for (let i = polys.length - 1; i >= 0; i--) {
+          const poly = polys[i];
+          if (pointInQuad(x, y, poly.pts)) {
+            const inSuggestedLayer =
+              Math.abs(poly.cubie.pos[suggestedMove.axis] - suggestedMove.layerCoord) < 0.01 &&
+              Math.abs(FACE_NORMALS[poly.face][suggestedMove.axis]) === 0;
+            if (inSuggestedLayer) {
+              activeControlOrientMat = getOrientForCanvas ? getOrientForCanvas() : null;
+              const liveVis = resolveSuggestionScreenDirection(suggestedMove, activeControlOrientMat);
+              const dirToRun = liveVis ? liveVis.screenDir : suggestedMove.screenDir;
+              moveSelectedSlice(dirToRun);
+            }
+            break;
+          }
+        }
+        return;
+      }
       selectOrToggleTileAtClientPos(canvas, getOrientForCanvas, e.clientX, e.clientY, false);
     });
   }
@@ -6771,6 +7040,28 @@
   document.getElementById('btnSliceLeft').addEventListener('click', () => moveSelectedSlice('left'));
   document.getElementById('btnSliceRight').addEventListener('click', () => moveSelectedSlice('right'));
   document.getElementById('btnUndo').addEventListener('click', undoMoves);
+
+  function handleGameModeChange(nextMode) {
+    clearScrambleToast();
+    cubeMode = nextMode || 'matrix4';
+    const mainModeSel = document.getElementById('gameModeSelect');
+    const winModeSel = document.getElementById('winModeSelect');
+    if (mainModeSel) mainModeSel.value = cubeMode;
+    if (winModeSel) winModeSel.value = cubeMode;
+    hasPlayedWinFanfare = false;
+    initSolved(true);
+    applyLanguage();
+    renderViewsOrder();
+    resetTimer();
+  }
+
+  document.getElementById('gameModeSelect').addEventListener('change', (e) => {
+    handleGameModeChange(e.target.value);
+  });
+
+  document.getElementById('winModeSelect').addEventListener('change', (e) => {
+    handleGameModeChange(e.target.value);
+  });
 
   document.getElementById('themeSelect').addEventListener('change', (e) => {
     const nextVal = e.target.value;
@@ -6923,6 +7214,16 @@
   const SCRAMBLE_GO_MSGS = {"en": "🔥 Let's solve it! Show what you've got!", "es": "🔥 ¡A resolverlo! ¡Demuestra de qué estás hecho!", "de": "🔥 Auf geht's! Zeig, was du draufhast!", "it": "🔥 Andiamo! Facciamo vedere cosa sai fare!", "zh": "🔥 冲吧！展现你的实力，把它还原！", "fr": "🔥 C'est parti ! Montre ce dont tu es capable !", "pt": "🔥 Vamos nessa! Mostre do que você é capaz!", "ar": "🔥 هيا بنا! أرِنا مهارتك وحلّه!", "ru": "🔥 Погнали! Покажи класс и собери его!", "ja": "🔥 さあ挑戦！君の力で解き明かそう！", "ko": "🔥 가보자! 실력을 보여주고 맞춰봐!", "hi": "🔥 चलो हल करें! अपनी चाल दिखाओ!", "bn": "🔥 চলো মিলিয়ে ফেলি! তোমার দক্ষতা দেখাও!", "tr": "🔥 Hadi çözelim! Gücünü göster!", "vi": "🔥 Lên nào! Thể hiện bản lĩnh và giải ngay thôi!", "nl": "🔥 Aan de slag! Laat zien wat je kunt!", "pl": "🔥 Do dzieła! Pokaż, na co cię stać!", "sv": "🔥 Kör hårt! Visa vad du går för!", "fa": "🔥 بزن بریم! توانایی‌ات را نشان بده و حلش کن!", "th": "🔥 ลุยเลย! โชว์ฝีมือแล้วแก้ให้สำเร็จ!", "id": "🔥 Ayo pecahkan! Tunjukkan kemampuanmu!", "uk": "🔥 Погнали! Покажи, на що здатний!", "el": "🔥 Πάμε γερά! Δείξε τι αξίζεις και λύσε το!", "he": "🔥 יאללה! תראה מה אתה שווה ותפתור!", "tl": "🔥 Tara na! Ipakita ang husay at buuin iyan!"};
   let scrambleToastTimer = null;
   let scrambleToastHideTimer = null;
+
+  function clearScrambleToast() {
+    const el = document.getElementById('scrambleToast');
+    if (scrambleToastTimer) { clearTimeout(scrambleToastTimer); scrambleToastTimer = null; }
+    if (scrambleToastHideTimer) { clearTimeout(scrambleToastHideTimer); scrambleToastHideTimer = null; }
+    scrambleToastActive = false;
+    if (el) {
+      el.classList.remove('show', 'hiding');
+    }
+  }
 
   function showScrambleGoToast() {
     const el = document.getElementById('scrambleToast');
