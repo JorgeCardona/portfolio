@@ -1556,6 +1556,564 @@
       padding: 10px 16px;
     }
   }
+
+  /* =========================================================================
+     SUDOKU RUBIK MATRIX (MODO INTEGRADO)
+     ========================================================================= */
+  .difficulty-label {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #94a3b8;
+    margin-left: 4px;
+  }
+  .sudoku-stage-area {
+    display: none;
+    flex-direction: row;
+    align-items: stretch;
+    justify-content: center;
+    padding: 12px 18px 18px;
+    flex: 1 1 0;
+    width: 100%;
+    min-height: 0;
+    overflow: hidden;
+    gap: 20px;
+    background: radial-gradient(circle at 50% 42%, #ffffff 0%, #e7edf5 100%);
+  }
+  .sudoku-stage-area.active {
+    display: flex;
+  }
+  .sudoku-board-container {
+    flex: 1 1 0;
+    width: auto;
+    max-width: min(56vw, 640px);
+    height: 100%;
+    max-height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    gap: 6px;
+  }
+  .sdk-coord-top-row {
+    display: grid;
+    width: 100%;
+    padding-left: 28px;
+    align-items: center;
+    justify-items: center;
+    font-size: 12px;
+    font-weight: 800;
+    color: #1e293b;
+    user-select: none;
+  }
+  .sdk-coord-body-row {
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr);
+    align-items: center;
+    width: 100%;
+    gap: 4px;
+  }
+  .sdk-coord-left-col {
+    display: grid;
+    height: 100%;
+    align-items: center;
+    justify-items: center;
+    font-size: 12px;
+    font-weight: 800;
+    color: #1e293b;
+    user-select: none;
+  }
+  .sdk-coord-body-row {
+    flex: 1 1 auto;
+    min-height: 0;
+    height: 100%;
+  }
+  .sudoku-grid {
+    position: relative;
+    width: auto;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    aspect-ratio: 1 / 1;
+    display: grid;
+    background: #0f172a;
+    border: 4px solid #0f172a;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 18px 40px rgba(15, 23, 42, 0.18), 0 4px 12px rgba(15, 23, 42, 0.1);
+    user-select: none;
+  }
+  .sudoku-cell {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    color: #0f172a;
+    cursor: pointer;
+    border-right: 1px solid rgba(15, 23, 42, 0.24);
+    border-bottom: 1px solid rgba(15, 23, 42, 0.24);
+    transition: filter 0.12s ease, transform 0.1s ease;
+    line-height: 1;
+    overflow: hidden;
+  }
+  .sudoku-cell:hover { filter: brightness(0.96); }
+  .sudoku-cell.given {
+    color: #0f172a;
+    font-weight: 900;
+  }
+  .sudoku-cell.user-val {
+    color: #1d4ed8;
+    font-weight: 800;
+  }
+  .sudoku-cell.peer-row,
+  .sudoku-cell.peer-col,
+  .sudoku-cell.peer-box {
+    filter: none;
+    z-index: 3;
+  }
+  .sudoku-cell.radar-dimmed::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.56);
+    pointer-events: none;
+    z-index: 2;
+  }
+  .sudoku-cell.same-val-highlight {
+    box-shadow: inset 0 0 0 3px rgba(37, 99, 235, 0.72);
+    filter: brightness(1.04) saturate(1.18);
+  }
+  .sudoku-cell.selected {
+    filter: brightness(1.05) saturate(1.16);
+    z-index: 4;
+  }
+  .sudoku-cell.conflict {
+    background-image: repeating-linear-gradient(
+      -45deg,
+      rgba(239, 68, 68, 0.24),
+      rgba(239, 68, 68, 0.24) 6px,
+      transparent 6px,
+      transparent 12px
+    );
+    color: #b91c1c !important;
+  }
+  .sudoku-cell.assist-hint {
+    z-index: 6;
+  }
+  .sudoku-cell.assist-hidden-match {
+    z-index: 5;
+  }
+  .sudoku-cell.assist-dup-green {
+    z-index: 6;
+  }
+  .rubik-selection-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 8;
+  }
+  @keyframes rubikMarch {
+    to { stroke-dashoffset: -36; }
+  }
+  @keyframes rubikMarchReverse {
+    to { stroke-dashoffset: 36; }
+  }
+  .rubik-dash-box {
+    fill: none;
+    stroke: #0284c7;
+    stroke-width: 2.8;
+    stroke-dasharray: 8 6;
+    animation: rubikMarch 0.85s linear infinite;
+  }
+  .rubik-dash-row {
+    fill: none;
+    stroke: #16a34a;
+    stroke-width: 3.2;
+    stroke-dasharray: 9 6;
+    animation: rubikMarch 0.75s linear infinite;
+  }
+  .rubik-dash-col {
+    fill: none;
+    stroke: #7c3aed;
+    stroke-width: 3.2;
+    stroke-dasharray: 9 6;
+    animation: rubikMarchReverse 0.75s linear infinite;
+  }
+  .rubik-dash-active-bg {
+    fill: rgba(255, 255, 255, 0.22);
+    stroke: #ffffff;
+    stroke-width: 5.5;
+  }
+  .rubik-dash-active {
+    fill: none;
+    stroke: #ef4444;
+    stroke-width: 5.5;
+    stroke-dasharray: 10 7;
+    animation: rubikMarch 0.55s linear infinite;
+  }
+  .rubik-dash-assist-bg {
+    fill: rgba(255, 255, 255, 0.22);
+    stroke: #ffffff;
+    stroke-width: 5.5;
+  }
+  .rubik-dash-assist {
+    fill: none;
+    stroke: #ef4444;
+    stroke-width: 5.5;
+    stroke-dasharray: 10 7;
+    animation: rubikMarch 0.55s linear infinite;
+  }
+  .rubik-dash-orange {
+    fill: none;
+    stroke: #f97316;
+    stroke-width: 5;
+    stroke-dasharray: 9 6;
+    animation: rubikMarch 0.55s linear infinite;
+  }
+  .rubik-dash-green {
+    fill: none;
+    stroke: #16a34a;
+    stroke-width: 5.5;
+    stroke-dasharray: 9 6;
+    animation: rubikMarchReverse 0.55s linear infinite;
+  }
+  .notes-mini-grid {
+    display: grid;
+    width: 100%;
+    height: 100%;
+    padding: 2px;
+    align-items: center;
+    justify-items: center;
+    color: #334155;
+    font-weight: 700;
+  }
+  .sudoku-left-dock {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    height: 100%;
+    max-height: 100%;
+    width: auto;
+    min-width: 180px;
+    max-width: 390px;
+    background: rgba(19, 24, 38, 0.96);
+    backdrop-filter: blur(8px);
+    border: 1px solid #2a3450;
+    border-radius: 16px;
+    padding: 12px 12px;
+    gap: 10px;
+    z-index: 40;
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.22);
+    flex-shrink: 0;
+  }
+  .sudoku-left-dock.active {
+    display: flex;
+  }
+  .sudoku-left-dock.cell-ready {
+    position: relative;
+    border: 2.5px solid #f97316;
+    background: rgba(19, 24, 38, 0.97);
+    box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.32), 0 12px 28px rgba(15, 23, 42, 0.28);
+  }
+  .sudoku-left-dock.cell-ready.value-assigned {
+    border: 1.5px solid #334155;
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.22);
+  }
+  .sudoku-left-dock.cell-ready .sudoku-pad-label {
+    color: #fdba74;
+    font-weight: 800;
+  }
+  .sudoku-left-dock.cell-ready.value-assigned .sudoku-pad-label {
+    color: #e2e8f0;
+  }
+  .sudoku-num-btn.is-picked-value {
+    border: 3.5px solid #dc2626 !important;
+    box-shadow: 0 0 0 2.5px #ffffff, 0 0 0 6px #dc2626, 0 10px 22px rgba(220, 38, 38, 0.45) !important;
+    transform: scale(1.04);
+    z-index: 15;
+  }
+  .dock-march-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 30;
+  }
+  .btn-march-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 20;
+  }
+  .sudoku-pad-label {
+    font-size: 13px;
+    font-weight: 800;
+    color: #e2e8f0;
+    letter-spacing: 0.3px;
+    text-align: center;
+    min-height: 18px;
+  }
+  .sudoku-symbol-pad {
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    display: grid;
+    grid-auto-flow: row;
+    gap: 8px;
+    align-items: stretch;
+    justify-items: stretch;
+  }
+  .sudoku-num-btn {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    min-width: 56px;
+    min-height: 32px;
+    padding: 4px 8px;
+    border-radius: 12px;
+    border: 2px solid rgba(15, 23, 42, 0.28);
+    color: #0f172a;
+    font-size: clamp(20px, 3.3vh, 34px);
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.26);
+    background-image: none;
+    transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease, border-color 0.14s ease, filter 0.14s ease;
+  }
+  .sudoku-num-btn:hover {
+    transform: scale(1.08);
+    z-index: 12;
+    border-color: #ef4444;
+    box-shadow: 0 0 0 3px #ffffff, 0 0 0 6px #ef4444, 0 10px 22px rgba(15, 23, 42, 0.45);
+    filter: brightness(1.06);
+  }
+  .sudoku-num-btn.is-current-cell-val {
+    box-shadow: 0 0 0 2.5px #ffffff, 0 0 0 5px #ef4444;
+  }
+  .sudoku-num-btn.has-cell-note::after {
+    content: "✏️";
+    position: absolute;
+    top: 3px;
+    right: 5px;
+    font-size: 11px;
+    line-height: 1;
+  }
+  .sudoku-dock-tools {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 100%;
+    flex-shrink: 0;
+  }
+  .sudoku-num-btn:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.05);
+  }
+  .sudoku-num-btn.completed-symbol {
+    opacity: 0.36;
+  }
+  .sudoku-tool-btn.notes-active {
+    background: #4338ca;
+    border-color: #818cf8;
+    color: #fff;
+  }
+  .cell-picker-sheet {
+    position: fixed;
+    left: 50%;
+    bottom: 12px;
+    transform: translateX(-50%) translateY(130%);
+    width: min(96vw, 540px);
+    background: rgba(19, 24, 38, 0.98);
+    backdrop-filter: blur(12px);
+    border: 1px solid #334155;
+    border-radius: 18px;
+    padding: 12px 14px;
+    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.52);
+    z-index: 60;
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .cell-picker-sheet.open {
+    transform: translateX(-50%) translateY(0);
+  }
+  .sheet-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 9px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+  }
+  .sheet-title-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .sheet-title {
+    font-size: 14px;
+    font-weight: 800;
+    color: #f8fafc;
+  }
+  .sheet-region-badge {
+    font-size: 12px;
+    font-weight: 800;
+    color: #0f172a;
+    padding: 2px 10px;
+    border-radius: 999px;
+  }
+  .sheet-close-btn {
+    padding: 4px 9px;
+    border-radius: 8px;
+    background: #1e293b;
+    border: 1px solid #334155;
+    color: #cbd5e1;
+    font-size: 12px;
+  }
+  .sheet-options-grid {
+    display: grid;
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .sheet-opt-btn {
+    position: relative;
+    height: 44px;
+    padding: 0;
+    border-radius: 11px;
+    border: 1.5px solid rgba(15, 23, 42, 0.24);
+    color: #0f172a;
+    font-size: 17px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.26);
+    background-image: none;
+  }
+  .sheet-opt-btn:hover {
+    filter: brightness(1.05);
+  }
+  .sheet-opt-btn:active {
+    transform: scale(0.94);
+  }
+  .sheet-opt-btn.current-val {
+    box-shadow: 0 0 0 2.5px #ffffff, 0 0 0 4.5px #ef4444;
+  }
+  .sheet-opt-btn.has-note::after {
+    content: "";
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #dc2626;
+  }
+  .sheet-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .sheet-actions-left, .sheet-actions-right {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+  }
+  .sheet-pill-btn {
+    padding: 8px 12px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .sheet-pill-btn.notes-active {
+    background: #4338ca;
+    border-color: #818cf8;
+    color: #fff;
+  }
+  .sheet-pill-btn.erase-btn {
+    background: #dc2626;
+    border-color: #f87171;
+    color: #fff;
+  }
+  .sheet-undo-btn {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border-radius: 10px;
+    background: #78350f;
+    border-color: #f59e0b;
+    color: #fef3c7;
+    font-size: 15px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .sheet-given-notice {
+    text-align: center;
+    font-size: 13px;
+    font-weight: 700;
+    color: #cbd5e1;
+    padding: 12px 8px;
+  }
+  @media (max-width: 640px) {
+    .sudoku-stage-area.active {
+      flex-direction: column;
+      align-items: center;
+      padding: 10px 8px 24px;
+      gap: 10px;
+      overflow-y: auto;
+      height: auto;
+    }
+    .sudoku-board-container {
+      max-width: 94vw;
+      width: 100%;
+      height: auto;
+    }
+    .sudoku-grid {
+      width: 100%;
+      height: auto;
+      aspect-ratio: 1 / 1;
+    }
+    .sudoku-left-dock.active {
+      flex-direction: row;
+      flex-wrap: wrap;
+      width: 100%;
+      max-width: 94vw;
+      height: auto;
+      padding: 8px;
+      gap: 6px;
+    }
+    .sudoku-symbol-pad {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      flex: 1 1 100%;
+    }
+    .sudoku-num-btn {
+      width: auto;
+      min-width: 34px;
+      height: 34px;
+      font-size: 15px;
+    }
+    .sudoku-dock-tools {
+      flex-direction: row;
+      justify-content: center;
+    }
+  }
+
 </style>
 </head>
 <body>
@@ -1563,13 +2121,30 @@
 <div class="topbar">
   <div class="title-box">
     <span id="appTitle">🧊 Rubik Matrix 4×4</span>
+    <button class="primary" id="btnNewSession" title="Open initial session setup modal">✨ New Session</button>
+    <div class="theme-group" id="gameSelectGroup">
+      <span class="theme-label" id="gameSelectLabel">Game:</span>
+      <select class="theme-select" id="gameSelect" title="Select Game">
+        <option value="random" selected>❓ Random</option>
+        <option value="rubik">🧊 Rubik Cube</option>
+        <option value="sudoku">🧩 Sudoku</option>
+      </select>
+    </div>
     <div class="theme-group" id="gameModeGroup">
       <span class="theme-label" id="gameModeLabel">Mode:</span>
       <select class="theme-select" id="gameModeSelect" title="Select game mode">
-        <option value="matrix4" selected>🧩 Rubik Matrix 4×4</option>
+        <option value="random" selected>❓ Random</option>
+        <option value="matrix4">🧩 Rubik Matrix 4×4</option>
         <option value="classic2">🧊 Classic Rubik 2×2</option>
         <option value="classic3">🧊 Classic Rubik 3×3</option>
         <option value="classic4">🧊 Classic Rubik 4×4</option>
+      </select>
+      <select class="theme-select" id="sudokuModeSelect" title="Select Sudoku grid size" style="display: none;">
+        <option value="random" selected>❓ Random</option>
+        <option value="2">Sudoku 2×2 (4×4)</option>
+        <option value="3">Sudoku 3×3 (9×9)</option>
+        <option value="4">Sudoku 4×4 (16×16)</option>
+        <option value="5">Sudoku 5×5 (25×25)</option>
       </select>
     </div>
     <div class="theme-group" id="themeGroup">
@@ -1593,18 +2168,39 @@
   <div class="actions">
     <div class="scramble-group">
       <button class="primary" id="btnScramble">🔀 Scramble</button>
-      <select class="scramble-select" id="scrambleCount" title="Number of turns to scramble">
+      <span class="difficulty-label" id="difficultyLabel">Difficulty:</span>
+      <select class="scramble-select" id="scrambleCount" title="Difficulty level">
         <option value="random" selected>❓ Random</option>
-        <option value="10">10 turns</option>
-        <option value="15">15 turns</option>
-        <option value="20">20 turns</option>
-        <option value="25">25 turns</option>
-        <option value="30">30 turns</option>
+        <option value="10">1</option>
+        <option value="15">2</option>
+        <option value="20">3</option>
+        <option value="25">4</option>
+        <option value="30">5</option>
       </select>
     </div>
-    <button class="success" id="btnStart">▶ Start</button>
+    <button class="success" id="btnStart">🎮 New Game</button>
+    <button class="assist-btn" id="btnPauseGame">⏸ Pause Game</button>
     <button class="success" id="btnReset">♻ Reset Solved</button>
+    <button class="assist-btn" id="btnSudokuRadar" style="display: none;">📡 Radar: OFF</button>
     <button class="assist-btn" id="btnAssist" disabled>🧭 Asistencia</button>
+    <div class="theme-group" id="solutionOptsGroup" style="display: none; padding: 2px 7px; gap: 6px;">
+      <label style="display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;color:#e2e8f0;cursor:pointer;">
+        <input type="checkbox" id="chkShowSolutionComments" checked style="accent-color:#38bdf8;cursor:pointer;">
+        <span id="lblShowSolutionComments">💬 Show Comments</span>
+      </label>
+      <span class="theme-label" id="lblSolutionSpeed">Speed:</span>
+      <select class="theme-select" id="selSolutionSpeed" title="Solution speed (1 = 1s/move, 9 = 5s/move)">
+        <option value="1">1 (1s)</option>
+        <option value="2">2 (1.5s)</option>
+        <option value="3">3 (2s)</option>
+        <option value="4">4 (2.5s)</option>
+        <option value="5" selected>5 (3s)</option>
+        <option value="6">6 (3.5s)</option>
+        <option value="7">7 (4s)</option>
+        <option value="8">8 (4.5s)</option>
+        <option value="9">9 (5s)</option>
+      </select>
+    </div>
     <button id="btnToggleViews">👁 Hide views</button>
     <button id="btnToggleSideCubes" id-tip="side">🧊 Show helper cubes</button>
     <div class="lang-group">
@@ -1647,12 +2243,21 @@
 <div class="win-modal-backdrop" id="winModal">
   <div class="win-modal" id="winModalCard">
     <div class="win-emojis" id="winEmojis">🎆 💣 🎉 🏆 🎇</div>
+    <div id="winGameInfoBadge" style="display: none; margin: 0 auto 10px; padding: 5px 14px; border-radius: 999px; background: rgba(56, 189, 248, 0.16); border: 1px solid rgba(125, 211, 252, 0.5); color: #bae6fd; font-size: 12.5px; font-weight: 800; letter-spacing: 0.4px; pointer-events: none; user-select: none;"></div>
     <div class="win-genius-badge" id="winGeniusBadge">👑 0 ASISTENCIAS · MENTE BRILLANTE 🧠</div>
     <div class="win-title" id="winTitle">You have successfully completed the game!</div>
     <div class="win-effort-msg" id="winEffortMsg"></div>
     <div class="win-sub" id="winSub"></div>
     <div class="win-options">
-      <div class="win-opt-box">
+      <div class="win-opt-box" id="winGameBox">
+        <span class="win-opt-label" id="winGameLabel">Game</span>
+        <select class="win-opt-select" id="winGameSelect">
+          <option value="random" selected>❓ Random</option>
+          <option value="rubik">🧊 Rubik Cube</option>
+          <option value="sudoku">🧩 Sudoku</option>
+        </select>
+      </div>
+      <div class="win-opt-box" id="winModeBox">
         <span class="win-opt-label" id="winModeLabel">Mode</span>
         <select class="win-opt-select" id="winModeSelect"></select>
       </div>
@@ -1660,19 +2265,19 @@
         <span class="win-opt-label" id="winThemeLabel">Theme</span>
         <select class="win-opt-select" id="winThemeSelect"></select>
       </div>
-      <div class="win-opt-box">
-        <span class="win-opt-label" id="winScrambleLabel">Scramble</span>
+      <div class="win-opt-box" id="winScrambleBox">
+        <span class="win-opt-label" id="winScrambleLabel">Difficulty</span>
         <select class="win-opt-select" id="winScrambleSelect"></select>
       </div>
-      <div class="win-opt-box">
+      <div class="win-opt-box" id="winMusicBox">
         <span class="win-opt-label" id="winMusicLabel">🎵 Music</span>
         <select class="win-opt-select" id="winMusicSelect"></select>
       </div>
-      <div class="win-opt-box">
+      <div class="win-opt-box" id="winMelodyBox">
         <span class="win-opt-label" id="winMelodyLabel">🎼 Melody</span>
         <select class="win-opt-select" id="winMelodySelect"></select>
       </div>
-      <div class="win-opt-box">
+      <div class="win-opt-box" id="winLangBox">
         <span class="win-opt-label" id="winLangLabel">🌐 Language:</span>
         <select class="win-opt-select" id="winLangSelect"></select>
       </div>
@@ -1734,6 +2339,7 @@
       </select>
       <select class="theme-select" id="melodyVarSelect" style="font-size: 11.5px; padding: 3px 6px;" title="Choose which melody or arrangement to play">
         <option value="all" selected>🎼 Full Cycle (65s+)</option>
+        <option value="random">❓ Random</option>
         <option value="melA">🎹 Melody A (Piano)</option>
         <option value="melB">🎻 Melody B (Theme / Strings)</option>
         <option value="arpeggio">✨ Arpeggio / Backing</option>
@@ -1748,19 +2354,31 @@
     <span>·</span>
     <span id="timerHMS">00:00:00</span>
   </span>
-  <span class="timer-status" id="timerStatus">⏸ Press Start to begin the timer</span>
+  <span class="timer-status" id="timerStatus">⏸ Press New Game to start</span>
 </div>
 
 <div class="validation-bar" id="validationBar">
   <span class="val-pill warn" id="valColors">🎨 Color</span>
   <span class="val-pill warn" id="valFruits">🍓 Fruits</span>
   <span class="val-pill warn" id="valRings">🔄 Rings</span>
+  <span class="val-pill ok" id="valSudokuRegions" style="display: none;">🎨 9 Rubik Regions</span>
+  <span class="val-pill warn" id="valSudokuConflicts" style="display: none;">📡 Radar OFF (Observation mode)</span>
+  <span class="val-pill warn" id="valSudokuRemaining" style="display: none;">🔢 Remaining: 0</span>
+  <span class="val-pill ok" id="valSudokuHelpPlays" style="display: none;">🛡️ Assisted moves: 0</span>
   <span class="val-pill warn" id="valDone">⏳ In progress</span>
 </div>
 
 <div class="views-panel hidden" id="viewsPanel"></div>
 
-<div class="play-area">
+<div class="play-area" id="rubikPlayArea">
+  <div id="rubikSolutionBanner" style="display:none;margin:6px 14px 8px;padding:10px 16px;border-radius:14px;background:linear-gradient(135deg,#0f172a,#1e293b);border:1.5px solid rgba(56,189,248,0.55);color:#f8fafc;font-size:14px;font-weight:700;text-align:center;box-shadow:0 8px 24px rgba(15,23,42,0.22);z-index:25;flex-shrink:0;">
+    <span id="rubikSolutionBannerText"></span>
+    <button type="button" id="btnToggleRubikSolutionPause" style="margin-left:12px;padding:4px 11px;font-size:12px;border-radius:8px;background:#0284c7;border-color:#38bdf8;color:#fff;">⏸ Pausar Solución</button>
+    <label style="display:inline-flex;align-items:center;gap:4px;margin-left:10px;font-size:12px;font-weight:700;color:#e2e8f0;cursor:pointer;vertical-align:middle;">
+      <input type="checkbox" id="chkShowSolutionAxes" style="accent-color:#38bdf8;cursor:pointer;">
+      <span id="lblShowSolutionAxes">Show Axis</span>
+    </label>
+  </div>
   <div class="stage">
     <div class="cube-pane pane-side hidden" id="paneLeft">
       <div class="pane-legend">
@@ -1817,6 +2435,67 @@
         </select>
         <span class="ctrl-label" id="movesWordLabel" style="margin-left: 4px; margin-right: 0;">moves</span>
       </div>
+    </div>
+  </div>
+</div>
+
+<!-- SUDOKU RUBIK MATRIX CONTAINER -->
+<main class="sudoku-stage-area" id="sudokuStageArea">
+  <aside class="sudoku-left-dock" id="sudokuBottomPadBar">
+    <span class="sudoku-pad-label" id="sudokuPadLabel">Tiles:</span>
+    <div class="sudoku-symbol-pad" id="sudokuSymbolPad"></div>
+    <div class="sudoku-dock-tools">
+      <button class="sudoku-tool-btn" id="btnSudokuNotes">✏️ Notes: OFF</button>
+      <button class="sudoku-tool-btn" id="btnSudokuErase">⌫ Erase</button>
+      <button class="sudoku-tool-btn" id="btnSudokuUndo" disabled>↩ Undo</button>
+    </div>
+  </aside>
+  <div style="flex:1 1 0;min-width:0;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;">
+    <div id="sudokuSolutionBanner" style="display:none;width:100%;max-width:640px;padding:10px 16px;border-radius:14px;background:linear-gradient(135deg,#0f172a,#1e293b);border:1.5px solid rgba(56,189,248,0.55);color:#f8fafc;font-size:14px;font-weight:700;text-align:center;box-shadow:0 8px 24px rgba(15,23,42,0.22);">
+      <span id="sudokuSolutionBannerText"></span>
+      <button type="button" id="btnToggleSudokuSolutionPause" style="margin-left:12px;padding:4px 11px;font-size:12px;border-radius:8px;background:#0284c7;border-color:#38bdf8;color:#fff;">⏸ Pausar Solución</button>
+    </div>
+    <div class="sudoku-board-container" id="sudokuBoardContainer">
+      <div class="sdk-coord-top-row" id="sdkCoordTopRow"></div>
+      <div class="sdk-coord-body-row">
+        <div class="sdk-coord-left-col" id="sdkCoordLeftCol"></div>
+        <div class="sudoku-grid" id="sudokuGrid"></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- PANEL FLOTANTE AL SELECCIONAR CASILLA SUDOKU -->
+<div class="cell-picker-sheet" id="sudokuCellPickerSheet">
+  <div class="sheet-header">
+    <div class="sheet-title-group">
+      <span class="sheet-title" id="sudokuSheetCellTitle">Cell R1 · C1</span>
+      <span class="sheet-region-badge" id="sudokuSheetRegionBadge">R1 · C1</span>
+    </div>
+    <button class="sheet-close-btn" id="btnSudokuSheetClose">✕</button>
+  </div>
+  <div id="sudokuSheetOptionsContainer"></div>
+  <div class="sheet-actions" id="sudokuSheetActionsRow">
+    <div class="sheet-actions-left">
+      <button class="sheet-pill-btn" id="btnSudokuSheetNotes">✏️ Notes: OFF</button>
+      <button class="sheet-pill-btn erase-btn" id="btnSudokuSheetErase">⌫ Erase</button>
+      <button class="sheet-pill-btn assist-btn" id="btnSudokuSheetHint">💡 Hint here</button>
+    </div>
+    <div class="sheet-actions-right">
+      <button class="sheet-undo-btn" id="btnSudokuSheetUndo" disabled title="Undo">↩</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CONFIRMACIÓN DE PISTA SUDOKU -->
+<div class="assist-modal-backdrop" id="sudokuHintConfirmModal" role="dialog" aria-modal="true">
+  <div class="assist-modal" style="max-width: 400px;">
+    <div class="assist-modal-icon">💡</div>
+    <div class="assist-modal-title" id="sudokuHintConfirmTitle">💡 Use Rubik Hint?</div>
+    <div class="assist-modal-sub" id="sudokuHintConfirmBody">The cell will light up with the Rubik Matrix glow and reveal its tile.</div>
+    <div class="assist-modal-actions">
+      <button type="button" class="assist-choice-btn assist-choice-yes is-focused" id="btnSudokuAcceptHint">✨ Yes</button>
+      <button type="button" class="assist-choice-btn assist-choice-no" id="btnSudokuCancelHint">Cancel</button>
     </div>
   </div>
 </div>
@@ -2900,6 +3579,40 @@
     btn.classList.toggle('success', bgMusicEnabled);
   }
 
+  const NEW_GAME_I18N = {
+    en: { btn: "🎮 New Game", ready: "⏸ Press New Game to begin the timer" },
+    es: { btn: "🎮 Nueva Partida", ready: "⏸ Presiona Nueva Partida para comenzar" },
+    de: { btn: "🎮 Neues Spiel", ready: "⏸ Neues Spiel drücken, um zu starten" },
+    it: { btn: "🎮 Nuova Partita", ready: "⏸ Premi Nuova Partita per iniziare" },
+    zh: { btn: "🎮 新游戏", ready: "⏸ 点击新游戏以启动计时" },
+    fr: { btn: "🎮 Nouvelle Partie", ready: "⏸ Appuyez sur Nouvelle Partie pour démarrer" },
+    pt: { btn: "🎮 Novo Jogo", ready: "⏸ Pressione Novo Jogo para começar" },
+    ar: { btn: "🎮 لعبة جديدة", ready: "⏸ اضغط لعبة جديدة للبدء" },
+    ru: { btn: "🎮 Новая игра", ready: "⏸ Нажмите Новая игра для старта" },
+    ja: { btn: "🎮 新しいゲーム", ready: "⏸ 新しいゲームを押して開始" },
+    ko: { btn: "🎮 새 게임", ready: "⏸ 새 게임을 눌러 시작하세요" },
+    hi: { btn: "🎮 नया खेल", ready: "⏸ शुरू करने के लिए नया खेल दबाएँ" },
+    bn: { btn: "🎮 নতুন গেম", ready: "⏸ শুরু করতে নতুন গেম চাপুন" },
+    tr: { btn: "🎮 Yeni Oyun", ready: "⏸ Başlamak için Yeni Oyun'a basın" },
+    vi: { btn: "🎮 Trò chơi mới", ready: "⏸ Nhấn Trò chơi mới để bắt đầu" },
+    nl: { btn: "🎮 Nieuw spel", ready: "⏸ Druk op Nieuw spel om te starten" },
+    pl: { btn: "🎮 Nowa gra", ready: "⏸ Naciśnij Nowa gra, aby rozpocząć" },
+    sv: { btn: "🎮 Nytt spel", ready: "⏸ Tryck Nytt spel för att starta" },
+    fa: { btn: "🎮 بازی جدید", ready: "⏸ برای شروع، بازی جدید را بزنید" },
+    th: { btn: "🎮 เกมใหม่", ready: "⏸ กด เกมใหม่ เพื่อเริ่มเล่น" },
+    id: { btn: "🎮 Permainan Baru", ready: "⏸ Tekan Permainan Baru untuk mulai" },
+    uk: { btn: "🎮 Нова гра", ready: "⏸ Натисніть Нова гра для старту" },
+    el: { btn: "🎮 Νέο παιχνίδι", ready: "⏸ Πατήστε Νέο παιχνίδι για έναρξη" },
+    he: { btn: "🎮 משחק חדש", ready: "⏸ לחץ משחק חדש להתחלה" },
+    tl: { btn: "🎮 Bagong Laro", ready: "⏸ Pindutin ang Bagong Laro para magsimula" }
+  };
+  for (const [code, ng] of Object.entries(NEW_GAME_I18N)) {
+    if (I18N[code]) {
+      I18N[code].start = ng.btn;
+      I18N[code].timerReady = ng.ready;
+    }
+  }
+
   let currentLang = 'en';
 
   function t() {
@@ -2938,14 +3651,26 @@
     if (gmSel) {
       const mMap = tr.modes || MODE_I18N.en.modes;
       for (const opt of gmSel.options) {
-        if (mMap[opt.value]) opt.textContent = mMap[opt.value];
+        if (opt.value === 'random') opt.textContent = tr.randomOption;
+        else if (mMap[opt.value]) opt.textContent = mMap[opt.value];
       }
-      gmSel.value = cubeMode;
+      gmSel.value = rubikModeSelectorState;
+    }
+    const sdkMSel = document.getElementById('sudokuModeSelect');
+    if (sdkMSel) {
+      for (const opt of sdkMSel.options) {
+        if (opt.value === 'random') opt.textContent = tr.randomOption;
+      }
+      sdkMSel.value = sudokuModeSelectorState;
     }
     document.getElementById('themeLabel').textContent = tr.themeLabel;
+    const btnNewSessEl = document.getElementById('btnNewSession');
+    if (btnNewSessEl) {
+      btnNewSessEl.textContent = (currentLang === 'es') ? '✨ Nueva Sesión' : '✨ New Session';
+    }
     document.getElementById('btnScramble').textContent = tr.scramble;
     document.getElementById('btnStart').textContent = tr.start;
-    document.getElementById('btnReset').textContent = tr.reset;
+    document.getElementById('btnReset').textContent = (currentLang === 'es') ? '💡 Mostrar Solución' : '💡 Show Solution';
 
     const viewsPanel = document.getElementById('viewsPanel');
     document.getElementById('btnToggleViews').textContent = viewsPanel.classList.contains('hidden') ? tr.showViews : tr.hideViews;
@@ -2997,22 +3722,47 @@
       }
     }
 
-    // Actualizar opciones de #scrambleCount
+    // Actualizar etiqueta Difficulty / Dificultad y opciones 1..5 (manteniendo value="10".."30")
+    const diffLbl = document.getElementById('difficultyLabel');
+    if (diffLbl) {
+      diffLbl.textContent = (currentLang === 'es') ? 'Dificultad:' : 'Difficulty:';
+    }
+    const gSelLbl = document.getElementById('gameSelectLabel');
+    if (gSelLbl) {
+      gSelLbl.textContent = (currentLang === 'es') ? 'Juego:' : 'Game:';
+    }
+    const gSel = document.getElementById('gameSelect');
+    if (gSel) {
+      for (const opt of gSel.options) {
+        if (opt.value === 'random') opt.textContent = tr.randomOption;
+        else if (opt.value === 'rubik') opt.textContent = (currentLang === 'es') ? '🧊 Cubo Rubik' : '🧊 Rubik Cube';
+        else if (opt.value === 'sudoku') opt.textContent = '🧩 Sudoku';
+      }
+    }
     const scrSel = document.getElementById('scrambleCount');
+    const diffLevelMap = { '10': '1', '15': '2', '20': '3', '25': '4', '30': '5' };
     if (scrSel) {
       for (const opt of scrSel.options) {
         if (opt.value === 'random') {
           opt.textContent = tr.randomOption;
-        } else {
-          opt.textContent = `${opt.value} ${tr.turnsSuffix}`;
+        } else if (diffLevelMap[opt.value]) {
+          opt.textContent = diffLevelMap[opt.value];
         }
       }
     }
 
-    // Actualizar opción random de #musicTrackSelect
+    // Actualizar opción random de #musicTrackSelect y #melodyVarSelect
     const musSel = document.getElementById('musicTrackSelect');
     if (musSel) {
       for (const opt of musSel.options) {
+        if (opt.value === 'random') {
+          opt.textContent = tr.randomOption;
+        }
+      }
+    }
+    const melSel = document.getElementById('melodyVarSelect');
+    if (melSel) {
+      for (const opt of melSel.options) {
         if (opt.value === 'random') {
           opt.textContent = tr.randomOption;
         }
@@ -3048,24 +3798,30 @@
     if (wAgain) wAgain.textContent = tr.winPlayAgain || LANG_PACKS.en.winPlayAgain;
     if (wClose) wClose.textContent = tr.winClose || LANG_PACKS.en.winClose;
     if (wThemeLbl) wThemeLbl.textContent = tr.themeLabel.replace(":", "");
-    if (wScrLbl) wScrLbl.textContent = tr.scramble.replace(/^[^a-zA-ZÀ-ɏ]+\s*/, "");
+    if (wScrLbl) wScrLbl.textContent = (currentLang === 'es') ? 'Dificultad' : 'Difficulty';
 
-    const wModeLbl = document.getElementById('winModeLabel');
-    const wModeSel = document.getElementById('winModeSelect');
-    const mainModeSel = document.getElementById('gameModeSelect');
-    if (wModeLbl) wModeLbl.textContent = (tr.modeLabel || "Mode:").replace(/[:：]\s*$/, "");
-    if (wModeSel && mainModeSel) {
-      wModeSel.innerHTML = mainModeSel.innerHTML;
-      wModeSel.value = mainModeSel.value;
+    const wGameLbl = document.getElementById('winGameLabel');
+    const wGameSel = document.getElementById('winGameSelect');
+    const mainGameSel = document.getElementById('gameSelect');
+    if (wGameLbl) wGameLbl.textContent = (currentLang === 'es') ? 'Juego' : 'Game';
+    if (wGameSel && mainGameSel) {
+      wGameSel.innerHTML = mainGameSel.innerHTML;
+      wGameSel.value = mainGameSel.value;
     }
+    const wModeLbl = document.getElementById('winModeLabel');
+    if (wModeLbl) wModeLbl.textContent = (tr.modeLabel || "Mode:").replace(/[:：]\s*$/, "");
     if (wThemeSel && mainThemeSel) {
       wThemeSel.innerHTML = mainThemeSel.innerHTML;
       wThemeSel.value = mainThemeSel.value;
     }
-    syncModeUI();
     if (wScrSel && mainScrSel) {
       wScrSel.innerHTML = mainScrSel.innerHTML;
       wScrSel.value = mainScrSel.value;
+    }
+    if (typeof syncWinModalOptions === 'function') {
+      syncWinModalOptions();
+    } else {
+      syncModeUI();
     }
     const wMusLbl = document.getElementById('winMusicLabel');
     const wMelLbl = document.getElementById('winMelodyLabel');
@@ -3099,6 +3855,7 @@
     updateSelectionUI();
     updateTimerDisplay();
     updateMusicButtonLabel();
+    updatePauseGameButtonLabel();
     const ASSIST_BTN_LABELS = {
       en: '🧭 Assist', es: '🧭 Asistencia', de: '🧭 Hilfe', it: '🧭 Assistenza', zh: '🧭 辅助',
       fr: '🧭 Assistance', pt: '🧭 Assistência', ar: '🧭 مساعدة', ru: '🧭 Помощь', ja: '🧭 アシスト',
@@ -3187,8 +3944,25 @@
   ];
 
   // Modo del juego y coordenadas dinámicas (2x2, 3x3, 4x4)
+  let rubikModeSelectorState = 'random'; // 'random' | 'matrix4' | 'classic2' | 'classic3' | 'classic4'
+  let sudokuModeSelectorState = 'random'; // 'random' | '2' | '3' | '4' | '5'
   let cubeMode = 'matrix4'; // 'matrix4' | 'classic2' | 'classic3' | 'classic4'
   let gridN = 4;
+
+  const RUBIK_MODE_LIST = ['matrix4', 'classic2', 'classic3', 'classic4'];
+  const SUDOKU_SIZE_LIST = ['2', '3', '4', '5'];
+
+  function pickRandomRubikMode(avoidSame = true) {
+    const candidates = avoidSame ? RUBIK_MODE_LIST.filter(m => m !== cubeMode) : RUBIK_MODE_LIST;
+    cubeMode = candidates[Math.floor(Math.random() * candidates.length)] || 'matrix4';
+    return cubeMode;
+  }
+
+  function pickRandomSudokuSize(avoidSame = true) {
+    const cur = String(sdkBoxSize);
+    const candidates = avoidSame ? SUDOKU_SIZE_LIST.filter(s => s !== cur) : SUDOKU_SIZE_LIST;
+    return candidates[Math.floor(Math.random() * candidates.length)] || '3';
+  }
   let COORDS = [-1.5, -0.5, 0.5, 1.5];
 
   function getCoordsForN(n) {
@@ -3826,12 +4600,20 @@
       audioCtx = new Ctx();
     }
     if (audioCtx.state === 'suspended') {
-      audioCtx.resume().catch(() => {});
+      audioCtx.resume().then(() => {
+        if (bgMusicEnabled) {
+          restartBgMusicLoop();
+        }
+      }).catch(() => {});
     }
     return audioCtx;
   }
 
   function playTone(ctx, freq, startOffset, duration, volume = 0.16, type = 'triangle') {
+    if (!ctx) return;
+    if (ctx.state === 'suspended') {
+      ctx.resume().catch(() => {});
+    }
     const now = ctx.currentTime + startOffset;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
@@ -3889,8 +4671,15 @@
   let bgMusicTimer = null;
   let bgStep = 0;
   let musicMode = 'random';
+  let melodyMode = 'fixed';
   let selectedMelodyPart = 'all';
+  const MELODY_PARTS = ['all'];
   let bgMasterGain = 0.45;
+
+  function pickRandomMelodyPart(avoidSame = true) {
+    selectedMelodyPart = 'all';
+    return 'all';
+  }
 
   // Cada pista define su motivo principal (32 pasos) + variación (32 pasos) + puente B (32 pasos)
   // y el constructor `buildFull65SecTrack` expande 12 secciones (~384 pasos = 65 a 78 segundos continuos
@@ -4397,6 +5186,12 @@
     if (!bgMusicEnabled) return;
     const ctx = ensureAudioContext();
     if (!ctx) return;
+    if (ctx.state === 'suspended') {
+      ctx.resume().then(() => {
+        if (bgMusicEnabled) restartBgMusicLoop();
+      }).catch(() => {});
+      return;
+    }
 
     const track = BG_TRACKS[currentTrackIndex] || BG_TRACKS[0];
     const len = track.melody.length;
@@ -4445,8 +5240,17 @@
       bgMusicTimer = null;
     }
     if (bgMusicEnabled) {
+      const ctx = ensureAudioContext();
       const track = BG_TRACKS[currentTrackIndex] || BG_TRACKS[0];
-      playBgStep();
+      if (ctx && ctx.state === 'suspended') {
+        ctx.resume().then(() => {
+          if (bgMusicEnabled) {
+            playBgStep();
+          }
+        }).catch(() => {});
+      } else {
+        playBgStep();
+      }
       bgMusicTimer = setInterval(playBgStep, track.tempoMs);
     }
   }
@@ -4568,7 +5372,253 @@
     }
   }
 
+  let isWelcomeModalOpen = false;
+  let initialSessionStarted = false;
+
+  function openNewGameSetupPopup(forceGame = null) {
+    if (!winModal) return;
+    isWelcomeModalOpen = true;
+    const isEs = currentLang === 'es';
+    const tr = t();
+    const resolvedGame = forceGame || (activeGame === 'sudoku' ? 'sudoku' : 'rubik');
+
+    const mainGameSel = document.getElementById('gameSelect');
+    const mainModeSel = document.getElementById('gameModeSelect');
+    const sdkModeSel = document.getElementById('sudokuModeSelect');
+    const mainThemeSel = document.getElementById('themeSelect');
+    const mainScrSel = document.getElementById('scrambleCount');
+    const mainMusSel = document.getElementById('musicTrackSelect');
+    const mainMelSel = document.getElementById('melodyVarSelect');
+
+    if (mainGameSel) mainGameSel.value = resolvedGame;
+    if (mainModeSel) mainModeSel.value = 'random';
+    if (sdkModeSel) sdkModeSel.value = 'random';
+    if (mainThemeSel) mainThemeSel.value = 'random';
+    if (mainScrSel) mainScrSel.value = 'random';
+    if (mainMusSel) mainMusSel.value = 'random';
+    if (mainMelSel) mainMelSel.value = 'all';
+
+    gameSelectorMode = resolvedGame;
+    rubikModeSelectorState = 'random';
+    sudokuModeSelectorState = 'random';
+    themeMode = 'random';
+    musicMode = 'random';
+    melodyMode = 'fixed';
+    selectedMelodyPart = 'all';
+
+    const wCard = document.getElementById('winModalCard');
+    const wEmojis = winModal.querySelector('.win-emojis');
+    const wBadge = document.getElementById('winGeniusBadge');
+    const wEffort = document.getElementById('winEffortMsg');
+    const wTitle = document.getElementById('winTitle');
+    const wSub = document.getElementById('winSub');
+    const wAgain = document.getElementById('btnWinPlayAgain');
+    const wShare = document.getElementById('btnWinShare');
+    const wClose = document.getElementById('btnWinClose');
+    const shareFb = document.getElementById('winShareFeedback');
+
+    const wGameInfo = document.getElementById('winGameInfoBadge');
+    if (wGameInfo) {
+      wGameInfo.style.display = 'inline-flex';
+      wGameInfo.textContent = resolvedGame === 'sudoku' ? '🧩 SUDOKU' : '🧊 RUBIK';
+    }
+    const wGameInfoW = document.getElementById('winGameInfoBadge');
+    if (wGameInfoW) wGameInfoW.style.display = 'none';
+    if (wCard) wCard.classList.remove('super-genius');
+    if (wEmojis) {
+      wEmojis.style.display = '';
+      wEmojis.textContent = resolvedGame === 'sudoku' ? '🧩 ✨ 🎮' : '🧊 ✨ 🎮';
+    }
+    if (wBadge) wBadge.style.display = 'none';
+    if (wEffort) wEffort.style.display = 'none';
+    if (shareFb) shareFb.textContent = '';
+
+    const isSdk = resolvedGame === 'sudoku';
+    if (wTitle) {
+      wTitle.textContent = isEs
+        ? (isSdk ? '🧩 Nuevo Juego Sudoku' : '🧊 Nuevo Juego Rubik')
+        : (isSdk ? '🧩 New Sudoku Game' : '🧊 New Rubik Game');
+    }
+    if (wSub) {
+      wSub.textContent = isEs
+        ? (isSdk ? 'Configura tu nueva partida de Sudoku.' : 'Configura tu nueva partida de Rubik.')
+        : (isSdk ? 'Configure your new Sudoku game.' : 'Configure your new Rubik game.');
+    }
+    if (wAgain) wAgain.textContent = isEs ? '▶ Comenzar' : '▶ Start Game';
+    if (wShare) wShare.style.display = 'none';
+    if (wClose) wClose.textContent = isEs ? 'Cerrar' : 'Close';
+
+    const wGameBox = document.getElementById('winGameBox');
+    const wGameSel = document.getElementById('winGameSelect');
+    const wModeLbl = document.getElementById('winModeLabel');
+    const wThemeLbl = document.getElementById('winThemeLabel');
+    const wThemeSel = document.getElementById('winThemeSelect');
+    const wScrLbl = document.getElementById('winScrambleLabel');
+    const wScrSel = document.getElementById('winScrambleSelect');
+    const wMusLbl = document.getElementById('winMusicLabel');
+    const wMusSel = document.getElementById('winMusicSelect');
+    const wMelLbl = document.getElementById('winMelodyLabel');
+    const wMelSel = document.getElementById('winMelodySelect');
+    const wLangLbl = document.getElementById('winLangLabel');
+    const wLangSel = document.getElementById('winLangSelect');
+    const mainLangSel = document.getElementById('langSelect');
+
+    if (wGameBox) wGameBox.style.display = 'none';
+    if (wGameSel) wGameSel.value = resolvedGame;
+    if (wModeLbl) wModeLbl.textContent = (tr.modeLabel || 'Mode:').replace(/[:：]\s*$/, '');
+    if (wThemeLbl) wThemeLbl.textContent = tr.themeLabel.replace(':', '');
+    if (wThemeSel && mainThemeSel) {
+      wThemeSel.innerHTML = mainThemeSel.innerHTML;
+      wThemeSel.value = 'random';
+    }
+    if (wScrLbl) wScrLbl.textContent = isEs ? 'Dificultad' : 'Difficulty';
+    if (wScrSel && mainScrSel) {
+      wScrSel.innerHTML = mainScrSel.innerHTML;
+      wScrSel.value = applyFixedDifficultyForAnyGame(mainScrSel.value);
+    }
+    if (wMusLbl) wMusLbl.textContent = '🎵 Music';
+    if (wMusSel && mainMusSel) {
+      wMusSel.innerHTML = mainMusSel.innerHTML;
+      wMusSel.value = 'random';
+    }
+    if (wMelLbl) wMelLbl.textContent = '🎼 Melody';
+    if (wMelSel && mainMelSel) {
+      wMelSel.innerHTML = mainMelSel.innerHTML;
+      wMelSel.value = 'all';
+    }
+    if (wLangLbl) wLangLbl.textContent = '🌐 Language:';
+    if (wLangSel && mainLangSel) {
+      wLangSel.innerHTML = mainLangSel.innerHTML;
+      wLangSel.value = mainLangSel.value;
+    }
+
+    syncWinModalOptions();
+    if (wGameBox) wGameBox.style.display = 'none';
+    winModal.classList.add('open');
+  }
+
+  function openWelcomeSetupModal() {
+    if (!winModal) return;
+    isWelcomeModalOpen = true;
+    const isEs = currentLang === 'es';
+    const tr = t();
+
+    // Asegurar que todos los selectores principales inicien visualmente en "❓ Random"
+    const mainGameSel = document.getElementById('gameSelect');
+    const mainModeSel = document.getElementById('gameModeSelect');
+    const sdkModeSel = document.getElementById('sudokuModeSelect');
+    const mainThemeSel = document.getElementById('themeSelect');
+    const mainScrSel = document.getElementById('scrambleCount');
+    const mainMusSel = document.getElementById('musicTrackSelect');
+    const mainMelSel = document.getElementById('melodyVarSelect');
+
+    if (mainGameSel) mainGameSel.value = 'random';
+    if (mainModeSel) mainModeSel.value = 'random';
+    if (sdkModeSel) sdkModeSel.value = 'random';
+    if (mainThemeSel) mainThemeSel.value = 'random';
+    if (mainScrSel) mainScrSel.value = 'random';
+    if (mainMusSel) mainMusSel.value = 'random';
+    if (mainMelSel) mainMelSel.value = 'all';
+
+    gameSelectorMode = 'random';
+    rubikModeSelectorState = 'random';
+    sudokuModeSelectorState = 'random';
+    themeMode = 'random';
+    musicMode = 'random';
+    melodyMode = 'fixed';
+    selectedMelodyPart = 'all';
+
+    const wCard = document.getElementById('winModalCard');
+    const wEmojis = winModal.querySelector('.win-emojis');
+    const wBadge = document.getElementById('winGeniusBadge');
+    const wEffort = document.getElementById('winEffortMsg');
+    const wTitle = document.getElementById('winTitle');
+    const wSub = document.getElementById('winSub');
+    const wAgain = document.getElementById('btnWinPlayAgain');
+    const wShare = document.getElementById('btnWinShare');
+    const wClose = document.getElementById('btnWinClose');
+    const shareFb = document.getElementById('winShareFeedback');
+
+    if (wCard) wCard.classList.remove('super-genius');
+    if (wEmojis) {
+      wEmojis.style.display = '';
+      wEmojis.textContent = '🎮 🧊 🧩 ✨';
+    }
+    if (wBadge) wBadge.style.display = 'none';
+    if (wEffort) wEffort.style.display = 'none';
+    if (shareFb) shareFb.textContent = '';
+
+    if (wTitle) wTitle.textContent = isEs ? '🎮 Nueva Partida' : '🎮 New Game';
+    if (wSub) {
+      wSub.textContent = isEs
+        ? 'Configura tu partida o déjalo en ❓ Random para comenzar.'
+        : 'Configure your game or keep ❓ Random to begin.';
+    }
+    if (wAgain) wAgain.textContent = isEs ? '▶ Comenzar' : '▶ Start Game';
+    if (wShare) wShare.style.display = 'none';
+    if (wClose) wClose.textContent = isEs ? 'Cerrar' : 'Close';
+
+    const wGameBox = document.getElementById('winGameBox');
+    const wGameLbl = document.getElementById('winGameLabel');
+    const wGameSel = document.getElementById('winGameSelect');
+    const wModeLbl = document.getElementById('winModeLabel');
+    const wThemeLbl = document.getElementById('winThemeLabel');
+    const wThemeSel = document.getElementById('winThemeSelect');
+    const wScrLbl = document.getElementById('winScrambleLabel');
+    const wScrSel = document.getElementById('winScrambleSelect');
+    const wMusLbl = document.getElementById('winMusicLabel');
+    const wMusSel = document.getElementById('winMusicSelect');
+    const wMelLbl = document.getElementById('winMelodyLabel');
+    const wMelSel = document.getElementById('winMelodySelect');
+    const wLangLbl = document.getElementById('winLangLabel');
+    const wLangSel = document.getElementById('winLangSelect');
+    const mainLangSel = document.getElementById('langSelect');
+
+    if (wGameBox) wGameBox.style.display = '';
+    if (wGameLbl) wGameLbl.textContent = isEs ? 'Juego' : 'Game';
+    if (wGameSel && mainGameSel) {
+      wGameSel.innerHTML = mainGameSel.innerHTML;
+      wGameSel.value = 'random';
+    }
+    if (wModeLbl) wModeLbl.textContent = (tr.modeLabel || 'Mode:').replace(/[:：]\s*$/, '');
+    if (wThemeLbl) wThemeLbl.textContent = tr.themeLabel.replace(':', '');
+    if (wThemeSel && mainThemeSel) {
+      wThemeSel.innerHTML = mainThemeSel.innerHTML;
+      wThemeSel.value = 'random';
+    }
+    if (wScrLbl) wScrLbl.textContent = isEs ? 'Dificultad' : 'Difficulty';
+    if (wScrSel && mainScrSel) {
+      wScrSel.innerHTML = mainScrSel.innerHTML;
+      wScrSel.value = 'random';
+    }
+    if (wMusLbl) wMusLbl.textContent = '🎵 Music';
+    if (wMusSel && mainMusSel) {
+      wMusSel.innerHTML = mainMusSel.innerHTML;
+      wMusSel.value = 'random';
+    }
+    if (wMelLbl) wMelLbl.textContent = '🎼 Melody';
+    if (wMelSel && mainMelSel) {
+      wMelSel.innerHTML = mainMelSel.innerHTML;
+      wMelSel.value = 'all';
+    }
+    if (wLangLbl) wLangLbl.textContent = '🌐 Language:';
+    if (wLangSel && mainLangSel) {
+      wLangSel.innerHTML = mainLangSel.innerHTML;
+      wLangSel.value = mainLangSel.value;
+    }
+
+    syncWinModalOptions();
+    winModal.classList.add('open');
+  }
+
   function openWinCelebration(celebrate = true) {
+    isWelcomeModalOpen = false;
+    const wShare = document.getElementById('btnWinShare');
+    if (wShare) wShare.style.display = '';
+    const wBadgeReset = document.getElementById('winGeniusBadge');
+    if (wBadgeReset) wBadgeReset.style.display = '';
+    const wEffortReset = document.getElementById('winEffortMsg');
+    if (wEffortReset) wEffortReset.style.display = '';
     const shareFb = document.getElementById('winShareFeedback');
     if (shareFb) shareFb.textContent = '';
     const shareBtn = document.getElementById('btnWinShare');
@@ -4595,12 +5645,16 @@
     const wBadge = document.getElementById('winGeniusBadge');
     const wEffort = document.getElementById('winEffortMsg');
     const assistRatio = playerMoveCount > 0 ? (assistedMoveCount / playerMoveCount) : 0;
-    const exceededAssistThreshold = assistRatio > 0.29;
-    const isZeroAssistGenius = celebrate && !exceededAssistThreshold && (assistedMoveCount === 0);
-    const showCelebration = celebrate && !exceededAssistThreshold;
-    const sessionCompletedMsg = "Session Completed · Start a new game";
+    const exceededAssistThreshold = assistRatio > 0.29 || usedShowSolution;
+    const isZeroAssistGenius = celebrate && !exceededAssistThreshold && !usedShowSolution && (assistedMoveCount === 0);
+    const showCelebration = celebrate && !exceededAssistThreshold && !usedShowSolution;
+    const sessionCompletedMsg = (currentLang === 'es')
+      ? "Solución mostrada · Inicia una nueva partida"
+      : "Solution Shown · Start a new game";
     const isEs = currentLang === 'es';
 
+    const wGameInfoC = document.getElementById('winGameInfoBadge');
+    if (wGameInfoC) wGameInfoC.style.display = 'none';
     if (wCard) {
       wCard.classList.toggle('super-genius', isZeroAssistGenius);
     }
@@ -4650,23 +5704,29 @@
     if (wAgain) wAgain.textContent = tr.winPlayAgain || LANG_PACKS.en.winPlayAgain;
     if (wClose) wClose.textContent = tr.winClose || LANG_PACKS.en.winClose;
     if (wThemeLbl) wThemeLbl.textContent = tr.themeLabel.replace(":", "");
-    if (wScrLbl) wScrLbl.textContent = tr.scramble.replace(/^[^a-zA-ZÀ-ɏ]+\s*/, "");
-    const wModeLbl = document.getElementById('winModeLabel');
-    const wModeSel = document.getElementById('winModeSelect');
-    const mainModeSel = document.getElementById('gameModeSelect');
-    if (wModeLbl) wModeLbl.textContent = (tr.modeLabel || "Mode:").replace(/[:：]\s*$/, "");
-    if (wModeSel && mainModeSel) {
-      wModeSel.innerHTML = mainModeSel.innerHTML;
-      wModeSel.value = mainModeSel.value;
+    if (wScrLbl) wScrLbl.textContent = (currentLang === 'es') ? 'Dificultad' : 'Difficulty';
+    const wGameLbl = document.getElementById('winGameLabel');
+    const wGameSel = document.getElementById('winGameSelect');
+    const mainGameSel = document.getElementById('gameSelect');
+    if (wGameLbl) wGameLbl.textContent = (currentLang === 'es') ? 'Juego' : 'Game';
+    if (wGameSel && mainGameSel) {
+      wGameSel.innerHTML = mainGameSel.innerHTML;
+      wGameSel.value = mainGameSel.value;
     }
+    const wModeLbl = document.getElementById('winModeLabel');
+    if (wModeLbl) wModeLbl.textContent = (tr.modeLabel || "Mode:").replace(/[:：]\s*$/, "");
     if (wThemeSel && mainThemeSel) {
       wThemeSel.innerHTML = mainThemeSel.innerHTML;
       wThemeSel.value = mainThemeSel.value;
     }
-    syncModeUI();
     if (wScrSel && mainScrSel) {
       wScrSel.innerHTML = mainScrSel.innerHTML;
       wScrSel.value = mainScrSel.value;
+    }
+    if (typeof syncWinModalOptions === 'function') {
+      syncWinModalOptions();
+    } else {
+      syncModeUI();
     }
     const wMusLbl = document.getElementById('winMusicLabel');
     const wMelLbl = document.getElementById('winMelodyLabel');
@@ -4871,9 +5931,156 @@
     timerRunning = false;
     timerFinished = false;
     waitingForFirstPlayerMove = false;
+    isGamePaused = false;
     elapsedMs = 0;
     lastTickPerf = null;
+    updatePauseGameButtonLabel();
     updateTimerDisplay();
+  }
+
+  let isGamePaused = false;
+  let musicWasEnabledBeforePause = true;
+  let usedShowSolution = false;
+  let isShowingSolutionSequence = false;
+  let solutionSequenceLocked = false;
+  let showSolutionCommentsEnabled = true;
+  let showSolutionAxesEnabled = false;
+  let solutionPlaybackPaused = false;
+  let solutionSpeedLevel = 5;
+  let sdkSolutionTimer = null;
+  let sdkSolutionQueue = [];
+
+  function setSolutionBannerMessage(targetGame, msg) {
+    const span = targetGame === 'sudoku'
+      ? document.getElementById('sudokuSolutionBannerText')
+      : document.getElementById('rubikSolutionBannerText');
+    if (span) span.textContent = msg;
+  }
+
+  function updateSolutionPauseButtonsUI() {
+    const isEs = currentLang === 'es';
+    const label = solutionPlaybackPaused
+      ? (isEs ? '▶ Continuar Solución' : '▶ Continue Solution')
+      : (isEs ? '⏸ Pausar Solución' : '⏸ Pause Solution');
+    const rBtn = document.getElementById('btnToggleRubikSolutionPause');
+    const sBtn = document.getElementById('btnToggleSudokuSolutionPause');
+    if (rBtn) rBtn.textContent = label;
+    if (sBtn) sBtn.textContent = label;
+  }
+
+  function toggleSolutionPlaybackPause() {
+    solutionPlaybackPaused = !solutionPlaybackPaused;
+    updateSolutionPauseButtonsUI();
+    if (solutionPlaybackPaused) {
+      if (sdkSolutionTimer) {
+        clearInterval(sdkSolutionTimer);
+        sdkSolutionTimer = null;
+      }
+    } else if (activeGame === 'sudoku' && sdkSolutionQueue.length > 0 && !sdkSolutionTimer) {
+      startSudokuSolutionInterval();
+    }
+  }
+
+  function getSolutionIntervalMs() {
+    const lvl = Math.min(9, Math.max(1, Number(solutionSpeedLevel) || 5));
+    const baseMs = 1000 + (lvl - 1) * 500; // 1=>1s .. 5=>3s .. 9=>5s
+    return baseMs * 2; // Mitad de velocidad para ver bien cada movimiento y comentario
+  }
+
+  function getRubikSolutionFrameSpeed() {
+    const intervalMs = getSolutionIntervalMs();
+    // En 60fps, un movimiento tarda `intervalMs / 1000` segundos -> `60 * (intervalMs / 1000)` frames
+    const framesPerMove = Math.max(12, (intervalMs / 1000) * 60);
+    return 1 / framesPerMove;
+  }
+
+  function setSolutionBarsVisibility(inRubikSol, inSudokuSol) {
+    const rBottomBar = document.querySelector('#rubikPlayArea .bottombar');
+    const rBanner = document.getElementById('rubikSolutionBanner');
+    if (rBottomBar) {
+      rBottomBar.style.display = inRubikSol ? 'none' : '';
+    }
+    if (rBanner) {
+      rBanner.style.display = inRubikSol ? 'block' : 'none';
+    }
+
+    const sPadBar = document.getElementById('sudokuBottomPadBar');
+    const sBanner = document.getElementById('sudokuSolutionBanner');
+    if (sPadBar) {
+      sPadBar.classList.toggle('active', !inSudokuSol && activeGame === 'sudoku');
+      sPadBar.style.display = inSudokuSol ? 'none' : '';
+    }
+    if (sBanner) {
+      sBanner.style.display = inSudokuSol ? 'block' : 'none';
+    }
+  }
+
+  function renderSolutionBannerMessage(targetGame, msg) {
+    if (!showSolutionCommentsEnabled) {
+      setSolutionBannerMessage(targetGame, (currentLang === 'es')
+        ? '⚙️ Reproduciendo solución paso a paso...'
+        : '⚙️ Playing solution step by step...');
+      return;
+    }
+    setSolutionBannerMessage(targetGame, msg);
+  }
+
+  function updatePauseGameButtonLabel() {
+    const btn = document.getElementById('btnPauseGame');
+    if (!btn) return;
+    const isEs = currentLang === 'es';
+    if (isGamePaused) {
+      btn.textContent = isEs ? '▶ Continuar Juego' : '▶ Continue Game';
+      btn.classList.remove('assist-btn');
+      btn.classList.add('success');
+    } else {
+      btn.textContent = isEs ? '⏸ Pausar Juego' : '⏸ Pause Game';
+      btn.classList.remove('success');
+      btn.classList.add('assist-btn');
+    }
+  }
+
+  function pauseActiveGame() {
+    if (isGamePaused) return;
+    if (timerRunning && lastTickPerf !== null) {
+      elapsedMs += Math.max(0, performance.now() - lastTickPerf);
+    }
+    timerRunning = false;
+    lastTickPerf = null;
+    isGamePaused = true;
+    musicWasEnabledBeforePause = Boolean(bgMusicEnabled || bgMusicTimer);
+    bgMusicEnabled = false;
+    if (bgMusicTimer) {
+      clearInterval(bgMusicTimer);
+      bgMusicTimer = null;
+    }
+    updateMusicButtonLabel();
+    updatePauseGameButtonLabel();
+    updateTimerDisplay();
+  }
+
+  function continueActiveGame() {
+    if (!isGamePaused) return;
+    isGamePaused = false;
+    waitingForFirstPlayerMove = false;
+    if (!timerFinished) {
+      timerRunning = true;
+      lastTickPerf = performance.now();
+    }
+    bgMusicEnabled = true;
+    ensureAudioContext();
+    restartBgMusicLoop();
+    updateMusicButtonLabel();
+    updatePauseGameButtonLabel();
+    updateTimerDisplay();
+  }
+
+  function togglePauseContinueGame() {
+    if (isGamePaused) {
+      continueActiveGame();
+    } else {
+      pauseActiveGame();
+    }
   }
 
   function completeTimerIfRunning() {
@@ -5342,14 +6549,14 @@
   function updateUndoUI() {
     const btnUndo = document.getElementById('btnUndo');
     if (!btnUndo) return;
-    btnUndo.disabled = assistSuggestionActive || (moveHistory.length === 0);
+    btnUndo.disabled = assistSuggestionActive || solutionSequenceLocked || (moveHistory.length === 0);
     btnUndo.title = moveHistory.length > 0
       ? `Deshacer movimientos (disponibles: ${moveHistory.length})`
       : 'No hay movimientos para deshacer';
   }
 
   function undoMoves() {
-    if (assistSuggestionActive) return;
+    if (assistSuggestionActive || solutionSequenceLocked) return;
     if (layerAnim || moveQueue.length > 0 || moveHistory.length === 0) return;
     const sel = document.getElementById('undoCount');
     const requested = Math.min(5, Math.max(1, parseInt(sel ? sel.value : '1', 10) || 1));
@@ -6077,7 +7284,7 @@
   // Calcula el eje de corte y dirección (+1 o -1) para mover la fila o columna del cuadro seleccionado
   // hacia Arriba ('up'), Abajo ('down'), Izquierda ('left') o Derecha ('right') en la pantalla.
   function moveSelectedSlice(direction) {
-    if (layerAnim || moveQueue.length > 0) return;
+    if (layerAnim || moveQueue.length > 0 || solutionSequenceLocked) return;
     if (pendingScrambleStartTimer) return;
     if (scrambleToastActive) {
       clearScrambleToast();
@@ -6375,7 +7582,7 @@
           ctx.lineTo(p2.x, p2.y);
           ctx.lineTo(p3.x, p3.y);
           ctx.closePath();
-          ctx.fillStyle = 'rgba(15, 23, 42, 0.36)';
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.56)';
           ctx.fill();
           ctx.restore();
         }
@@ -6541,6 +7748,61 @@
 
       ctx.restore();
     }
+
+    // Dibujar indicadores visuales de los ejes X, Y y Z sobre el cubo central SOLO al mostrar solución
+    if (isCenter && isShowingSolutionSequence && showSolutionAxesEnabled) {
+      const originView = applyMatVec(orientMat, [0, 0, 0]);
+      const p0 = projectIso(originView, scale, cx, cy);
+      const axisLen = gridN * 0.78;
+      const axesSpec = [
+        { vec: [axisLen, 0, 0], label: 'X', color: '#ef4444' }, // X: Rojo (Izq <-> Der)
+        { vec: [0, axisLen, 0], label: 'Y', color: '#16a34a' }, // Y: Verde (Arriba <-> Abajo)
+        { vec: [0, 0, axisLen], label: 'Z', color: '#2563eb' }  // Z: Azul (Frente <-> Atrás)
+      ];
+
+      ctx.save();
+      for (const ax of axesSpec) {
+        const endView = applyMatVec(orientMat, ax.vec);
+        const p1 = projectIso(endView, scale, cx, cy);
+        ctx.beginPath();
+        ctx.moveTo(p0.x, p0.y);
+        ctx.lineTo(p1.x, p1.y);
+        ctx.strokeStyle = ax.color;
+        ctx.lineWidth = Math.max(2.5, 3.2 * dpr);
+        ctx.lineCap = 'round';
+        ctx.stroke();
+
+        // Punta de flecha
+        const ang = Math.atan2(p1.y - p0.y, p1.x - p0.x);
+        const head = Math.max(7, 9 * dpr);
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(p1.x - Math.cos(ang - 0.45) * head, p1.y - Math.sin(ang - 0.45) * head);
+        ctx.lineTo(p1.x - Math.cos(ang + 0.45) * head, p1.y - Math.sin(ang + 0.45) * head);
+        ctx.closePath();
+        ctx.fillStyle = ax.color;
+        ctx.fill();
+
+        // Etiqueta con fondo legible
+        const lx = p1.x + Math.cos(ang) * (12 * dpr);
+        const ly = p1.y + Math.sin(ang) * (12 * dpr);
+        const rBadge = Math.max(10, 12 * dpr);
+        ctx.beginPath();
+        ctx.arc(lx, ly, rBadge, 0, Math.PI * 2);
+        ctx.fillStyle = ax.color;
+        ctx.fill();
+        ctx.lineWidth = Math.max(1.5, 2 * dpr);
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+
+        ctx.font = `900 ${Math.round(12 * dpr)}px system-ui, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(ax.label, lx, ly + 0.5 * dpr);
+      }
+      ctx.restore();
+    }
   }
 
   // BUCLE PRINCIPAL DE ANIMACIÓN Y RENDER
@@ -6570,12 +7832,19 @@
       }
     }
 
-    // 2. Actualizar cola de movimientos de capas
-    if (!layerAnim && moveQueue.length > 0) {
+    // 2. Actualizar cola de movimientos de capas (respetando pausa de solución)
+    if (!layerAnim && moveQueue.length > 0 && !(isShowingSolutionSequence && solutionPlaybackPaused)) {
       const next = moveQueue.shift();
+      if (isShowingSolutionSequence && next && next.isScramble) {
+        const reasonText = buildRubikTurnReason(next);
+        renderSolutionBannerMessage('rubik', reasonText);
+        if (showSolutionCommentsEnabled) {
+          showStepExplanationToast(reasonText, Math.min(2200, Math.max(900, Math.round(getSolutionIntervalMs() * 0.55))));
+        }
+      }
       layerAnim = { ...next, progress: 0, _preStateSig: getCubeStateSignature() };
     }
-    if (layerAnim) {
+    if (layerAnim && !(isShowingSolutionSequence && solutionPlaybackPaused)) {
       layerAnim.progress += layerAnim.speed;
       if (layerAnim.progress >= 1) {
         const finishedScrambleMove = Boolean(layerAnim.isScramble);
@@ -6586,6 +7855,17 @@
           pendingScrambleStartTimer = false;
           showScrambleGoToast();
           armTimerForFirstMove();
+        } else if (isShowingSolutionSequence && !hasMoreScramble && moveQueue.length === 0) {
+          isShowingSolutionSequence = false;
+          solutionSequenceLocked = true;
+          selectedTile = null;
+          moveHistory = [];
+          updateSelectionUI();
+          updateUndoUI();
+          completeTimerIfRunning();
+          stopBgMusicOnWin();
+          updateAssistButtonState();
+          showMotivatingSolutionToast();
         }
       }
     }
@@ -6619,6 +7899,11 @@
     setBgMusic(!bgMusicEnabled);
   });
 
+  document.getElementById('btnPauseGame').addEventListener('click', (e) => {
+    e.stopImmediatePropagation();
+    togglePauseContinueGame();
+  });
+
   document.getElementById('musicTrackSelect').addEventListener('change', (e) => {
     const val = e.target.value;
     if (val === 'random') {
@@ -6639,13 +7924,23 @@
     if (sel) sel.value = 'random';
     musicMode = 'random';
     pickRandomMusicTrack(true);
+    if (melodyMode === 'random') {
+      pickRandomMelodyPart(true);
+    }
     if (bgMusicEnabled) {
       restartBgMusicLoop();
     }
   });
 
   document.getElementById('melodyVarSelect').addEventListener('change', (e) => {
-    selectedMelodyPart = e.target.value || 'all';
+    const val = e.target.value || 'random';
+    if (val === 'random') {
+      melodyMode = 'random';
+      pickRandomMelodyPart(true);
+    } else {
+      melodyMode = 'fixed';
+      selectedMelodyPart = val;
+    }
     bgStep = 0;
     if (bgMusicEnabled) {
       restartBgMusicLoop();
@@ -6675,15 +7970,56 @@
     return true;
   }
 
-  document.getElementById('btnStart').addEventListener('click', () => {
+  function startNewGameFromCurrentConfig() {
+    initialSessionStarted = true;
     ensureAudioContext();
-    if (isCubeCurrentlySolved() && playerMoveCount === 0 && moveHistory.length === 0) {
-      scrambleRandomly();
+
+    const mainGameSel = document.getElementById('gameSelect');
+    const chosenGameMode = mainGameSel ? mainGameSel.value : gameSelectorMode;
+    gameSelectorMode = chosenGameMode || 'random';
+
+    let targetGame;
+    let isSecondRandomSudoku = false;
+    if (gameSelectorMode === 'random') {
+      targetGame = pickNextAlternatingGame(false);
+      isSecondRandomSudoku = (targetGame === 'sudoku' && !firstRandomSudokuDone);
+      if (isSecondRandomSudoku) firstRandomSudokuDone = true;
+    } else {
+      targetGame = gameSelectorMode;
     }
-    armTimerForFirstMove();
+
+    launchGameBySpec(targetGame, {
+      isResetAction: false,
+      forceSudoku3x3Numbers: isSecondRandomSudoku
+    });
+    if (targetGame === 'sudoku') {
+      sdkPlayTone(660, 0, 0.08, 0.07, 'triangle');
+    }
+  }
+
+  const btnNewSessBind = document.getElementById('btnNewSession');
+  if (btnNewSessBind) {
+    btnNewSessBind.addEventListener('click', (e) => {
+      e.stopImmediatePropagation();
+      ensureAudioContext();
+      openWelcomeSetupModal();
+    });
+  }
+
+  document.getElementById('btnStart').addEventListener('click', (e) => {
+    e.stopImmediatePropagation();
+    ensureAudioContext();
+    openNewGameSetupPopup(activeGame === 'sudoku' ? 'sudoku' : 'rubik');
   });
 
-  document.getElementById('btnWinClose').addEventListener('click', closeWinCelebration);
+  document.getElementById('btnWinClose').addEventListener('click', () => {
+    if (isWelcomeModalOpen) {
+      isWelcomeModalOpen = false;
+      initialSessionStarted = true;
+    }
+    startMusicOnGameplayStart();
+    closeWinCelebration();
+  });
   const btnFullscreen = document.getElementById('btnFullscreen');
   if (btnFullscreen) {
     btnFullscreen.addEventListener('click', () => {
@@ -6718,32 +8054,68 @@
     }
   });
   document.getElementById('btnWinPlayAgain').addEventListener('click', () => {
-    const wModeSel = document.getElementById('winModeSelect');
-    const mainModeSel = document.getElementById('gameModeSelect');
-    if (wModeSel && mainModeSel) {
-      cubeMode = wModeSel.value || 'matrix4';
-      mainModeSel.value = cubeMode;
-    }
+    const wasWelcome = isWelcomeModalOpen;
+    isWelcomeModalOpen = false;
+    const isVeryFirstLaunchSession = !initialSessionStarted;
+    initialSessionStarted = true;
+
+    const wGameSel = document.getElementById('winGameSelect');
+    const mainGameSel = document.getElementById('gameSelect');
+    const chosenGameMode = (wGameSel ? wGameSel.value : null) || (mainGameSel ? mainGameSel.value : 'random');
 
     const wThemeSel = document.getElementById('winThemeSelect');
     const wScrSel = document.getElementById('winScrambleSelect');
     const mainThemeSel = document.getElementById('themeSelect');
-    const mainScrSel = document.getElementById('scrambleCount');
 
-    if (wThemeSel && mainThemeSel) {
-      mainThemeSel.value = wThemeSel.value;
-      if (wThemeSel.value === 'random') {
-        themeMode = 'random';
-        pickRandomTheme(true);
-      } else if (THEMES[wThemeSel.value]) {
-        themeMode = 'fixed';
-        currentTheme = wThemeSel.value;
+    const rawScr = (wScrSel && wScrSel.value !== 'random')
+      ? wScrSel.value
+      : DIFFICULTY_VALUES[Math.floor(Math.random() * DIFFICULTY_VALUES.length)];
+    applyFixedDifficultyForAnyGame(rawScr);
+
+    let targetGame;
+    let isSecondRandomSudoku = false;
+    if (chosenGameMode === 'rubik' || chosenGameMode === 'sudoku') {
+      targetGame = chosenGameMode;
+    } else {
+      targetGame = pickNextAlternatingGame(isVeryFirstLaunchSession);
+      if (targetGame === 'sudoku' && !firstRandomSudokuDone) {
+        firstRandomSudokuDone = true;
+        isSecondRandomSudoku = true;
       }
-      buildSprites();
     }
 
-    if (wScrSel && mainScrSel) {
-      mainScrSel.value = wScrSel.value;
+    const wModeSel = document.getElementById('winModeSelect');
+    const chosenModeVal = wModeSel ? wModeSel.value : 'random';
+    if (targetGame === 'sudoku') {
+      const sudokuModeSel = document.getElementById('sudokuModeSelect');
+      if (isSecondRandomSudoku) {
+        sudokuModeSelectorState = '3';
+      } else if (!chosenModeVal || chosenModeVal === 'random') {
+        sudokuModeSelectorState = pickRandomSudokuSize(true);
+      } else {
+        sudokuModeSelectorState = chosenModeVal;
+      }
+      if (sudokuModeSel) sudokuModeSel.value = sudokuModeSelectorState;
+    } else {
+      const mainModeSel = document.getElementById('gameModeSelect');
+      if (!chosenModeVal || chosenModeVal === 'random') {
+        rubikModeSelectorState = isVeryFirstLaunchSession ? 'matrix4' : pickRandomRubikMode(true);
+      } else {
+        rubikModeSelectorState = chosenModeVal;
+      }
+      cubeMode = rubikModeSelectorState;
+      if (mainModeSel) mainModeSel.value = cubeMode;
+    }
+
+    if (wThemeSel && mainThemeSel) {
+      if (isSecondRandomSudoku) {
+        currentTheme = 'numeros';
+      } else if (!wThemeSel.value || wThemeSel.value === 'random') {
+        currentTheme = (isVeryFirstLaunchSession && targetGame === 'rubik') ? 'frutas' : pickRandomTheme(true);
+      } else if (THEMES[wThemeSel.value]) {
+        currentTheme = wThemeSel.value;
+      }
+      mainThemeSel.value = currentTheme;
     }
 
     const wMusSel = document.getElementById('winMusicSelect');
@@ -6752,20 +8124,18 @@
     const mainMelSel = document.getElementById('melodyVarSelect');
 
     if (wMusSel && mainMusSel) {
-      mainMusSel.value = wMusSel.value;
-      if (wMusSel.value === 'random') {
-        musicMode = 'random';
+      if (!wMusSel.value || wMusSel.value === 'random') {
         pickRandomMusicTrack(true);
       } else {
-        musicMode = 'fixed';
         currentTrackIndex = parseInt(wMusSel.value, 10) || 0;
         bgStep = 0;
       }
+      mainMusSel.value = String(currentTrackIndex);
     }
 
     if (wMelSel && mainMelSel) {
-      mainMelSel.value = wMelSel.value;
       selectedMelodyPart = wMelSel.value || 'all';
+      mainMelSel.value = selectedMelodyPart;
       bgStep = 0;
     }
 
@@ -6775,16 +8145,16 @@
     updateMusicButtonLabel();
 
     closeWinCelebration();
-    activeTopFace = 0;
-    flipState = 0;
-    animateViewTo([[1,0,0],[0,1,0],[0,0,1]]);
-    hasPlayedWinFanfare = false;
-    playerMoveCount = 0;
-    initSolved();
-    applyLanguage();
-    renderViewsOrder();
-    resetTimer();
-    scrambleRandomly();
+
+    launchGameBySpec(targetGame, {
+      isResetAction: false,
+      forceSudoku3x3Numbers: isSecondRandomSudoku,
+      forceRubikMatrix4x4Fruits: Boolean(isVeryFirstLaunchSession && targetGame === 'rubik')
+    });
+    syncSelectorsWithGeneratedState(targetGame, rawScr);
+    if (wasWelcome && targetGame === 'rubik') {
+      startTimerNow();
+    }
   });
   if (winModal) {
     winModal.addEventListener('click', (e) => {
@@ -6793,18 +8163,62 @@
   }
 
   document.getElementById('btnReset').addEventListener('click', () => {
-    if (themeMode === 'random') {
-      pickRandomTheme(true);
-      buildSprites();
+    if (layerAnim || moveQueue.length > 0) return;
+    if (isCubeCurrentlySolved()) {
+      initSolved(true);
+      renderViewsOrder();
+      resetTimer();
+      return;
     }
-    if (musicMode === 'random') {
-      pickRandomMusicTrack(true);
-      if (bgMusicEnabled) restartBgMusicLoop();
+    usedShowSolution = true;
+    hasPlayedWinFanfare = true;
+    isShowingSolutionSequence = true;
+    solutionPlaybackPaused = false;
+    updateSolutionPauseButtonsUI();
+    assistModeActive = false;
+    assistSuggestionActive = false;
+    suggestedMove = null;
+    closeAssistModal();
+    selectedTile = null;
+    updateSelectionUI();
+
+    solutionSequenceLocked = false;
+    const tr = t();
+    const viewsPanelEl = document.getElementById('viewsPanel');
+    if (viewsPanelEl && viewsPanelEl.classList.contains('hidden')) {
+      viewsPanelEl.classList.remove('hidden');
+      const btnViews = document.getElementById('btnToggleViews');
+      if (btnViews) btnViews.textContent = tr.hideViews;
     }
-    hasPlayedWinFanfare = false;
-    initSolved(true);
-    renderViewsOrder();
-    resetTimer();
+    if (paneLeft.classList.contains('hidden')) {
+      paneLeft.classList.remove('hidden');
+      paneRight.classList.remove('hidden');
+      const btnSide = document.getElementById('btnToggleSideCubes');
+      if (btnSide) btnSide.textContent = tr.hideHelper;
+    }
+
+    const solOptsGrp = document.getElementById('solutionOptsGroup');
+    if (solOptsGrp) solOptsGrp.style.display = 'inline-flex';
+    setSolutionBarsVisibility(true, false);
+    renderSolutionBannerMessage('rubik', (currentLang === 'es')
+      ? '🧊 Preparando movimientos de solución...'
+      : '🧊 Preparing solution turns...');
+
+    const solutionTurnSpeed = getRubikSolutionFrameSpeed();
+
+    while (solutionStack.length > 0) {
+      const step = solutionStack.pop();
+      moveQueue.push({
+        axis: step.axis,
+        layers: [...step.layers],
+        dir: step.dir,
+        speed: solutionTurnSpeed,
+        isScramble: true
+      });
+    }
+    if (!timerRunning) {
+      startTimerNow();
+    }
   });
 
   const SCRAMBLE_PRESETS = [10, 15, 20, 25, 30];
@@ -6848,7 +8262,15 @@
     }
   }
 
-  document.getElementById('btnScramble').addEventListener('click', scrambleRandomly);
+  document.getElementById('btnScramble').addEventListener('click', () => {
+    if (rubikModeSelectorState === 'random') {
+      pickRandomRubikMode(true);
+      initSolved(true);
+      applyLanguage();
+      renderViewsOrder();
+    }
+    scrambleRandomly();
+  });
 
   document.getElementById('btnToggleViews').addEventListener('click', (e) => {
     const panel = document.getElementById('viewsPanel');
@@ -7043,11 +8465,17 @@
 
   function handleGameModeChange(nextMode) {
     clearScrambleToast();
-    cubeMode = nextMode || 'matrix4';
+    const rawMode = nextMode || 'random';
+    rubikModeSelectorState = rawMode;
+    if (rawMode === 'random') {
+      pickRandomRubikMode(true);
+    } else {
+      cubeMode = rawMode;
+    }
     const mainModeSel = document.getElementById('gameModeSelect');
     const winModeSel = document.getElementById('winModeSelect');
-    if (mainModeSel) mainModeSel.value = cubeMode;
-    if (winModeSel) winModeSel.value = cubeMode;
+    if (mainModeSel) mainModeSel.value = rubikModeSelectorState;
+    if (winModeSel) winModeSel.value = rubikModeSelectorState;
     hasPlayedWinFanfare = false;
     initSolved(true);
     applyLanguage();
@@ -7059,8 +8487,87 @@
     handleGameModeChange(e.target.value);
   });
 
+  // Sincronización dinámica del modal de configuración / fin de partida (Game -> Mode, Theme, Difficulty, Music, Melody)
+  function syncWinModalOptions() {
+    const wGameSel = document.getElementById('winGameSelect');
+    const wModeBox = document.getElementById('winModeBox');
+    const wModeSel = document.getElementById('winModeSelect');
+    const wThemeBox = document.getElementById('winThemeBox');
+    const wMusicBox = document.getElementById('winMusicBox');
+    const wMelodyBox = document.getElementById('winMelodyBox');
+    const rubikModeSel = document.getElementById('gameModeSelect');
+    const sudokuModeSel = document.getElementById('sudokuModeSelect');
+
+    if (!wGameSel || !wModeSel) return;
+    const modalGame = wGameSel.value || gameSelectorMode || 'random';
+
+    // Music y Melody siempre visibles y compartidos en ambos juegos
+    if (wMusicBox) wMusicBox.style.display = '';
+    if (wMelodyBox) wMelodyBox.style.display = '';
+
+    if (modalGame === 'sudoku') {
+      if (wModeBox) wModeBox.style.display = '';
+      if (sudokuModeSel) {
+        wModeSel.innerHTML = sudokuModeSel.innerHTML;
+        wModeSel.value = sudokuModeSelectorState;
+      }
+      if (wThemeBox) wThemeBox.style.display = '';
+    } else if (modalGame === 'rubik') {
+      if (wModeBox) wModeBox.style.display = '';
+      if (rubikModeSel) {
+        wModeSel.innerHTML = rubikModeSel.innerHTML;
+        wModeSel.value = rubikModeSelectorState;
+      }
+      const isClassic = (wModeSel.value !== 'random' && wModeSel.value !== 'matrix4');
+      if (wThemeBox) wThemeBox.style.display = isClassic ? 'none' : '';
+    } else {
+      // modalGame === 'random'
+      const effectivePreviewGame = (activeGame === 'sudoku') ? 'sudoku' : 'rubik';
+      if (effectivePreviewGame === 'sudoku') {
+        if (wModeBox) wModeBox.style.display = '';
+        if (sudokuModeSel) {
+          wModeSel.innerHTML = sudokuModeSel.innerHTML;
+          wModeSel.value = sudokuModeSelectorState;
+        }
+        if (wThemeBox) wThemeBox.style.display = '';
+      } else {
+        if (wModeBox) wModeBox.style.display = '';
+        if (rubikModeSel) {
+          wModeSel.innerHTML = rubikModeSel.innerHTML;
+          wModeSel.value = rubikModeSelectorState;
+        }
+        const isClassic = (wModeSel.value !== 'random' && wModeSel.value !== 'matrix4');
+        if (wThemeBox) wThemeBox.style.display = isClassic ? 'none' : '';
+      }
+    }
+  }
+
+  document.getElementById('winGameSelect').addEventListener('change', (e) => {
+    const val = e.target.value || 'random';
+    const mainGameSel = document.getElementById('gameSelect');
+    if (mainGameSel) mainGameSel.value = val;
+    gameSelectorMode = val;
+    syncWinModalOptions();
+  });
+
   document.getElementById('winModeSelect').addEventListener('change', (e) => {
-    handleGameModeChange(e.target.value);
+    const wGameSel = document.getElementById('winGameSelect');
+    const modalGame = wGameSel ? wGameSel.value : gameSelectorMode;
+    const isSudokuTarget = (modalGame === 'sudoku') || (modalGame === 'random' && activeGame === 'sudoku');
+    const chosenVal = e.target.value || 'random';
+    if (isSudokuTarget) {
+      sudokuModeSelectorState = chosenVal;
+      const sudokuModeSel = document.getElementById('sudokuModeSelect');
+      if (sudokuModeSel) sudokuModeSel.value = chosenVal;
+    } else {
+      rubikModeSelectorState = chosenVal;
+      const mainModeSel = document.getElementById('gameModeSelect');
+      if (mainModeSel) mainModeSel.value = chosenVal;
+      if (chosenVal !== 'random') {
+        cubeMode = chosenVal;
+      }
+    }
+    syncWinModalOptions();
   });
 
   document.getElementById('themeSelect').addEventListener('change', (e) => {
@@ -7246,28 +8753,1972 @@
     }, 2200);
   }
 
-  // INICIALIZACIÓN
+
+  window.addEventListener('resize', () => {
+    if (activeGame === 'sudoku') {
+      requestAnimationFrame(sdkApplyAllCellIconSizes);
+    }
+  });
+
+  // =========================================================================
+  // MÓDULO INTEGRADO: SUDOKU RUBIK MATRIX (2×2, 3×3, 4×4, 5×5)
+  // =========================================================================
+  let activeGame = 'rubik'; // 'rubik' | 'sudoku'
+  let gameSelectorMode = 'random'; // 'random' | 'rubik' | 'sudoku'
+  let sudokuFirstTimeOpened = false;
+  let randomGameTurnCounter = 0;
+  let lastPickedRandomGame = null;
+  let firstRandomSudokuDone = false;
+
+  function pickNextAlternatingGame(isInitialSessionStart = false) {
+    if (isInitialSessionStart && randomGameTurnCounter === 0) {
+      randomGameTurnCounter = 1;
+      lastPickedRandomGame = 'rubik';
+      return 'rubik';
+    }
+    randomGameTurnCounter++;
+    if (randomGameTurnCounter === 1) {
+      lastPickedRandomGame = 'rubik';
+      return 'rubik';
+    }
+    if (randomGameTurnCounter === 2) {
+      lastPickedRandomGame = 'sudoku';
+      return 'sudoku';
+    }
+    lastPickedRandomGame = (lastPickedRandomGame === 'rubik') ? 'sudoku' : 'rubik';
+    return lastPickedRandomGame;
+  }
+
+  const DIFFICULTY_VALUES = ['10', '15', '20', '25', '30'];
+  const difficultyBagState = { bag: [] };
+  let lastPickedDifficulty = '20';
+
+  function pickNextNonRandomDifficulty(rawScrVal = null, forceRotate = false) {
+    const scrSel = document.getElementById('scrambleCount');
+    const winScrSel = document.getElementById('winScrambleSelect');
+    let chosen;
+    if (!forceRotate && rawScrVal && DIFFICULTY_VALUES.includes(String(rawScrVal))) {
+      chosen = String(rawScrVal);
+    } else if (!forceRotate && scrSel && DIFFICULTY_VALUES.includes(String(scrSel.value)) && randomGameTurnCounter <= 2) {
+      chosen = String(scrSel.value);
+    } else {
+      chosen = nextFromBag(difficultyBagState, DIFFICULTY_VALUES, lastPickedDifficulty);
+    }
+    lastPickedDifficulty = chosen;
+    if (scrSel) scrSel.value = chosen;
+    if (winScrSel) winScrSel.value = chosen;
+    return chosen;
+  }
+
+  function applyFixedDifficultyForAnyGame(rawScrVal = null) {
+    const scrSel = document.getElementById('scrambleCount');
+    const winScrSel = document.getElementById('winScrambleSelect');
+    const chosen = (rawScrVal && DIFFICULTY_VALUES.includes(String(rawScrVal)))
+      ? String(rawScrVal)
+      : ((scrSel && DIFFICULTY_VALUES.includes(String(scrSel.value))) ? String(scrSel.value) : '20');
+    lastPickedDifficulty = chosen;
+    if (scrSel) scrSel.value = chosen;
+    if (winScrSel) winScrSel.value = chosen;
+    return chosen;
+  }
+
+  function syncSelectorsWithGeneratedState(chosenGame, chosenDiff) {
+    const gSel = document.getElementById('gameSelect');
+    const gmSel = document.getElementById('gameModeSelect');
+    const sdkSel = document.getElementById('sudokuModeSelect');
+    const thSel = document.getElementById('themeSelect');
+    const scrSel = document.getElementById('scrambleCount');
+    const musSel = document.getElementById('musicTrackSelect');
+    const melSel = document.getElementById('melodyVarSelect');
+    const lngSel = document.getElementById('langSelect');
+
+    if (gSel) gSel.value = chosenGame;
+    if (chosenGame === 'sudoku') {
+      if (sdkSel) sdkSel.value = String(sdkBoxSize);
+    } else {
+      if (gmSel) gmSel.value = cubeMode;
+    }
+    if (thSel && THEMES[currentTheme]) thSel.value = currentTheme;
+    if (scrSel && chosenDiff) scrSel.value = String(chosenDiff);
+    if (musSel) musSel.value = String(currentTrackIndex);
+    if (melSel) melSel.value = selectedMelodyPart || 'all';
+    if (lngSel) lngSel.value = currentLang;
+  }
+
+  const chkSolCommentsEl = document.getElementById('chkShowSolutionComments');
+  if (chkSolCommentsEl) {
+    chkSolCommentsEl.addEventListener('change', (e) => {
+      showSolutionCommentsEnabled = Boolean(e.target.checked);
+    });
+  }
+  const chkSolAxesEl = document.getElementById('chkShowSolutionAxes');
+  if (chkSolAxesEl) {
+    chkSolAxesEl.checked = false;
+    showSolutionAxesEnabled = false;
+    chkSolAxesEl.addEventListener('change', (e) => {
+      showSolutionAxesEnabled = Boolean(e.target.checked);
+    });
+  }
+  const btnPauseRbkSol = document.getElementById('btnToggleRubikSolutionPause');
+  if (btnPauseRbkSol) {
+    btnPauseRbkSol.addEventListener('click', (e) => {
+      e.stopImmediatePropagation();
+      toggleSolutionPlaybackPause();
+    });
+  }
+  const btnPauseSdkSol = document.getElementById('btnToggleSudokuSolutionPause');
+  if (btnPauseSdkSol) {
+    btnPauseSdkSol.addEventListener('click', (e) => {
+      e.stopImmediatePropagation();
+      toggleSolutionPlaybackPause();
+    });
+  }
+  const selSolSpeedEl = document.getElementById('selSolutionSpeed');
+  if (selSolSpeedEl) {
+    selSolSpeedEl.value = '5';
+    solutionSpeedLevel = 5;
+    selSolSpeedEl.addEventListener('change', (e) => {
+      const v = parseInt(e.target.value, 10);
+      if (v >= 1 && v <= 9) solutionSpeedLevel = v;
+    });
+  }
+
+  function clearSdkSolutionPlayback() {
+    if (sdkSolutionTimer) {
+      clearInterval(sdkSolutionTimer);
+      sdkSolutionTimer = null;
+    }
+    sdkSolutionQueue = [];
+    isShowingSolutionSequence = false;
+    solutionSequenceLocked = false;
+    solutionPlaybackPaused = false;
+    updateSolutionPauseButtonsUI();
+    setSolutionBarsVisibility(false, false);
+  }
+
+  function showStepExplanationToast(msg, durationMs = 920) {
+    // Messages during solution are shown ONLY in the top banner (#rubikSolutionBanner / #sudokuSolutionBanner)
+    updateTimerDisplay();
+  }
+
+  function showMotivatingSolutionToast() {
+    const motMsg = (currentLang === 'es')
+      ? '✨ Espero que este ejemplo te sirva en la próxima partida. ¡Tú puedes!'
+      : '✨ Hope this example helps on your next game. You’ve got this!';
+    const rBanner = document.getElementById('rubikSolutionBanner');
+    const sBanner = document.getElementById('sudokuSolutionBanner');
+    if (rBanner && rBanner.style.display === 'block') setSolutionBannerMessage('rubik', motMsg);
+    if (sBanner && sBanner.style.display === 'block') setSolutionBannerMessage('sudoku', motMsg);
+    updateTimerDisplay();
+  }
+
+  function buildSudokuLogicalReason(r, c, val) {
+    const sym = sdkGetSymbol(val);
+    const isEs = currentLang === 'es';
+    const rowVals = new Set();
+    const colVals = new Set();
+    const boxVals = new Set();
+
+    for (let i = 0; i < sdkGridSize; i++) {
+      if (i !== c && sdkCurrentBoard[r][i]) rowVals.add(sdkCurrentBoard[r][i]);
+      if (i !== r && sdkCurrentBoard[i][c]) colVals.add(sdkCurrentBoard[i][c]);
+    }
+    const br0 = Math.floor(r / sdkBoxSize) * sdkBoxSize;
+    const bc0 = Math.floor(c / sdkBoxSize) * sdkBoxSize;
+    for (let dr = 0; dr < sdkBoxSize; dr++) {
+      for (let dc = 0; dc < sdkBoxSize; dc++) {
+        const rr = br0 + dr;
+        const cc = bc0 + dc;
+        if ((rr !== r || cc !== c) && sdkCurrentBoard[rr][cc]) {
+          boxVals.add(sdkCurrentBoard[rr][cc]);
+        }
+      }
+    }
+
+    const rowDone = rowVals.size === sdkGridSize - 1;
+    const colDone = colVals.size === sdkGridSize - 1;
+    const boxDone = boxVals.size === sdkGridSize - 1;
+
+    const colChar = sdkColLetter(c);
+    const rowNum = r + 1;
+    if (isEs) {
+      if (rowDone) return `🧩 Fila ${rowNum} (${colChar}${rowNum}): falta solo ${sym} para completar los ${sdkGridSize} valores sin repetir.`;
+      if (colDone) return `🧩 Columna ${colChar} (${colChar}${rowNum}): falta solo ${sym} para completar los ${sdkGridSize} valores sin repetir.`;
+      if (boxDone) return `🧩 Bloque (${Math.floor(r / sdkBoxSize) + 1},${Math.floor(c / sdkBoxSize) + 1}) en ${colChar}${rowNum}: queda libre solo para ${sym}.`;
+      return `🧩 ${colChar}${rowNum} (Fila ${rowNum}, Col ${colChar}) → ${sym}: encaja aquí sin repetir en fila, columna ni bloque.`;
+    }
+    if (rowDone) return `🧩 Row ${rowNum} (${colChar}${rowNum}): only ${sym} is missing to complete all ${sdkGridSize} unique values.`;
+    if (colDone) return `🧩 Column ${colChar} (${colChar}${rowNum}): only ${sym} is missing to complete all ${sdkGridSize} unique values.`;
+    if (boxDone) return `🧩 Box (${Math.floor(r / sdkBoxSize) + 1},${Math.floor(c / sdkBoxSize) + 1}) at ${colChar}${rowNum}: only ${sym} fits without repeating.`;
+    return `🧩 ${colChar}${rowNum} (Row ${rowNum}, Col ${colChar}) → ${sym}: placed where row, column, and region stay free of duplicates.`;
+  }
+
+  function buildRubikTurnReason(def) {
+    const isEs = currentLang === 'es';
+    const axisNames = isEs
+      ? ['Eje X (Izquierda ↔ Derecha)', 'Eje Y (Arriba ↔ Abajo)', 'Eje Z (Frente ↔ Atrás)']
+      : ['X Axis (Left ↔ Right)', 'Y Axis (Up ↔ Down)', 'Z Axis (Front ↔ Back)'];
+    const dirWord = isEs
+      ? (def.dir > 0 ? 'sentido +90°' : 'sentido -90°')
+      : (def.dir > 0 ? '+90° turn' : '-90° turn');
+
+    // Contar cuántas pegatinas coinciden con el color dominante de su cara antes y después de la capa
+    let beforeMatch = 0;
+    for (let f = 0; f < 6; f++) {
+      const dom = getDominantColorOnFace(f);
+      for (const c of cubies) {
+        if (c.stickers[f] && c.stickers[f].face === dom) beforeMatch++;
+      }
+    }
+
+    // Simular solo para evaluar el efecto concreto de este giro
+    for (const c of cubies) {
+      if (def.layers.some(l => Math.abs(c.pos[def.axis] - l) < 0.01)) {
+        c.pos = rotateVec90(c.pos, def.axis, def.dir).map(v => Math.round(v * 2) / 2);
+        const ns = {};
+        for (const fs in c.stickers) {
+          ns[normalToFaceId(rotateVec90(FACE_NORMALS[Number(fs)], def.axis, def.dir))] = c.stickers[fs];
+        }
+        c.stickers = ns;
+      }
+    }
+
+    let afterMatch = 0;
+    for (let f = 0; f < 6; f++) {
+      const dom = getDominantColorOnFace(f);
+      for (const c of cubies) {
+        if (c.stickers[f] && c.stickers[f].face === dom) afterMatch++;
+      }
+    }
+
+    // Revertir simulación para que la animación renderice el giro real
+    for (const c of cubies) {
+      if (def.layers.some(l => Math.abs(c.pos[def.axis] - l) < 0.01)) {
+        c.pos = rotateVec90(c.pos, def.axis, -def.dir).map(v => Math.round(v * 2) / 2);
+        const ns = {};
+        for (const fs in c.stickers) {
+          ns[normalToFaceId(rotateVec90(FACE_NORMALS[Number(fs)], def.axis, -def.dir))] = c.stickers[fs];
+        }
+        c.stickers = ns;
+      }
+    }
+
+    const delta = afterMatch - beforeMatch;
+    const axLabel = axisNames[def.axis] || '';
+    if (isEs) {
+      if (delta > 0) return `🧊 Capa ${axLabel} (${dirWord}): agrupa +${delta} fichas con el color de su cara.`;
+      if (delta < 0) return `🧊 Capa ${axLabel} (${dirWord}): desplaza fichas bloqueadas para reordenar colores y filas.`;
+      return `🧊 Capa ${axLabel} (${dirWord}): reubica fichas entre caras sin romper colores ya agrupados.`;
+    }
+    if (delta > 0) return `🧊 Layer ${axLabel} (${dirWord}): aligns +${delta} stickers with their face color.`;
+    if (delta < 0) return `🧊 Layer ${axLabel} (${dirWord}): clears a blocked piece to align colors and rows.`;
+    return `🧊 Layer ${axLabel} (${dirWord}): repositions pieces toward their target face/row.`;
+  }
+
+  function launchGameBySpec(targetGame, opts = {}) {
+    clearSdkSolutionPlayback();
+    usedShowSolution = false;
+    const {
+      isResetAction = false,
+      forceSudoku3x3Numbers = false,
+      forceRubikMatrix4x4Fruits = false
+    } = opts;
+
+    const scrSel = document.getElementById('scrambleCount');
+    const rotateDiffAfterSecond = (gameSelectorMode === 'random' && randomGameTurnCounter > 2);
+    const diffVal = rotateDiffAfterSecond
+      ? pickNextNonRandomDifficulty(null, true)
+      : applyFixedDifficultyForAnyGame(scrSel ? scrSel.value : '20');
+
+    if (musicMode === 'random') {
+      pickRandomMusicTrack(true);
+    }
+    if (melodyMode === 'random') {
+      pickRandomMelodyPart(true);
+    }
+    if (bgMusicEnabled) {
+      restartBgMusicLoop();
+    }
+
+    if (targetGame === 'sudoku') {
+      const sudokuModeSel = document.getElementById('sudokuModeSelect');
+      if (forceSudoku3x3Numbers) {
+        sudokuModeSelectorState = '3';
+        sudokuMode = '3';
+        sdkBoxSize = 3;
+        sdkGridSize = 9;
+        currentTheme = 'numeros';
+        themeMode = 'fixed';
+        const themeSel = document.getElementById('themeSelect');
+        if (themeSel) themeSel.value = 'numeros';
+        if (sudokuModeSel) sudokuModeSel.value = '3';
+      } else {
+        if (sudokuModeSel) sudokuModeSel.value = sudokuModeSelectorState;
+      }
+      if (scrSel) scrSel.value = diffVal;
+      switchActiveGame('sudoku');
+      if (forceSudoku3x3Numbers) {
+        sudokuFirstTimeOpened = true;
+        sdkBoxSize = 3;
+        currentTheme = 'numeros';
+      } else if (themeMode === 'random') {
+        pickRandomTheme(true);
+      }
+      sdkStartNewGame();
+      if (forceSudoku3x3Numbers) {
+        sdkBoxSize = 3;
+        sdkGridSize = 9;
+        currentTheme = 'numeros';
+        sdkSolutionBoard = sdkGenerateSolved(3);
+        sdkInitialBoard = sdkCreatePuzzle(sdkSolutionBoard, 3);
+        sdkCurrentBoard = sdkInitialBoard.map(row => row.slice());
+        sdkNotesBoard = Array.from({ length: 9 }, () => Array.from({ length: 9 }, () => new Set()));
+        sdkRegionColorMap = sdkGenerateRegionColors(3);
+        sdkUndoStack = [];
+        sdkSelectedCell = null;
+        sdkAssistCell = null;
+        sdkPendingHintTarget = null;
+        sdkMoveCount = 0;
+        sdkAssistedMoveCount = 0;
+        playerMoveCount = 0;
+        assistedMoveCount = 0;
+        sdkGameCompleted = false;
+        sdkBuildBoardDOM();
+        sdkBuildSymbolPad();
+        sdkRefreshUI();
+      }
+      syncSelectorsWithGeneratedState('sudoku', diffVal);
+      if (!isResetAction) {
+        startTimerNow();
+      }
+    } else {
+      const mainModeSel = document.getElementById('gameModeSelect');
+      if (forceRubikMatrix4x4Fruits) {
+        rubikModeSelectorState = 'matrix4';
+        cubeMode = 'matrix4';
+        currentTheme = 'frutas';
+        themeMode = 'fixed';
+        if (mainModeSel) mainModeSel.value = 'matrix4';
+        const themeSel = document.getElementById('themeSelect');
+        if (themeSel) themeSel.value = 'frutas';
+      } else {
+        if (mainModeSel) mainModeSel.value = rubikModeSelectorState;
+        if (rubikModeSelectorState === 'random') {
+          pickRandomRubikMode(true);
+        } else {
+          cubeMode = rubikModeSelectorState;
+        }
+        if (themeMode === 'random') {
+          pickRandomTheme(true);
+        }
+      }
+      if (scrSel) scrSel.value = diffVal;
+      switchActiveGame('rubik');
+      buildSprites();
+      hasPlayedWinFanfare = false;
+      activeTopFace = 0;
+      flipState = 0;
+      animateViewTo([[1,0,0],[0,1,0],[0,0,1]]);
+      initSolved(false);
+      applyLanguage();
+      renderViewsOrder();
+      resetTimer();
+      syncSelectorsWithGeneratedState('rubik', diffVal);
+      if (!isResetAction) {
+        scrambleRandomly();
+      }
+    }
+  }
+
+  const SUDOKU_PASTEL_COLORS = [
+    { name: 'Rosa',     bg: '#ffc2d4' },
+    { name: 'Lila',     bg: '#dcd0ff' },
+    { name: 'Menta',    bg: '#bcefd0' },
+    { name: 'Celeste',  bg: '#7cc4fa' },
+    { name: 'Amarillo', bg: '#fff0a8' },
+    { name: 'Durazno',  bg: '#ffc999' }
+  ];
+
+  const SUDOKU_EXTENDED_THEMES = {
+    numeros:     Array.from({ length: 25 }, (_, i) => String(i + 1)),
+    frutas:      ['🍓','🍌','🍉','🍇','🍊','🥝','🍒','🍑','🍍','🥭','🥥','🍈','🍋','🍏','🍐','🫐','🍅','🥑','🌽','🥕','🍆','🥦','🍄','🥜','🌰'],
+    animales:    ['🐶','🐱','🦊','🐻','🐼','🐨','🐯','🦁','🐮','🐷','🐸','🐵','🐔','🐧','🐦','🦉','🦆','🦅','🐢','🐙','🦋','🐝','🐞','🐬','🐳'],
+    tecnologia:  ['💻','📱','⌨️','🖥️','🖱️','🖨️','📷','🎧','🎮','🕹️','📡','🔋','🔌','💡','⚙️','🧲','🛰️','🚀','🤖','⌚','💾','📀','📺','📻','🔬'],
+    personajes:  ['🦸‍♂️','🦹‍♂️','🧙‍♂️','🥷','🤖','👽','🧟','🧛','🧝','🧚','🧜','🧞','👑','👸','🐉','👻','🕵️','👩‍🚀','👨‍🚒','🧑‍🎨','👩‍🔬','🧙‍♀️','🧛‍♀️','🧝‍♀️','🧜‍♀️'],
+    navidad:     ['🎄','🎅','🤶','🦌','⛄','❄️','🎁','🔔','🕯️','⭐','🧦','🍪','🥛','🍬','🎶','🌟','🛷','🧤','🧣','👼','🕊️','🎀','🥧','☕','✨'],
+    halloween:   ['🎃','👻','🦇','🕷️','🕸️','🧙‍♀️','🧛‍♀️','🧟‍♀️','🐈‍⬛','🕯️','💀','🦴','🌕','🍬','🍭','🪄','🧪','🔮','🦉','🪦','⚰️','👹','👺','🥀','⚡'],
+    romanos:     ['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV','XVI','XVII','XVIII','XIX','XX','XXI','XXII','XXIII','XXIV','XXV'],
+    matematicos: ['∑','π','∞','√','∫','Δ','≈','≠','≤','≥','∀','∃','∈','∅','∂','∇','∏','∪','∩','⊂','⊃','⊥','∠','⊕','⊗'],
+    griego:      ['Α','Β','Γ','Δ','Ε','Ζ','Η','Θ','Ι','Κ','Λ','Μ','Ν','Ξ','Ο','Π','Ρ','Σ','Τ','Υ','Φ','Χ','Ψ','Ω','★']
+  };
+
+  let sdkBoxSize = 3;
+  let sdkGridSize = 9;
+  let sdkNotesMode = false;
+  let sdkRadarEnabled = false;
+  let sdkSolutionBoard = [];
+  let sdkInitialBoard = [];
+  let sdkCurrentBoard = [];
+  let sdkNotesBoard = [];
+  let sdkRegionColorMap = [];
+  let sdkUndoStack = [];
+  let sdkSelectedCell = null;
+  let sdkAssistCell = null;
+  let sdkPendingHintTarget = null;
+  let sdkMoveCount = 0;
+  let sdkAssistedMoveCount = 0;
+  let sdkGameCompleted = false;
+
+  function sdkShuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function sdkGenerateSolved(bSize) {
+    const n = bSize * bSize;
+    const base = Array.from({ length: n }, (_, r) =>
+      Array.from({ length: n }, (_, c) => ((r * bSize + Math.floor(r / bSize) + c) % n) + 1)
+    );
+    const digits = sdkShuffle(Array.from({ length: n }, (_, i) => i + 1));
+    const rowGroups = sdkShuffle(Array.from({ length: bSize }, (_, i) => i));
+    const colGroups = sdkShuffle(Array.from({ length: bSize }, (_, i) => i));
+    const rowOrder = [];
+    rowGroups.forEach(g => {
+      sdkShuffle(Array.from({ length: bSize }, (_, i) => g * bSize + i)).forEach(r => rowOrder.push(r));
+    });
+    const colOrder = [];
+    colGroups.forEach(g => {
+      sdkShuffle(Array.from({ length: bSize }, (_, i) => g * bSize + i)).forEach(c => colOrder.push(c));
+    });
+    return rowOrder.map(r => colOrder.map(c => digits[base[r][c] - 1]));
+  }
+
+  function sdkGenerateRegionColors(bSize) {
+    const grid = Array.from({ length: bSize }, () => Array(bSize).fill(-1));
+    const total = bSize * bSize;
+    function backtrack(idx) {
+      if (idx === total) return true;
+      const br = Math.floor(idx / bSize);
+      const bc = idx % bSize;
+      const paletteIndices = sdkShuffle([0, 1, 2, 3, 4, 5]);
+      for (const colorIdx of paletteIndices) {
+        if (br > 0 && grid[br - 1][bc] === colorIdx) continue;
+        if (bc > 0 && grid[br][bc - 1] === colorIdx) continue;
+        grid[br][bc] = colorIdx;
+        if (backtrack(idx + 1)) return true;
+        grid[br][bc] = -1;
+      }
+      return false;
+    }
+    backtrack(0);
+    return grid;
+  }
+
+  function getSudokuDifficultyLevel() {
+    const scrSel = document.getElementById('scrambleCount');
+    let rawVal = scrSel ? scrSel.value : 'random';
+    if (rawVal === 'random') {
+      const levels = ['10', '15', '20', '25', '30'];
+      rawVal = levels[Math.floor(Math.random() * levels.length)];
+    }
+    return rawVal;
+  }
+
+  function getSudokuEmptyCount(bSize, levelVal) {
+    const n = bSize * bSize;
+    const totalCells = n * n;
+
+    if (bSize === 2) {
+      // Tablero 2×2 (4×4 = 16 casillas):
+      // Nivel 1 ("10") ≈ 50% vacías (6 casillas)
+      // Nivel 2 ("15") ≈ 60% vacías (7–8 casillas)
+      // Nivel 3 ("20") ≈ 70% vacías (9 casillas)
+      // Nivel 4 ("25") ≈ 80% vacías (10 casillas)
+      // Nivel 5 ("30") ≈ 90% vacías (11 casillas)
+      const countMap2x2 = {
+        '10': 6,
+        '15': Math.random() < 0.5 ? 7 : 8,
+        '20': 9,
+        '25': 10,
+        '30': 11
+      };
+      return countMap2x2[levelVal] || 9;
+    }
+
+    // Tableros 3×3 (9×9), 4×4 (16×16) y 5×5 (25×25):
+    // Nivel 1 ("10") ≈ 40% vacías
+    // Nivel 2 ("15") ≈ 50% vacías
+    // Nivel 3 ("20") ≈ 60% vacías
+    // Nivel 4 ("25") ≈ 70% vacías
+    // Nivel 5 ("30") ≈ 80% vacías
+    const ratioMap = {
+      '10': 0.40,
+      '15': 0.50,
+      '20': 0.60,
+      '25': 0.70,
+      '30': 0.80
+    };
+    const ratio = ratioMap[levelVal] || 0.60;
+    // Garantiza al menos 1 hueco por cada uno de los `n` bloques (regiones)
+    return Math.max(n, Math.min(totalCells - 1, Math.round(totalCells * ratio)));
+  }
+
+  function sdkCountSolutions(board, bSize, limit = 2) {
+    const n = bSize * bSize;
+    let bestR = -1;
+    let bestC = -1;
+    let bestCandidates = null;
+
+    for (let r = 0; r < n; r++) {
+      for (let c = 0; c < n; c++) {
+        if (board[r][c] !== 0) continue;
+        const used = new Uint8Array(n + 1);
+        for (let i = 0; i < n; i++) {
+          if (board[r][i]) used[board[r][i]] = 1;
+          if (board[i][c]) used[board[i][c]] = 1;
+        }
+        const br0 = Math.floor(r / bSize) * bSize;
+        const bc0 = Math.floor(c / bSize) * bSize;
+        for (let dr = 0; dr < bSize; dr++) {
+          for (let dc = 0; dc < bSize; dc++) {
+            const v = board[br0 + dr][bc0 + dc];
+            if (v) used[v] = 1;
+          }
+        }
+        const cands = [];
+        for (let v = 1; v <= n; v++) {
+          if (!used[v]) cands.push(v);
+        }
+        if (cands.length === 0) return 0;
+        if (!bestCandidates || cands.length < bestCandidates.length) {
+          bestCandidates = cands;
+          bestR = r;
+          bestC = c;
+          if (cands.length === 1) break;
+        }
+      }
+      if (bestCandidates && bestCandidates.length === 1) break;
+    }
+
+    if (bestR === -1) return 1;
+
+    let count = 0;
+    for (const v of bestCandidates) {
+      board[bestR][bestC] = v;
+      count += sdkCountSolutions(board, bSize, limit - count);
+      board[bestR][bestC] = 0;
+      if (count >= limit) return count;
+    }
+    return count;
+  }
+
+  function sdkBuildBalancedRemovalOrder(bSize, levelVal, targetEmpty) {
+    // Reparte los huecos entre todos los `numBlocks = bSize^2` bloques:
+    // - Cada bloque recibe al menos 1 hueco (ningún bloque queda completamente lleno).
+    // - A medida que sube el nivel (1 -> 5), la varianza entre bloques disminuye
+    //   hasta ser prácticamente uniforme en los niveles altos.
+    const n = bSize * bSize;
+    const numBlocks = n;
+    const blockCapacity = n;
+
+    // Agrupar coordenadas lineales por índice de bloque [0 .. numBlocks - 1]
+    const blockCells = Array.from({ length: numBlocks }, () => []);
+    for (let r = 0; r < n; r++) {
+      for (let c = 0; c < n; c++) {
+        const bIdx = Math.floor(r / bSize) * bSize + Math.floor(c / bSize);
+        blockCells[bIdx].push(r * n + c);
+      }
+    }
+    for (let b = 0; b < numBlocks; b++) {
+      blockCells[b] = sdkShuffle(blockCells[b]);
+    }
+
+    const totalClamped = Math.max(numBlocks, Math.min(numBlocks * blockCapacity, targetEmpty));
+    const quotas = Array(numBlocks).fill(1); // Mínimo 1 casilla vacía por bloque
+    let remaining = totalClamped - numBlocks;
+
+    // Control de dispersión según dificultad:
+    // Nivel 1 ("10"): permite leve variación controlada entre bloques
+    // Nivel 5 ("30"): reparto homogéneo estricto (diferencia <= 1 entre bloques)
+    const spreadByLevel = { '10': 2, '15': 2, '20': 1, '25': 1, '30': 0 };
+    const extraSpread = spreadByLevel[levelVal] !== undefined ? spreadByLevel[levelVal] : 1;
+
+    while (remaining > 0) {
+      const minQ = Math.min(...quotas);
+      const maxAllowed = Math.min(blockCapacity, minQ + 1 + extraSpread);
+      let candidates = [];
+      for (let b = 0; b < numBlocks; b++) {
+        if (quotas[b] < maxAllowed) candidates.push(b);
+      }
+      if (candidates.length === 0) {
+        for (let b = 0; b < numBlocks; b++) {
+          if (quotas[b] < blockCapacity) candidates.push(b);
+        }
+      }
+      if (candidates.length === 0) break;
+      const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+      quotas[chosen]++;
+      remaining--;
+    }
+
+    // Intercalar la extracción ronda por ronda (round-robin sobre bloques barajados)
+    // para que incluso si el tablero 2×2 se detiene antes por unicidad, todos los bloques
+    // reciban huecos equilibrados desde la primera ronda.
+    const orderedCoords = [];
+    const maxQuota = Math.max(...quotas);
+    for (let round = 0; round < maxQuota; round++) {
+      const blockOrder = sdkShuffle(Array.from({ length: numBlocks }, (_, i) => i));
+      for (const b of blockOrder) {
+        if (round < quotas[b] && blockCells[b].length > 0) {
+          orderedCoords.push(blockCells[b].pop());
+        }
+      }
+    }
+    return orderedCoords;
+  }
+
+  function sdkCreatePuzzle(solved, bSize) {
+    const n = bSize * bSize;
+    const levelVal = getSudokuDifficultyLevel();
+    const targetEmpty = getSudokuEmptyCount(bSize, levelVal);
+    const puzzle = solved.map(row => row.slice());
+    const coords = sdkBuildBalancedRemovalOrder(bSize, levelVal, targetEmpty);
+
+    if (bSize === 2) {
+      // Tablero 2×2 (4×4): mantiene solución única y asegura ningún bloque lleno
+      let removed = 0;
+      for (let i = 0; i < coords.length && removed < targetEmpty; i++) {
+        const idx = coords[i];
+        const r = Math.floor(idx / n);
+        const c = idx % n;
+        const backup = puzzle[r][c];
+        puzzle[r][c] = 0;
+        const testCopy = puzzle.map(row => row.slice());
+        if (sdkCountSolutions(testCopy, 2, 2) === 1) {
+          removed++;
+        } else {
+          puzzle[r][c] = backup;
+        }
+      }
+      return puzzle;
+    }
+
+    for (let i = 0; i < coords.length; i++) {
+      const idx = coords[i];
+      puzzle[Math.floor(idx / n)][idx % n] = 0;
+    }
+    return puzzle;
+  }
+
+  function sdkGetSymbol(val) {
+    if (!val || val < 1) return '';
+    const list = SUDOKU_EXTENDED_THEMES[currentTheme] || SUDOKU_EXTENDED_THEMES.frutas;
+    return list[(val - 1) % list.length];
+  }
+
+  function sdkPlayTone(freq, delay = 0, duration = 0.08, gainVal = 0.07, type = 'triangle') {
+    const ctx = ensureAudioContext();
+    if (!ctx) return;
+    playTone(ctx, freq, delay, duration, gainVal, type);
+  }
+
+  function sdkCloseCellPickerSheet() {
+    const sheet = document.getElementById('sudokuCellPickerSheet');
+    if (sheet) sheet.classList.remove('open');
+  }
+
+  function sdkOpenCellPickerSheet() {
+    sdkCloseCellPickerSheet();
+  }
+
+  function sdkColLetter(cIdx) {
+    return String.fromCharCode(65 + cIdx); // A, B, C, ...
+  }
+
+  function sdkComputeCellIconFontSize(cellEl, symStr) {
+    const rect = cellEl ? cellEl.getBoundingClientRect() : null;
+    const minDim = rect && rect.width > 8 && rect.height > 8
+      ? Math.min(rect.width, rect.height)
+      : Math.max(40, Math.min(180, 620 / Math.max(2, sdkGridSize)));
+    const len = (symStr || '').length;
+    const isEmoji = currentTheme !== 'numeros' && currentTheme !== 'romanos' && currentTheme !== 'matematicos' && currentTheme !== 'griego';
+    const gridScale = sdkGridSize >= 25 ? 0.62 : (sdkGridSize >= 16 ? 0.72 : 0.80);
+    let ratio = isEmoji
+      ? gridScale
+      : (len >= 4 ? 0.36 * gridScale : (len === 3 ? 0.46 * gridScale : (len === 2 ? 0.58 * gridScale : 0.76 * gridScale)));
+    return `${Math.max(12, Math.round(minDim * ratio))}px`;
+  }
+
+  function sdkApplyAllCellIconSizes() {
+    const gridEl = document.getElementById('sudokuGrid');
+    if (!gridEl) return;
+    gridEl.querySelectorAll('.sudoku-cell').forEach(cell => {
+      const r = Number(cell.dataset.r);
+      const c = Number(cell.dataset.c);
+      const val = sdkCurrentBoard[r] ? sdkCurrentBoard[r][c] : 0;
+      const symStr = val > 0 ? sdkGetSymbol(val) : 'M';
+      cell.style.fontSize = sdkComputeCellIconFontSize(cell, symStr);
+    });
+  }
+
+  function sdkBuildBoardDOM() {
+    const gridEl = document.getElementById('sudokuGrid');
+    const topRowEl = document.getElementById('sdkCoordTopRow');
+    const leftColEl = document.getElementById('sdkCoordLeftCol');
+    if (!gridEl) return;
+    gridEl.innerHTML = '';
+    if (topRowEl) {
+      topRowEl.innerHTML = '';
+      topRowEl.style.gridTemplateColumns = `repeat(${sdkGridSize}, 1fr)`;
+      for (let c = 0; c < sdkGridSize; c++) {
+        const s = document.createElement('span');
+        s.textContent = sdkColLetter(c);
+        topRowEl.appendChild(s);
+      }
+    }
+    if (leftColEl) {
+      leftColEl.innerHTML = '';
+      leftColEl.style.gridTemplateRows = `repeat(${sdkGridSize}, 1fr)`;
+      for (let r = 0; r < sdkGridSize; r++) {
+        const s = document.createElement('span');
+        s.textContent = String(r + 1);
+        leftColEl.appendChild(s);
+      }
+    }
+    gridEl.style.gridTemplateColumns = `repeat(${sdkGridSize}, 1fr)`;
+    gridEl.style.gridTemplateRows = `repeat(${sdkGridSize}, 1fr)`;
+
+    const cellFont = sdkComputeCellIconFontSize(null, 'M');
+
+    for (let r = 0; r < sdkGridSize; r++) {
+      for (let c = 0; c < sdkGridSize; c++) {
+        const cell = document.createElement('div');
+        cell.className = 'sudoku-cell';
+        cell.dataset.r = String(r);
+        cell.dataset.c = String(c);
+        cell.style.fontSize = cellFont;
+
+        const br = Math.floor(r / sdkBoxSize);
+        const bc = Math.floor(c / sdkBoxSize);
+        const colorObj = SUDOKU_PASTEL_COLORS[sdkRegionColorMap[br][bc] % 6];
+        cell.style.backgroundColor = colorObj.bg;
+
+        if ((c + 1) % sdkBoxSize === 0 && c !== sdkGridSize - 1) {
+          cell.style.borderRight = '2.5px solid #0f172a';
+        }
+        if ((r + 1) % sdkBoxSize === 0 && r !== sdkGridSize - 1) {
+          cell.style.borderBottom = '2.5px solid #0f172a';
+        }
+
+        cell.addEventListener('click', (e) => {
+          e.stopPropagation();
+          sdkSelectCell(r, c, true);
+        });
+        gridEl.appendChild(cell);
+      }
+    }
+  }
+
+  function sdkBuildSymbolPad() {
+    const pad = document.getElementById('sudokuSymbolPad');
+    const padLbl = document.getElementById('sudokuPadLabel');
+    if (!pad) return;
+    pad.innerHTML = '';
+    const isMobile = window.innerWidth <= 640;
+    const baseLabel = (currentLang === 'es') ? 'Fichas:' : 'Tiles:';
+    if (!isMobile) {
+      const cols = sdkGridSize >= 16 ? 4 : (sdkGridSize >= 9 ? 3 : 2);
+      const rows = Math.ceil(sdkGridSize / cols);
+      pad.style.gridTemplateColumns = `repeat(${cols}, minmax(56px, 1fr))`;
+      pad.style.gridTemplateRows = `repeat(${rows}, minmax(0, 1fr))`;
+    } else {
+      pad.style.gridTemplateColumns = '';
+      pad.style.gridTemplateRows = '';
+    }
+    for (let v = 1; v <= sdkGridSize; v++) {
+      const sym = sdkGetSymbol(v);
+      const btn = document.createElement('button');
+      btn.className = 'sudoku-num-btn';
+      btn.dataset.val = String(v);
+      btn.textContent = sym;
+      btn.style.backgroundColor = SUDOKU_PASTEL_COLORS[(v - 1) % 6].bg;
+      const showPreview = () => {
+        if (padLbl) {
+          padLbl.textContent = (currentLang === 'es') ? `Seleccionar: ${sym}` : `Select: ${sym}`;
+        }
+      };
+      const resetPreview = () => {
+        if (padLbl) padLbl.textContent = baseLabel;
+      };
+      btn.addEventListener('mouseenter', showPreview);
+      btn.addEventListener('focus', showPreview);
+      btn.addEventListener('mouseleave', resetPreview);
+      btn.addEventListener('blur', resetPreview);
+      btn.addEventListener('click', () => {
+        sdkLastPickedVal = v;
+        if (typeof sdkApplyValueToCell === 'function' && sdkSelectedCell) {
+          sdkApplyValueToCell(sdkSelectedCell.r, sdkSelectedCell.c, v);
+        } else if (typeof sdkHandleValueInput === 'function') {
+          sdkHandleValueInput(v);
+        }
+        sdkRefreshUI();
+      });
+      pad.appendChild(btn);
+    }
+  }
+
+  let sdkLastPickedVal = 0;
+
+  function sdkSelectCell(r, c, openPicker = true) {
+    sdkLastPickedVal = 0;
+    sdkSelectedCell = { r, c };
+    sdkPlayTone(540, 0, 0.04, 0.05, 'sine');
+    sdkRefreshUI();
+    if (openPicker && !sdkGameCompleted) {
+      sdkOpenCellPickerSheet();
+    }
+  }
+
+  function sdkRenderCellPickerSheet() {
+    if (!sdkSelectedCell) return;
+    const { r, c } = sdkSelectedCell;
+    const isEs = currentLang === 'es';
+    const br = Math.floor(r / sdkBoxSize);
+    const bc = Math.floor(c / sdkBoxSize);
+    const regionColor = SUDOKU_PASTEL_COLORS[sdkRegionColorMap[br][bc] % 6];
+
+    document.getElementById('sudokuSheetCellTitle').textContent = isEs
+      ? `Casilla F${r + 1} · C${c + 1}`
+      : `Cell R${r + 1} · C${c + 1}`;
+    const badge = document.getElementById('sudokuSheetRegionBadge');
+    badge.textContent = isEs ? `F${r + 1} · C${c + 1}` : `R${r + 1} · C${c + 1}`;
+    badge.style.backgroundColor = regionColor.bg;
+
+    const container = document.getElementById('sudokuSheetOptionsContainer');
+    const actionsRow = document.getElementById('sudokuSheetActionsRow');
+    container.innerHTML = '';
+
+    if (sdkInitialBoard[r][c] !== 0) {
+      const notice = document.createElement('div');
+      notice.className = 'sheet-given-notice';
+      notice.textContent = isEs ? '🔒 Casilla fija del puzzle' : '🔒 Fixed puzzle clue';
+      container.appendChild(notice);
+      actionsRow.style.display = 'none';
+      return;
+    }
+
+    actionsRow.style.display = 'flex';
+    const grid = document.createElement('div');
+    grid.className = 'sheet-options-grid';
+    const cols = sdkGridSize <= 9 ? sdkGridSize : (sdkGridSize === 16 ? 8 : 9);
+    grid.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
+
+    const currentVal = sdkCurrentBoard[r][c];
+    for (let v = 1; v <= sdkGridSize; v++) {
+      const btn = document.createElement('button');
+      btn.className = 'sheet-opt-btn';
+      btn.textContent = sdkGetSymbol(v);
+      btn.style.backgroundColor = SUDOKU_PASTEL_COLORS[(v - 1) % 6].bg;
+      if (currentVal === v) btn.classList.add('current-val');
+      if (sdkNotesBoard[r][c].has(v)) btn.classList.add('has-note');
+
+      btn.addEventListener('click', () => {
+        sdkHandleValueInput(v);
+        if (!sdkNotesMode) sdkCloseCellPickerSheet();
+      });
+      grid.appendChild(btn);
+    }
+    container.appendChild(grid);
+
+    const btnSheetNotes = document.getElementById('btnSudokuSheetNotes');
+    btnSheetNotes.textContent = isEs
+      ? (sdkNotesMode ? '✏️ Notas: ON' : '✏️ Notas: OFF')
+      : (sdkNotesMode ? '✏️ Notes: ON' : '✏️ Notes: OFF');
+    btnSheetNotes.classList.toggle('notes-active', sdkNotesMode);
+    document.getElementById('btnSudokuSheetErase').textContent = isEs ? '⌫ Borrar' : '⌫ Erase';
+    document.getElementById('btnSudokuSheetHint').textContent = isEs ? '💡 Pista aquí' : '💡 Hint here';
+    document.getElementById('btnSudokuSheetUndo').disabled = sdkUndoStack.length === 0 || sdkGameCompleted;
+  }
+
+  function sdkFindConflicts() {
+    const conflictSet = new Set();
+    for (let r = 0; r < sdkGridSize; r++) {
+      const seen = new Map();
+      for (let c = 0; c < sdkGridSize; c++) {
+        const v = sdkCurrentBoard[r][c];
+        if (!v) continue;
+        if (seen.has(v)) {
+          conflictSet.add(`${r},${c}`);
+          conflictSet.add(`${r},${seen.get(v)}`);
+        } else seen.set(v, c);
+      }
+    }
+    for (let c = 0; c < sdkGridSize; c++) {
+      const seen = new Map();
+      for (let r = 0; r < sdkGridSize; r++) {
+        const v = sdkCurrentBoard[r][c];
+        if (!v) continue;
+        if (seen.has(v)) {
+          conflictSet.add(`${r},${c}`);
+          conflictSet.add(`${seen.get(v)},${c}`);
+        } else seen.set(v, r);
+      }
+    }
+    for (let br = 0; br < sdkBoxSize; br++) {
+      for (let bc = 0; bc < sdkBoxSize; bc++) {
+        const seen = new Map();
+        for (let dr = 0; dr < sdkBoxSize; dr++) {
+          for (let dc = 0; dc < sdkBoxSize; dc++) {
+            const r = br * sdkBoxSize + dr;
+            const c = bc * sdkBoxSize + dc;
+            const v = sdkCurrentBoard[r][c];
+            if (!v) continue;
+            if (seen.has(v)) {
+              conflictSet.add(`${r},${c}`);
+              conflictSet.add(seen.get(v));
+            } else seen.set(v, `${r},${c}`);
+          }
+        }
+      }
+    }
+    return conflictSet;
+  }
+
+  function sdkHandleValueInput(val) {
+    if (!sdkSelectedCell || sdkGameCompleted || solutionSequenceLocked) return;
+    const { r, c } = sdkSelectedCell;
+    if (sdkInitialBoard[r][c] !== 0) return;
+
+    if (!timerRunning) startTimerNow();
+
+    const prevVal = sdkCurrentBoard[r][c];
+    const prevNotes = new Set(sdkNotesBoard[r][c]);
+
+    if (sdkNotesMode && val > 0) {
+      sdkUndoStack.push({ r, c, prevVal, prevNotes });
+      if (prevVal !== 0) sdkCurrentBoard[r][c] = 0;
+      if (sdkNotesBoard[r][c].has(val)) sdkNotesBoard[r][c].delete(val);
+      else sdkNotesBoard[r][c].add(val);
+      sdkPlayTone(680, 0, 0.04, 0.04, 'sine');
+    } else {
+      const nextVal = (prevVal === val && val !== 0) ? 0 : val;
+      if (nextVal === prevVal && prevNotes.size === 0) return;
+      sdkUndoStack.push({ r, c, prevVal, prevNotes });
+      sdkCurrentBoard[r][c] = nextVal;
+      sdkNotesBoard[r][c].clear();
+      if (nextVal > 0) {
+        sdkMoveCount++;
+        playerMoveCount = sdkMoveCount;
+        if (sdkRadarEnabled) {
+          sdkAssistedMoveCount++;
+          assistedMoveCount = sdkAssistedMoveCount;
+        }
+        const br0 = Math.floor(r / sdkBoxSize) * sdkBoxSize;
+        const bc0 = Math.floor(c / sdkBoxSize) * sdkBoxSize;
+        for (let k = 0; k < sdkGridSize; k++) {
+          sdkNotesBoard[r][k].delete(nextVal);
+          sdkNotesBoard[k][c].delete(nextVal);
+        }
+        for (let dr = 0; dr < sdkBoxSize; dr++) {
+          for (let dc = 0; dc < sdkBoxSize; dc++) {
+            sdkNotesBoard[br0 + dr][bc0 + dc].delete(nextVal);
+          }
+        }
+        sdkPlayTone(620, 0, 0.06, 0.07, 'triangle');
+      } else {
+        sdkPlayTone(360, 0, 0.06, 0.05, 'sine');
+      }
+    }
+
+    if (sdkAssistCell && sdkAssistCell.r === r && sdkAssistCell.c === c) {
+      sdkAssistCell = null;
+    }
+    sdkRefreshUI();
+  }
+
+  function sdkUndoLastMove() {
+    if (sdkGameCompleted || solutionSequenceLocked || sdkUndoStack.length === 0) return;
+    const last = sdkUndoStack.pop();
+    sdkCurrentBoard[last.r][last.c] = last.prevVal;
+    sdkNotesBoard[last.r][last.c] = new Set(last.prevNotes);
+    sdkSelectedCell = { r: last.r, c: last.c };
+    sdkPlayTone(410, 0, 0.06, 0.06, 'sine');
+    sdkRefreshUI();
+  }
+
+  function sdkGetNextHintTarget() {
+    if (sdkSelectedCell && sdkCurrentBoard[sdkSelectedCell.r][sdkSelectedCell.c] !== sdkSolutionBoard[sdkSelectedCell.r][sdkSelectedCell.c]) {
+      return { r: sdkSelectedCell.r, c: sdkSelectedCell.c };
+    }
+    const empties = [];
+    for (let r = 0; r < sdkGridSize; r++) {
+      for (let c = 0; c < sdkGridSize; c++) {
+        if (sdkCurrentBoard[r][c] !== sdkSolutionBoard[r][c]) empties.push({ r, c });
+      }
+    }
+    if (empties.length > 0) {
+      return empties[Math.floor(Math.random() * empties.length)];
+    }
+    return null;
+  }
+
+  function sdkRequestSmartAssist() {
+    if (sdkGameCompleted) return;
+    const target = sdkGetNextHintTarget();
+    if (!target) return;
+
+    sdkPendingHintTarget = target;
+    sdkSelectedCell = { r: target.r, c: target.c };
+    sdkAssistCell = { r: target.r, c: target.c };
+    sdkRefreshUI();
+
+    const isEs = currentLang === 'es';
+    document.getElementById('sudokuHintConfirmTitle').textContent = isEs
+      ? '💡 ¿Activar Pista Rubik?'
+      : '💡 Use Rubik Hint?';
+    document.getElementById('sudokuHintConfirmBody').textContent = isEs
+      ? `Se iluminará la casilla F${target.r + 1} · C${target.c + 1} con efecto Rubik Matrix y se revelará su ficha. Esto contará como +1 jugada con ayuda.`
+      : `Cell R${target.r + 1} · C${target.c + 1} will light up with the Rubik Matrix glow and reveal its tile. This will count as +1 assisted move.`;
+    document.getElementById('btnSudokuCancelHint').textContent = isEs ? 'Cancelar' : 'Cancel';
+    document.getElementById('btnSudokuAcceptHint').textContent = isEs ? '✨ Sí, revelar pista' : '✨ Yes, reveal hint';
+    document.getElementById('sudokuHintConfirmModal').classList.add('open');
+    sdkPlayTone(580, 0, 0.06, 0.06, 'sine');
+  }
+
+  function sdkCloseHintConfirmModal(clearPreview = true) {
+    document.getElementById('sudokuHintConfirmModal').classList.remove('open');
+    if (clearPreview && sdkPendingHintTarget) {
+      if (sdkAssistCell && sdkAssistCell.r === sdkPendingHintTarget.r && sdkAssistCell.c === sdkPendingHintTarget.c) {
+        sdkAssistCell = null;
+      }
+      sdkPendingHintTarget = null;
+      sdkRefreshUI();
+    }
+  }
+
+  function sdkExecuteSmartAssist(target) {
+    if (sdkGameCompleted || !target) return;
+    if (!timerRunning) startTimerNow();
+    const { r, c } = target;
+    const correctVal = sdkSolutionBoard[r][c];
+    sdkUndoStack.push({ r, c, prevVal: sdkCurrentBoard[r][c], prevNotes: new Set(sdkNotesBoard[r][c]) });
+    sdkCurrentBoard[r][c] = correctVal;
+    sdkNotesBoard[r][c].clear();
+    sdkSelectedCell = { r, c };
+    sdkAssistCell = { r, c };
+    sdkPendingHintTarget = null;
+    sdkMoveCount++;
+    sdkAssistedMoveCount++;
+    playerMoveCount = sdkMoveCount;
+    assistedMoveCount = sdkAssistedMoveCount;
+
+    const br0 = Math.floor(r / sdkBoxSize) * sdkBoxSize;
+    const bc0 = Math.floor(c / sdkBoxSize) * sdkBoxSize;
+    for (let k = 0; k < sdkGridSize; k++) {
+      sdkNotesBoard[r][k].delete(correctVal);
+      sdkNotesBoard[k][c].delete(correctVal);
+    }
+    for (let dr = 0; dr < sdkBoxSize; dr++) {
+      for (let dc = 0; dc < sdkBoxSize; dc++) {
+        sdkNotesBoard[br0 + dr][bc0 + dc].delete(correctVal);
+      }
+    }
+
+    sdkPlayTone(880, 0, 0.09, 0.09, 'triangle');
+    sdkPlayTone(1174.66, 0.08, 0.12, 0.09, 'triangle');
+    sdkRefreshUI();
+  }
+
+  function sdkRenderSelectionOverlaySVG() {
+    const gridEl = document.getElementById('sudokuGrid');
+    if (!gridEl) return;
+    let svg = document.getElementById('rubikSelectionSvg');
+    if (!svg) {
+      svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('id', 'rubikSelectionSvg');
+      svg.setAttribute('class', 'rubik-selection-svg');
+      svg.setAttribute('viewBox', '0 0 900 900');
+      svg.setAttribute('preserveAspectRatio', 'none');
+      gridEl.appendChild(svg);
+    }
+    svg.innerHTML = '';
+
+    const cellUnit = 900 / sdkGridSize;
+    const makeRect = (r, c, cls, pad = 2) => {
+      const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      rect.setAttribute('x', (c * cellUnit + pad).toFixed(2));
+      rect.setAttribute('y', (r * cellUnit + pad).toFixed(2));
+      rect.setAttribute('width', (cellUnit - pad * 2).toFixed(2));
+      rect.setAttribute('height', (cellUnit - pad * 2).toFixed(2));
+      rect.setAttribute('rx', '4');
+      rect.setAttribute('class', cls);
+      return rect;
+    };
+
+    if (sdkSelectedCell) {
+      const { r: selR, c: selC } = sdkSelectedCell;
+      if (sdkRadarEnabled) {
+        const br0 = Math.floor(selR / sdkBoxSize) * sdkBoxSize;
+        const bc0 = Math.floor(selC / sdkBoxSize) * sdkBoxSize;
+
+        for (let dr = 0; dr < sdkBoxSize; dr++) {
+          for (let dc = 0; dc < sdkBoxSize; dc++) {
+            const rr = br0 + dr;
+            const cc = bc0 + dc;
+            if (rr === selR && cc === selC) continue;
+            const rBox = makeRect(rr, cc, 'rubik-dash-box', 2);
+            rBox.style.stroke = '#ffffff';
+            rBox.style.strokeDasharray = '7 5';
+            svg.appendChild(rBox);
+          }
+        }
+
+        for (let c = 0; c < sdkGridSize; c++) {
+          if (c === selC) continue;
+          const rRow = makeRect(selR, c, 'rubik-dash-row', 2);
+          rRow.style.stroke = '#ffffff';
+          rRow.style.strokeDasharray = '7 5';
+          svg.appendChild(rRow);
+        }
+
+        for (let r = 0; r < sdkGridSize; r++) {
+          if (r === selR) continue;
+          const rCol = makeRect(r, selC, 'rubik-dash-col', 2);
+          rCol.style.stroke = '#ffffff';
+          rCol.style.strokeDasharray = '7 5';
+          svg.appendChild(rCol);
+        }
+      }
+
+      svg.appendChild(makeRect(selR, selC, 'rubik-dash-active-bg', 2));
+      const activeRect = makeRect(selR, selC, 'rubik-dash-active', 2);
+      activeRect.style.stroke = '#dc2626';
+      activeRect.style.strokeWidth = '6.5';
+      svg.appendChild(activeRect);
+    }
+
+    const focusCell = sdkAssistCell || sdkSelectedCell;
+    if (focusCell) {
+      const { r: fR, c: fC } = focusCell;
+      const fVal = sdkCurrentBoard[fR][fC] || (sdkAssistCell ? sdkSolutionBoard[fR][fC] : 0);
+      const fBox = Math.floor(fR / sdkBoxSize) * sdkBoxSize + Math.floor(fC / sdkBoxSize);
+
+      svg.appendChild(makeRect(fR, fC, 'rubik-dash-active-bg', 2));
+      const redRect = makeRect(fR, fC, 'rubik-dash-active', 2);
+      redRect.style.stroke = '#dc2626';
+      redRect.style.strokeWidth = '6.5';
+      svg.appendChild(redRect);
+
+      if (fVal > 0) {
+        for (let r = 0; r < sdkGridSize; r++) {
+          for (let c = 0; c < sdkGridSize; c++) {
+            if (r === fR && c === fC) continue;
+            const bIdx = Math.floor(r / sdkBoxSize) * sdkBoxSize + Math.floor(c / sdkBoxSize);
+            const sameZone = (r === fR || c === fC || bIdx === fBox);
+            const curV = sdkCurrentBoard[r][c];
+            if (curV === fVal) {
+              if (sameZone) {
+                const gBg = makeRect(r, c, 'rubik-dash-active-bg', 2);
+                const gDash = makeRect(r, c, 'rubik-dash-green', 2);
+                svg.appendChild(gBg);
+                svg.appendChild(gDash);
+              } else {
+                const oBg = makeRect(r, c, 'rubik-dash-active-bg', 2);
+                const oDash = makeRect(r, c, 'rubik-dash-orange', 2);
+                svg.appendChild(oBg);
+                svg.appendChild(oDash);
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  
+  function syncDockAndTileMarchingSVG() {
+    const dockEl = document.getElementById('sudokuBottomPadBar');
+    const hasSel = Boolean(sdkSelectedCell && !sdkGameCompleted);
+    if (dockEl) {
+      dockEl.classList.toggle('cell-ready', hasSel);
+      dockEl.classList.remove('value-assigned');
+      let dSvg = dockEl.querySelector('.dock-march-svg');
+      if (dSvg) dSvg.remove();
+    }
+
+    const padEl = document.getElementById('sudokuSymbolPad');
+    if (padEl) {
+      padEl.querySelectorAll('.sudoku-num-btn').forEach(btn => {
+        const isPicked = btn.classList.contains('is-picked-value');
+        let bSvg = btn.querySelector('.btn-march-svg');
+        if (bSvg) bSvg.remove();
+        if (isPicked) {
+          const w = Math.max(24, btn.clientWidth || 80);
+          const h = Math.max(24, btn.clientHeight || 80);
+          bSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+          bSvg.setAttribute('class', 'btn-march-svg');
+          bSvg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+          bSvg.setAttribute('width', w);
+          bSvg.setAttribute('height', h);
+
+          const bgRect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+          bgRect.setAttribute('x', '3');
+          bgRect.setAttribute('y', '3');
+          bgRect.setAttribute('width', Math.max(8, w - 6));
+          bgRect.setAttribute('height', Math.max(8, h - 6));
+          bgRect.setAttribute('rx', '8');
+          bgRect.setAttribute('class', 'rubik-dash-active-bg');
+
+          const dashRect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+          dashRect.setAttribute('x', '3');
+          dashRect.setAttribute('y', '3');
+          dashRect.setAttribute('width', Math.max(8, w - 6));
+          dashRect.setAttribute('height', Math.max(8, h - 6));
+          dashRect.setAttribute('rx', '8');
+          dashRect.setAttribute('class', 'rubik-dash-active');
+
+          bSvg.appendChild(bgRect);
+          bSvg.appendChild(dashRect);
+          btn.appendChild(bSvg);
+        }
+      });
+    }
+  }
+
+  function sdkRefreshUI() {
+    if (activeGame !== 'sudoku') return;
+    const isEs = currentLang === 'es';
+    const tr = t();
+
+    document.getElementById('appTitle').textContent = `🧩 Sudoku Rubik Matrix ${sdkBoxSize}×${sdkBoxSize}`;
+    document.getElementById('btnReset').textContent = isEs ? '💡 Mostrar Solución' : '💡 Show Solution';
+    document.getElementById('btnAssist').textContent = isEs ? '💡 Pista' : '💡 Hint';
+    document.getElementById('btnAssist').disabled = sdkGameCompleted;
+
+    const btnRadar = document.getElementById('btnSudokuRadar');
+    if (btnRadar) {
+      btnRadar.textContent = sdkRadarEnabled ? '📡 Radar: ON' : '📡 Radar: OFF';
+      btnRadar.classList.toggle('active', sdkRadarEnabled);
+    }
+
+    const dockEl = document.getElementById('sudokuBottomPadBar');
+    const padLabelEl = document.getElementById('sudokuPadLabel');
+    const hasSel = Boolean(sdkSelectedCell && !sdkGameCompleted);
+    if (dockEl) {
+      dockEl.classList.toggle('cell-ready', hasSel);
+    }
+    if (padLabelEl) {
+      if (hasSel) {
+        const coordTag = `${sdkColLetter(sdkSelectedCell.c)}${sdkSelectedCell.r + 1}`;
+        padLabelEl.textContent = isEs ? `▶ ${coordTag} · Elige ficha:` : `▶ ${coordTag} · Pick tile:`;
+      } else {
+        padLabelEl.textContent = isEs ? 'Fichas:' : 'Tiles:';
+      }
+    }
+    const btnNotes = document.getElementById('btnSudokuNotes');
+    btnNotes.textContent = isEs
+      ? (sdkNotesMode ? '✏️ Notas: ON' : '✏️ Notas: OFF')
+      : (sdkNotesMode ? '✏️ Notes: ON' : '✏️ Notes: OFF');
+    btnNotes.classList.toggle('notes-active', sdkNotesMode);
+    document.getElementById('btnSudokuErase').textContent = isEs ? '⌫ Borrar' : '⌫ Erase';
+    document.getElementById('btnSudokuUndo').textContent = isEs ? '↩ Deshacer' : '↩ Undo';
+    document.getElementById('btnSudokuUndo').disabled = sdkUndoStack.length === 0 || sdkGameCompleted;
+
+    const gridEl = document.getElementById('sudokuGrid');
+    const cells = gridEl ? gridEl.querySelectorAll('.sudoku-cell') : [];
+    if (!cells.length) return;
+
+    const conflicts = sdkFindConflicts();
+    let remainingCount = 0;
+    const valueCounts = Array(sdkGridSize + 1).fill(0);
+
+    for (let r = 0; r < sdkGridSize; r++) {
+      for (let c = 0; c < sdkGridSize; c++) {
+        const v = sdkCurrentBoard[r][c];
+        if (v === 0) remainingCount++;
+        else valueCounts[v]++;
+      }
+    }
+
+    const padEl = document.getElementById('sudokuSymbolPad');
+    if (padEl) {
+      const curVal = sdkSelectedCell ? sdkCurrentBoard[sdkSelectedCell.r][sdkSelectedCell.c] : 0;
+      const curNotes = sdkSelectedCell ? sdkNotesBoard[sdkSelectedCell.r][sdkSelectedCell.c] : null;
+      padEl.querySelectorAll('.sudoku-num-btn').forEach(btn => {
+        const v = Number(btn.dataset.val);
+        btn.classList.toggle('completed-symbol', (valueCounts[v] || 0) >= sdkGridSize);
+        const isPicked = Boolean(sdkSelectedCell && ((sdkLastPickedVal && sdkLastPickedVal === v) || (!sdkLastPickedVal && curVal === v)));
+        btn.classList.toggle('is-current-cell-val', Boolean(sdkSelectedCell && curVal === v));
+        btn.classList.toggle('is-picked-value', isPicked);
+        btn.classList.toggle('has-cell-note', Boolean(sdkSelectedCell && curNotes && curNotes.has(v)));
+      });
+    }
+    syncDockAndTileMarchingSVG();
+
+    const selVal = sdkSelectedCell ? sdkCurrentBoard[sdkSelectedCell.r][sdkSelectedCell.c] : 0;
+    const selBox = sdkSelectedCell
+      ? Math.floor(sdkSelectedCell.r / sdkBoxSize) * sdkBoxSize + Math.floor(sdkSelectedCell.c / sdkBoxSize)
+      : -1;
+
+    cells.forEach(cell => {
+      const r = Number(cell.dataset.r);
+      const c = Number(cell.dataset.c);
+      const val = sdkCurrentBoard[r][c];
+      const isGiven = sdkInitialBoard[r][c] !== 0;
+      const boxIdx = Math.floor(r / sdkBoxSize) * sdkBoxSize + Math.floor(c / sdkBoxSize);
+
+      cell.classList.toggle('given', isGiven);
+      cell.classList.toggle('user-val', !isGiven && val !== 0);
+
+      const isSelected = sdkSelectedCell && sdkSelectedCell.r === r && sdkSelectedCell.c === c;
+      const inSameRow = Boolean(sdkRadarEnabled && sdkSelectedCell && sdkSelectedCell.r === r && !isSelected);
+      const inSameCol = Boolean(sdkRadarEnabled && sdkSelectedCell && sdkSelectedCell.c === c && !isSelected);
+      const inSameBox = Boolean(sdkRadarEnabled && sdkSelectedCell && boxIdx === selBox && !isSelected);
+      const isHighlightedZone = Boolean(isSelected || inSameRow || inSameCol || inSameBox);
+
+      cell.classList.toggle('selected', Boolean(isSelected));
+      cell.classList.toggle('peer-row', inSameRow);
+      cell.classList.toggle('peer-col', inSameCol);
+      cell.classList.toggle('peer-box', inSameBox);
+      cell.classList.toggle('radar-dimmed', Boolean(sdkRadarEnabled && sdkSelectedCell && !isHighlightedZone));
+
+      cell.classList.toggle(
+        'same-val-highlight',
+        Boolean(sdkRadarEnabled && selVal > 0 && val === selVal && !isSelected)
+      );
+      cell.classList.toggle(
+        'conflict',
+        Boolean(sdkRadarEnabled && conflicts.has(`${r},${c}`))
+      );
+      const activeFocus = sdkAssistCell || sdkSelectedCell;
+      const focusVal = activeFocus ? (sdkCurrentBoard[activeFocus.r][activeFocus.c] || (sdkAssistCell ? sdkSolutionBoard[activeFocus.r][activeFocus.c] : 0)) : 0;
+      const focusBox = activeFocus
+        ? Math.floor(activeFocus.r / sdkBoxSize) * sdkBoxSize + Math.floor(activeFocus.c / sdkBoxSize)
+        : -1;
+      const inSamePeerAsFocus = Boolean(
+        activeFocus &&
+        (activeFocus.r === r || activeFocus.c === c || boxIdx === focusBox) &&
+        !(activeFocus.r === r && activeFocus.c === c)
+      );
+      const isRepeatedInZone = Boolean(
+        activeFocus && focusVal > 0 && val === focusVal && inSamePeerAsFocus
+      );
+      const isHiddenMatch = Boolean(
+        activeFocus && focusVal > 0 && val === focusVal && !isRepeatedInZone
+      );
+
+      cell.classList.toggle(
+        'assist-hint',
+        Boolean(sdkAssistCell && sdkAssistCell.r === r && sdkAssistCell.c === c)
+      );
+      cell.classList.toggle('assist-hidden-match', isHiddenMatch);
+      cell.classList.toggle('assist-dup-green', isRepeatedInZone);
+
+      if (val > 0) {
+        const symStr = sdkGetSymbol(val);
+        cell.textContent = symStr;
+        cell.style.fontSize = sdkComputeCellIconFontSize(cell, symStr);
+      } else if (sdkNotesBoard[r][c].size > 0) {
+        cell.innerHTML = '';
+        const mini = document.createElement('div');
+        mini.className = 'notes-mini-grid';
+        mini.style.gridTemplateColumns = `repeat(${sdkBoxSize}, 1fr)`;
+        mini.style.fontSize = sdkBoxSize >= 4 ? '7px' : '9.5px';
+        for (let nv = 1; nv <= sdkGridSize; nv++) {
+          const sp = document.createElement('span');
+          sp.textContent = sdkNotesBoard[r][c].has(nv) ? sdkGetSymbol(nv) : '';
+          mini.appendChild(sp);
+        }
+        cell.appendChild(mini);
+      } else {
+        cell.textContent = '';
+      }
+    });
+
+    document.querySelectorAll('#sudokuSymbolPad .sudoku-num-btn').forEach(btn => {
+      const v = Number(btn.dataset.val);
+      btn.textContent = sdkGetSymbol(v);
+      btn.classList.toggle('completed-symbol', Boolean(sdkRadarEnabled && valueCounts[v] >= sdkGridSize));
+    });
+
+    document.getElementById('valSudokuRegions').textContent = isEs
+      ? `🎨 ${sdkGridSize} Regiones Rubik`
+      : `🎨 ${sdkGridSize} Rubik Regions`;
+
+    const valConflictsEl = document.getElementById('valSudokuConflicts');
+    if (!sdkRadarEnabled) {
+      valConflictsEl.textContent = isEs ? '📡 Radar apagado (Modo observación)' : '📡 Radar off (Pure observation)';
+      valConflictsEl.className = 'val-pill warn';
+    } else if (conflicts.size === 0) {
+      valConflictsEl.textContent = isEs ? '✅ Sin conflictos' : '✅ No conflicts';
+      valConflictsEl.className = 'val-pill ok';
+    } else {
+      valConflictsEl.textContent = isEs
+        ? `⚠️ ${conflicts.size} ${conflicts.size === 1 ? 'conflicto' : 'conflictos'}`
+        : `⚠️ ${conflicts.size} ${conflicts.size === 1 ? 'conflict' : 'conflicts'}`;
+      valConflictsEl.className = 'val-pill warn';
+    }
+
+    document.getElementById('valSudokuRemaining').textContent = isEs
+      ? `🔢 Faltan: ${remainingCount}`
+      : `🔢 Remaining: ${remainingCount}`;
+
+    const helpPill = document.getElementById('valSudokuHelpPlays');
+    helpPill.textContent = isEs
+      ? `🛡️ Jugadas con ayuda: ${sdkAssistedMoveCount}`
+      : `🛡️ Assisted moves: ${sdkAssistedMoveCount}`;
+    helpPill.className = sdkAssistedMoveCount === 0 ? 'val-pill ok' : 'val-pill warn';
+
+    sdkRenderSelectionOverlaySVG();
+    if (document.getElementById('sudokuCellPickerSheet').classList.contains('open')) {
+      sdkRenderCellPickerSheet();
+    }
+
+    const donePill = document.getElementById('valDone');
+    if (remainingCount === 0 && conflicts.size === 0) {
+      donePill.textContent = tr.doneOk;
+      donePill.className = 'val-pill ok';
+      if (!sdkGameCompleted) {
+        sdkGameCompleted = true;
+        completeTimerIfRunning();
+        stopBgMusicOnWin();
+        sdkCloseCellPickerSheet();
+        playerMoveCount = sdkMoveCount;
+        assistedMoveCount = sdkAssistedMoveCount;
+        if (!usedShowSolution) {
+          playVictorySound();
+          openWinCelebration(true);
+        }
+      }
+    } else {
+      donePill.textContent = tr.inProgress;
+      donePill.className = 'val-pill warn';
+    }
+    updateTimerDisplay();
+    requestAnimationFrame(sdkApplyAllCellIconSizes);
+  }
+
+  function sdkStartNewGame() {
+    clearSdkSolutionPlayback();
+    usedShowSolution = false;
+    initialSessionStarted = true;
+    if (musicMode === 'random') pickRandomMusicTrack(true);
+    if (melodyMode === 'random') pickRandomMelodyPart(true);
+    if (bgMusicEnabled) restartBgMusicLoop();
+    const sdkModeSel = document.getElementById('sudokuModeSelect');
+    const rawSdkVal = sdkModeSel ? sdkModeSel.value : sudokuModeSelectorState;
+    sudokuModeSelectorState = rawSdkVal || 'random';
+    const isVeryFirstSudokuLoad = !sudokuFirstTimeOpened;
+    if (isVeryFirstSudokuLoad) {
+      sudokuFirstTimeOpened = true;
+      sdkBoxSize = 3;
+      currentTheme = 'numeros';
+      const themeSelEl = document.getElementById('themeSelect');
+      if (themeSelEl && themeSelEl.value !== 'random') {
+        themeSelEl.value = 'numeros';
+        themeMode = 'fixed';
+      }
+    } else if (sudokuModeSelectorState === 'random') {
+      sdkBoxSize = Number(pickRandomSudokuSize(true)) || 3;
+    } else {
+      sdkBoxSize = Number(sudokuModeSelectorState) || 3;
+    }
+    sdkGridSize = sdkBoxSize * sdkBoxSize;
+    sdkSolutionBoard = sdkGenerateSolved(sdkBoxSize);
+    sdkInitialBoard = sdkCreatePuzzle(sdkSolutionBoard, sdkBoxSize);
+    sdkCurrentBoard = sdkInitialBoard.map(row => row.slice());
+    sdkNotesBoard = Array.from({ length: sdkGridSize }, () =>
+      Array.from({ length: sdkGridSize }, () => new Set())
+    );
+    sdkRegionColorMap = sdkGenerateRegionColors(sdkBoxSize);
+    sdkUndoStack = [];
+    sdkSelectedCell = null;
+    sdkAssistCell = null;
+    sdkPendingHintTarget = null;
+    sdkMoveCount = 0;
+    sdkAssistedMoveCount = 0;
+    playerMoveCount = 0;
+    assistedMoveCount = 0;
+    sdkGameCompleted = false;
+
+    sdkCloseCellPickerSheet();
+    resetTimer();
+    sdkBuildBoardDOM();
+    sdkBuildSymbolPad();
+    sdkRefreshUI();
+    showScrambleGoToast();
+  }
+
+  function sdkResetCurrentPuzzle() {
+    if (!Array.isArray(sdkSolutionBoard) || sdkSolutionBoard.length !== sdkGridSize) return;
+    clearSdkSolutionPlayback();
+    usedShowSolution = true;
+    hasPlayedWinFanfare = true;
+    sdkGameCompleted = false;
+    sdkCloseCellPickerSheet();
+
+    function sdkGetCandidatesAt(board, r, c) {
+      const used = new Set();
+      for (let i = 0; i < sdkGridSize; i++) {
+        if (board[r][i]) used.add(board[r][i]);
+        if (board[i][c]) used.add(board[i][c]);
+      }
+      const br0 = Math.floor(r / sdkBoxSize) * sdkBoxSize;
+      const bc0 = Math.floor(c / sdkBoxSize) * sdkBoxSize;
+      for (let dr = 0; dr < sdkBoxSize; dr++) {
+        for (let dc = 0; dc < sdkBoxSize; dc++) {
+          const v = board[br0 + dr][bc0 + dc];
+          if (v) used.add(v);
+        }
+      }
+      const cands = [];
+      for (let v = 1; v <= sdkGridSize; v++) {
+        if (!used.has(v)) cands.push(v);
+      }
+      return cands;
+    }
+
+    const simBoard = sdkCurrentBoard.map(row => row.slice());
+    const steps = [];
+    let guard = sdkGridSize * sdkGridSize * 2;
+
+    while (guard-- > 0) {
+      const forcedSteps = [];
+      const openSteps = [];
+
+      for (let r = 0; r < sdkGridSize; r++) {
+        for (let c = 0; c < sdkGridSize; c++) {
+          const solVal = sdkSolutionBoard[r][c];
+          if (simBoard[r][c] === solVal) continue;
+          const cands = sdkGetCandidatesAt(simBoard, r, c);
+          const item = { r, c, val: solVal };
+          if (cands.length === 1 && cands[0] === solVal) {
+            forcedSteps.push(item);
+          } else {
+            openSteps.push(item);
+          }
+        }
+      }
+
+      if (forcedSteps.length === 0 && openSteps.length === 0) break;
+
+      const pool = forcedSteps.length > 0 ? forcedSteps : openSteps;
+      const chosen = pool[Math.floor(Math.random() * pool.length)];
+      steps.push(chosen);
+      simBoard[chosen.r][chosen.c] = chosen.val;
+    }
+
+    if (steps.length === 0) {
+      sdkGameCompleted = true;
+      completeTimerIfRunning();
+      stopBgMusicOnWin();
+      sdkRefreshUI();
+      return;
+    }
+
+    const solOptsGrp = document.getElementById('solutionOptsGroup');
+    if (solOptsGrp) solOptsGrp.style.display = 'inline-flex';
+    sdkRadarEnabled = true;
+    isShowingSolutionSequence = true;
+    solutionSequenceLocked = false;
+    setSolutionBarsVisibility(false, true);
+    renderSolutionBannerMessage('sudoku', (currentLang === 'es')
+      ? '🧩 Calculando pasos lógicos...'
+      : '🧩 Computing logical steps...');
+    sdkSolutionQueue = steps;
+    const stepDelayMs = getSolutionIntervalMs();
+
+    function finishSdkSolutionSequence() {
+      if (sdkSolutionTimer) {
+        clearInterval(sdkSolutionTimer);
+        sdkSolutionTimer = null;
+      }
+      isShowingSolutionSequence = false;
+      solutionSequenceLocked = true;
+      sdkAssistCell = null;
+      sdkSelectedCell = null;
+      sdkUndoStack = [];
+      sdkGameCompleted = true;
+      completeTimerIfRunning();
+      stopBgMusicOnWin();
+      sdkRefreshUI();
+      showMotivatingSolutionToast();
+    }
+
+    sdkSolutionTimer = setInterval(() => {
+      if (sdkSolutionQueue.length === 0) {
+        finishSdkSolutionSequence();
+        return;
+      }
+
+      const nextStep = sdkSolutionQueue.shift();
+      const reasonMsg = buildSudokuLogicalReason(nextStep.r, nextStep.c, nextStep.val);
+      renderSolutionBannerMessage('sudoku', reasonMsg);
+      sdkCurrentBoard[nextStep.r][nextStep.c] = nextStep.val;
+      sdkNotesBoard[nextStep.r][nextStep.c].clear();
+      sdkSelectedCell = { r: nextStep.r, c: nextStep.c };
+      sdkAssistCell = { r: nextStep.r, c: nextStep.c };
+      sdkPlayTone(520 + ((nextStep.val * 24) % 420), 0, 0.05, 0.05, 'triangle');
+      sdkRefreshUI();
+
+      if (sdkSolutionQueue.length === 0) {
+        finishSdkSolutionSequence();
+      }
+    }, stepDelayMs);
+  }
+
+  function switchActiveGame(targetGame) {
+    activeGame = (targetGame === 'sudoku') ? 'sudoku' : 'rubik';
+    const isSudoku = (activeGame === 'sudoku');
+
+    const rubikArea = document.getElementById('rubikPlayArea');
+    const sudokuArea = document.getElementById('sudokuStageArea');
+    const sudokuPadBar = document.getElementById('sudokuBottomPadBar');
+    const viewsPanel = document.getElementById('viewsPanel');
+    const gameModeSel = document.getElementById('gameModeSelect');
+    const sudokuModeSel = document.getElementById('sudokuModeSelect');
+    const btnToggleViews = document.getElementById('btnToggleViews');
+    const btnToggleSide = document.getElementById('btnToggleSideCubes');
+    const btnRadar = document.getElementById('btnSudokuRadar');
+    const themeGrp = document.getElementById('themeGroup');
+
+    const elColors = document.getElementById('valColors');
+    const elFruits = document.getElementById('valFruits');
+    const elRings  = document.getElementById('valRings');
+    const elSdkReg = document.getElementById('valSudokuRegions');
+    const elSdkCon = document.getElementById('valSudokuConflicts');
+    const elSdkRem = document.getElementById('valSudokuRemaining');
+    const elSdkHlp = document.getElementById('valSudokuHelpPlays');
+
+    const btnScrambleEl = document.getElementById('btnScramble');
+    const scrambleGroupEl = document.querySelector('.scramble-group');
+    const diffLabelEl = document.getElementById('difficultyLabel');
+    const scrambleCountEl = document.getElementById('scrambleCount');
+    const btnStartEl = document.getElementById('btnStart');
+    const btnResetEl = document.getElementById('btnReset');
+    const timerBarEl = document.getElementById('timerBar');
+    const timerReadoutEl = document.getElementById('timerReadout');
+
+    if (isSudoku) {
+      if (rubikArea) rubikArea.style.display = 'none';
+      if (viewsPanel) viewsPanel.classList.add('hidden');
+      if (sudokuArea) sudokuArea.classList.add('active');
+      if (sudokuPadBar) sudokuPadBar.classList.add('active');
+      if (gameModeSel) gameModeSel.style.display = 'none';
+      if (sudokuModeSel) sudokuModeSel.style.display = '';
+      if (themeGrp) themeGrp.style.display = '';
+      if (btnToggleViews) btnToggleViews.style.display = 'none';
+      if (btnToggleSide) btnToggleSide.style.display = 'none';
+      if (btnRadar) btnRadar.style.display = '';
+      if (btnScrambleEl) btnScrambleEl.style.display = 'none';
+      if (scrambleGroupEl) scrambleGroupEl.style.display = 'none';
+
+      // Colocar "▶ Start" junto al selector de "Difficulty" en la barra del cronómetro
+      if (timerBarEl && timerReadoutEl && btnStartEl && diffLabelEl && scrambleCountEl) {
+        let sdkStartGroup = document.getElementById('sudokuStartDiffGroup');
+        if (!sdkStartGroup) {
+          sdkStartGroup = document.createElement('div');
+          sdkStartGroup.id = 'sudokuStartDiffGroup';
+          sdkStartGroup.className = 'scramble-group';
+          sdkStartGroup.style.padding = '2px 8px';
+          sdkStartGroup.style.gap = '6px';
+        }
+        sdkStartGroup.appendChild(btnStartEl);
+        sdkStartGroup.appendChild(diffLabelEl);
+        sdkStartGroup.appendChild(scrambleCountEl);
+        timerBarEl.insertBefore(sdkStartGroup, timerReadoutEl);
+      }
+
+      if (elColors) elColors.style.display = 'none';
+      if (elFruits) elFruits.style.display = 'none';
+      if (elRings) elRings.style.display = 'none';
+      if (elSdkReg) elSdkReg.style.display = '';
+      if (elSdkCon) elSdkCon.style.display = '';
+      if (elSdkRem) elSdkRem.style.display = '';
+      if (elSdkHlp) elSdkHlp.style.display = '';
+
+      sdkCloseCellPickerSheet();
+      if (!sudokuFirstTimeOpened) {
+        currentTheme = 'numeros';
+        sdkStartNewGame();
+      } else if (sdkSolutionBoard.length === 0) {
+        if (themeMode === 'random') {
+          pickRandomTheme(true);
+        }
+        sdkStartNewGame();
+      } else {
+        sdkBuildSymbolPad();
+        sdkRefreshUI();
+      }
+    } else {
+      sdkCloseCellPickerSheet();
+      if (btnScrambleEl) btnScrambleEl.style.display = '';
+      if (scrambleGroupEl) {
+        scrambleGroupEl.style.display = '';
+        if (diffLabelEl) scrambleGroupEl.appendChild(diffLabelEl);
+        if (scrambleCountEl) scrambleGroupEl.appendChild(scrambleCountEl);
+        if (btnStartEl && btnResetEl && btnResetEl.parentNode) {
+          btnResetEl.parentNode.insertBefore(btnStartEl, btnResetEl);
+        }
+      }
+      const sdkStartGroup = document.getElementById('sudokuStartDiffGroup');
+      if (sdkStartGroup) sdkStartGroup.remove();
+
+      if (sudokuArea) sudokuArea.classList.remove('active');
+      if (sudokuPadBar) sudokuPadBar.classList.remove('active');
+      if (rubikArea) rubikArea.style.display = '';
+      if (gameModeSel) gameModeSel.style.display = '';
+      if (sudokuModeSel) sudokuModeSel.style.display = 'none';
+      if (btnToggleViews) btnToggleViews.style.display = '';
+      if (btnToggleSide) btnToggleSide.style.display = '';
+      if (btnRadar) btnRadar.style.display = 'none';
+
+      if (elColors) elColors.style.display = '';
+      if (elSdkReg) elSdkReg.style.display = 'none';
+      if (elSdkCon) elSdkCon.style.display = 'none';
+      if (elSdkRem) elSdkRem.style.display = 'none';
+      if (elSdkHlp) elSdkHlp.style.display = 'none';
+
+      applyLanguage();
+      syncModeUI();
+      updateValidationBar();
+      updateAssistButtonState();
+    }
+  }
+
+  function triggerNewRandomOrActiveGame(isResetAction = false) {
+    initialSessionStarted = true;
+    if (gameSelectorMode === 'random') {
+      const picked = pickNextAlternatingGame(false);
+      let isSecondRandomSudoku = false;
+      if (picked === 'sudoku' && !firstRandomSudokuDone) {
+        firstRandomSudokuDone = true;
+        isSecondRandomSudoku = true;
+      }
+      launchGameBySpec(picked, {
+        isResetAction,
+        forceSudoku3x3Numbers: isSecondRandomSudoku
+      });
+      return true;
+    }
+    return false;
+  }
+
+  // Eventos del selector de Juego ("Game:" / "Juego:")
+  document.getElementById('gameSelect').addEventListener('change', (e) => {
+    const val = e.target.value;
+    gameSelectorMode = val;
+    const wGameSel = document.getElementById('winGameSelect');
+    if (wGameSel) wGameSel.value = val;
+    if (val === 'random') {
+      triggerNewRandomOrActiveGame(false);
+    } else {
+      launchGameBySpec(val, { isResetAction: false });
+    }
+  });
+
+  document.getElementById('sudokuModeSelect').addEventListener('change', (e) => {
+    sudokuModeSelectorState = e.target.value || 'random';
+    if (activeGame === 'sudoku') {
+      if (themeMode === 'random') pickRandomTheme(true);
+      sdkStartNewGame();
+    }
+  });
+
+  // Interceptar botones compartidos de la barra superior cuando activeGame === 'sudoku' o gameSelectorMode === 'random'
+  document.getElementById('btnScramble').addEventListener('click', (e) => {
+    if (triggerNewRandomOrActiveGame(false)) {
+      e.stopImmediatePropagation();
+      return;
+    }
+    if (activeGame === 'sudoku') {
+      e.stopImmediatePropagation();
+      if (themeMode === 'random') pickRandomTheme(true);
+      sdkStartNewGame();
+    }
+  }, true);
+
+  document.getElementById('btnReset').addEventListener('click', (e) => {
+    if (activeGame === 'sudoku') {
+      e.stopImmediatePropagation();
+      sdkResetCurrentPuzzle();
+    }
+  }, true);
+
+
+
+  document.getElementById('btnAssist').addEventListener('click', (e) => {
+    if (activeGame === 'sudoku') {
+      e.stopImmediatePropagation();
+      sdkRequestSmartAssist();
+    }
+  }, true);
+
+  document.getElementById('themeSelect').addEventListener('change', () => {
+    if (activeGame === 'sudoku') {
+      sdkBuildSymbolPad();
+      sdkRefreshUI();
+    }
+  });
+
+  document.getElementById('btnRandomTheme').addEventListener('click', () => {
+    if (activeGame === 'sudoku') {
+      sdkBuildSymbolPad();
+      sdkRefreshUI();
+    }
+  });
+
+  document.getElementById('langSelect').addEventListener('change', () => {
+    if (activeGame === 'sudoku') {
+      sdkRefreshUI();
+    }
+  });
+
+
+
+  document.getElementById('btnSudokuRadar').addEventListener('click', () => {
+    sdkRadarEnabled = !sdkRadarEnabled;
+    sdkPlayTone(sdkRadarEnabled ? 740 : 440, 0, 0.07, 0.07, 'sine');
+    sdkRefreshUI();
+  });
+
+  document.getElementById('btnSudokuNotes').addEventListener('click', () => {
+    sdkNotesMode = !sdkNotesMode;
+    sdkRefreshUI();
+  });
+  document.getElementById('btnSudokuSheetNotes').addEventListener('click', () => {
+    sdkNotesMode = !sdkNotesMode;
+    sdkRefreshUI();
+  });
+  document.getElementById('btnSudokuErase').addEventListener('click', () => sdkHandleValueInput(0));
+  document.getElementById('btnSudokuSheetErase').addEventListener('click', () => {
+    sdkHandleValueInput(0);
+    sdkCloseCellPickerSheet();
+  });
+  document.getElementById('btnSudokuUndo').addEventListener('click', sdkUndoLastMove);
+  document.getElementById('btnSudokuSheetUndo').addEventListener('click', sdkUndoLastMove);
+  document.getElementById('btnSudokuSheetClose').addEventListener('click', sdkCloseCellPickerSheet);
+
+  document.getElementById('btnSudokuSheetHint').addEventListener('click', () => {
+    sdkCloseCellPickerSheet();
+    sdkRequestSmartAssist();
+  });
+  document.getElementById('btnSudokuAcceptHint').addEventListener('click', () => {
+    const target = sdkPendingHintTarget;
+    sdkCloseHintConfirmModal(false);
+    sdkExecuteSmartAssist(target);
+  });
+  document.getElementById('btnSudokuCancelHint').addEventListener('click', () => sdkCloseHintConfirmModal(true));
+
+  document.getElementById('sudokuStageArea').addEventListener('click', (e) => {
+    if (e.target.id === 'sudokuStageArea' || e.target.id === 'sudokuBoardContainer') {
+      sdkCloseCellPickerSheet();
+    }
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (activeGame !== 'sudoku') return;
+    const hintModal = document.getElementById('sudokuHintConfirmModal');
+    if (hintModal && hintModal.classList.contains('open')) {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        sdkCloseHintConfirmModal(true);
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        const target = sdkPendingHintTarget;
+        sdkCloseHintConfirmModal(false);
+        sdkExecuteSmartAssist(target);
+      }
+      return;
+    }
+    const tag = e.target && e.target.tagName;
+    if (tag === 'SELECT' || tag === 'INPUT' || tag === 'TEXTAREA') return;
+    if (!sdkSelectedCell || sdkGameCompleted) return;
+    const { r, c } = sdkSelectedCell;
+    if (e.key === 'ArrowUp') { e.preventDefault(); sdkSelectCell((r - 1 + sdkGridSize) % sdkGridSize, c, false); }
+    else if (e.key === 'ArrowDown') { e.preventDefault(); sdkSelectCell((r + 1) % sdkGridSize, c, false); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); sdkSelectCell(r, (c - 1 + sdkGridSize) % sdkGridSize, false); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); sdkSelectCell(r, (c + 1) % sdkGridSize, false); }
+    else if (e.key === 'Backspace' || e.key === 'Delete' || e.key === '0') {
+      e.preventDefault();
+      sdkHandleValueInput(0);
+      sdkCloseCellPickerSheet();
+    } else if (/^[1-9]$/.test(e.key)) {
+      const num = Number(e.key);
+      if (num <= sdkGridSize) {
+        e.preventDefault();
+        sdkHandleValueInput(num);
+        sdkCloseCellPickerSheet();
+      }
+    } else if (e.key === 'Escape') {
+      sdkCloseCellPickerSheet();
+    }
+  }, true);
+
+  // INICIALIZACIÓN: al cargar la página siempre inicia en Rubik Matrix 4×4 / Fruits con valores reales visibles
+  activeGame = 'rubik';
+  gameSelectorMode = 'rubik';
+  rubikModeSelectorState = 'matrix4';
+  cubeMode = 'matrix4';
+  themeMode = 'fixed';
+  currentTheme = 'frutas';
+  musicMode = 'random';
+  melodyMode = 'fixed';
+  selectedMelodyPart = 'all';
+
+  const initGameSel = document.getElementById('gameSelect');
+  if (initGameSel) initGameSel.value = 'rubik';
+  const initModeSel = document.getElementById('gameModeSelect');
+  if (initModeSel) initModeSel.value = 'matrix4';
+  const initThemeSel = document.getElementById('themeSelect');
+  if (initThemeSel) initThemeSel.value = 'frutas';
+  applyFixedDifficultyForAnyGame('20');
+
   buildSprites();
   buildMiniViewsDOM();
   initSolved();
   applyLanguage();
   updateTimerDisplay();
+  openWelcomeSetupModal();
   requestAnimationFrame(tick);
 
-  // Música en OFF al cargar; solo se inicia cuando comienza a jugar o el usuario la activa
+  // Música activa desde el inicio y arrancando apenas haya gesto/interacción o inicio de partida
+  bgMusicEnabled = true;
   updateMusicButtonLabel();
   function startMusicOnGameplayStart() {
-    if (!bgMusicEnabled) {
-      bgMusicEnabled = true;
-      updateMusicButtonLabel();
-    }
+    bgMusicEnabled = true;
+    updateMusicButtonLabel();
     const ctx = ensureAudioContext();
-    if (ctx && ctx.state === 'running' && !bgMusicTimer) {
-      restartBgMusicLoop();
-    } else if (bgMusicEnabled && !bgMusicTimer) {
-      restartBgMusicLoop();
+    if (ctx && ctx.state === 'suspended') {
+      ctx.resume().then(() => {
+        if (bgMusicEnabled) restartBgMusicLoop();
+      }).catch(() => {});
+    } else if (bgMusicEnabled) {
+      if (!bgMusicTimer) {
+        restartBgMusicLoop();
+      }
     }
   }
+
+  // Desbloqueo automático de AudioContext ante cualquier gesto del usuario si la música está encendida
+  ['pointerdown', 'keydown', 'touchstart'].forEach(evtName => {
+    document.addEventListener(evtName, () => {
+      if (bgMusicEnabled) {
+        const ctx = ensureAudioContext();
+        if (ctx && ctx.state === 'suspended') {
+          ctx.resume().then(() => {
+            if (bgMusicEnabled) restartBgMusicLoop();
+          }).catch(() => {});
+        } else if (!bgMusicTimer) {
+          restartBgMusicLoop();
+        }
+      }
+    }, { passive: true });
+  });
 
 })();
 </script>
