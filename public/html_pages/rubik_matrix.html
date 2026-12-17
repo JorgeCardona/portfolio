@@ -4362,41 +4362,39 @@
   const iconSprites = {};
 
   function drawGrapeIcon(ctx, cx, cy) {
-    // Racimo de uvas verdes brillantes con tallo marrón y hoja verde (muy distinto a la mora)
+    // Racimo de uvas verdes limón-esmeralda bien diferenciado de arándanos morados/azules
     ctx.save();
-    // Tallo y hoja
-    ctx.strokeStyle = '#78350f';
-    ctx.lineWidth = 6;
+    ctx.strokeStyle = '#65a30d';
+    ctx.lineWidth = 7;
     ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.moveTo(cx, cy - 42);
-    ctx.quadraticCurveTo(cx + 8, cy - 58, cx + 22, cy - 60);
+    ctx.moveTo(cx, cy - 58);
+    ctx.lineTo(cx, cy - 36);
     ctx.stroke();
 
-    ctx.fillStyle = '#15803d';
+    ctx.fillStyle = '#4d7c0f';
     ctx.beginPath();
-    ctx.ellipse(cx - 14, cy - 48, 16, 9, -0.35, 0, Math.PI * 2);
+    ctx.ellipse(cx + 18, cy - 48, 16, 8, 0.35, 0, Math.PI * 2);
     ctx.fill();
 
-    // Uvas verdes en racimo triangular
-    const berries = [
-      [-24, -22], [0, -24], [24, -22],
-      [-18, -2],  [0, -2],  [18, -2],
-      [-12, 18],  [12, 18],
-      [0, 38]
+    const cluster = [
+      [-28, -22], [-9, -22], [9, -22], [28, -22],
+      [-18, -3],  [0, -3],   [18, -3],
+      [-9, 16],   [9, 16],
+      [0, 35]
     ];
-    for (const [dx, dy] of berries) {
+    for (const [dx, dy] of cluster) {
       const gx = cx + dx, gy = cy + dy;
-      const grad = ctx.createRadialGradient(gx - 4, gy - 4, 2, gx, gy, 15);
-      grad.addColorStop(0, '#bbf7d0');
-      grad.addColorStop(0.55, '#4ade80');
-      grad.addColorStop(1, '#16a34a');
+      const grad = ctx.createRadialGradient(gx - 3.5, gy - 3.5, 1.5, gx, gy, 13);
+      grad.addColorStop(0, '#ecfccb');
+      grad.addColorStop(0.5, '#84cc16');
+      grad.addColorStop(1, '#4d7c0f');
       ctx.fillStyle = grad;
       ctx.beginPath();
-      ctx.arc(gx, gy, 14.5, 0, Math.PI * 2);
+      ctx.arc(gx, gy, 12.2, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = '#14532d';
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#1a2e05';
+      ctx.lineWidth = 2.2;
       ctx.stroke();
     }
     ctx.restore();
@@ -4466,19 +4464,19 @@
   }
 
   function drawBlueberryClusterIcon(ctx, cx, cy) {
-    // Tres arándanos morado-violáceos con corona en estrella (basado en la primera foto)
+    // Arándanos azules profundos con corona estrellada azul-claro (muy distintos a uvas verdes)
     ctx.save();
     const drawBerry = (bx, by, r, withCrown) => {
       const grad = ctx.createRadialGradient(bx - r * 0.3, by - r * 0.3, r * 0.12, bx, by, r);
-      grad.addColorStop(0, '#c4b5fd');
-      grad.addColorStop(0.55, '#8b5cf6');
-      grad.addColorStop(1, '#5b21b6');
+      grad.addColorStop(0, '#93c5fd');
+      grad.addColorStop(0.55, '#2563eb');
+      grad.addColorStop(1, '#1e3a8a');
       ctx.beginPath();
       ctx.arc(bx, by, r, 0, Math.PI * 2);
       ctx.fillStyle = grad;
       ctx.fill();
-      ctx.lineWidth = 2.4;
-      ctx.strokeStyle = '#3b0764';
+      ctx.lineWidth = 2.6;
+      ctx.strokeStyle = '#172554';
       ctx.stroke();
 
       if (withCrown) {
@@ -4486,28 +4484,25 @@
         const spikes = 5;
         for (let i = 0; i < spikes * 2; i++) {
           const ang = (i * Math.PI) / spikes - Math.PI / 2;
-          const rad = (i % 2 === 0) ? r * 0.44 : r * 0.25;
+          const rad = (i % 2 === 0) ? r * 0.46 : r * 0.24;
           const px = bx + Math.cos(ang) * rad;
           const py = by + Math.sin(ang) * rad;
           if (i === 0) ctx.moveTo(px, py);
           else ctx.lineTo(px, py);
         }
         ctx.closePath();
-        ctx.fillStyle = '#ddd6fe';
+        ctx.fillStyle = '#dbeafe';
         ctx.fill();
         ctx.beginPath();
-        ctx.arc(bx, by, r * 0.22, 0, Math.PI * 2);
-        ctx.fillStyle = '#311042';
+        ctx.arc(bx, by, r * 0.2, 0, Math.PI * 2);
+        ctx.fillStyle = '#1e3a8a';
         ctx.fill();
       }
     };
 
-    // Trasero superior derecho
-    drawBerry(cx + 22, cy - 18, 25, false);
-    // Izquierdo medio
-    drawBerry(cx - 22, cy - 6, 27, true);
-    // Frontal inferior
-    drawBerry(cx + 6, cy + 20, 30, true);
+    drawBerry(cx + 20, cy - 16, 23, false);
+    drawBerry(cx - 20, cy - 4, 25, true);
+    drawBerry(cx + 6, cy + 20, 28, true);
     ctx.restore();
   }
 
@@ -4642,6 +4637,87 @@
       ctx.fillText(text, size / 2, size / 2 + 3);
       ctx.restore();
     }
+  }
+
+  
+  const FRUIT_ITEM_NAMES = {
+    0:  { es: 'manzana roja', en: 'red apple' },
+    1:  { es: 'banano', en: 'banana' },
+    2:  { es: 'uvas moradas', en: 'purple grapes' },
+    3:  { es: 'fresa', en: 'strawberry' },
+    4:  { es: 'naranja amarilla', en: 'yellow orange' },
+    5:  { es: 'sandía', en: 'watermelon' },
+    6:  { es: 'piña', en: 'pineapple' },
+    7:  { es: 'kiwi', en: 'kiwi' },
+    8:  { es: 'cereza', en: 'cherry' },
+    9:  { es: 'pera', en: 'pear' },
+    10: { es: 'mango', en: 'mango' },
+    11: { es: 'coco', en: 'coconut' },
+    12: { es: 'arándanos', en: 'blueberries' },
+    13: { es: 'uvas verdes', en: 'green grapes' },
+    14: { es: 'durazno', en: 'peach' },
+    15: { es: 'melón', en: 'melon' }
+  };
+
+  function getItemDisplayName(themeKey, idx, isEs = true) {
+    const items = (THEMES[themeKey] && THEMES[themeKey].items) || THEMES.frutas.items;
+    const sym = items[idx] || '';
+    if (themeKey === 'frutas' && FRUIT_ITEM_NAMES[idx]) {
+      return isEs ? FRUIT_ITEM_NAMES[idx].es : FRUIT_ITEM_NAMES[idx].en;
+    }
+    return sym;
+  }
+
+  function getCroppedSpriteDataUrl(sp) {
+    if (!sp || typeof sp.getContext !== 'function') return null;
+    if (sp.__croppedDataUrl) return sp.__croppedDataUrl;
+    const w = sp.width || 160;
+    const h = sp.height || 160;
+    const ctx = sp.getContext('2d');
+    if (!ctx) return sp.toDataURL();
+    const imgData = ctx.getImageData(0, 0, w, h).data;
+    let minX = w, minY = h, maxX = -1, maxY = -1;
+    for (let y = 0; y < h; y++) {
+      const rowOff = y * w * 4;
+      for (let x = 0; x < w; x++) {
+        const a = imgData[rowOff + x * 4 + 3];
+        if (a > 12) {
+          if (x < minX) minX = x;
+          if (x > maxX) maxX = x;
+          if (y < minY) minY = y;
+          if (y > maxY) maxY = y;
+        }
+      }
+    }
+    if (maxX < minX || maxY < minY) {
+      sp.__croppedDataUrl = sp.toDataURL();
+      return sp.__croppedDataUrl;
+    }
+    const pad = 2;
+    minX = Math.max(0, minX - pad);
+    minY = Math.max(0, minY - pad);
+    maxX = Math.min(w - 1, maxX + pad);
+    maxY = Math.min(h - 1, maxY + pad);
+    const cw = Math.max(1, maxX - minX + 1);
+    const ch = Math.max(1, maxY - minY + 1);
+    const cropC = document.createElement('canvas');
+    cropC.width = cw;
+    cropC.height = ch;
+    const cropCtx = cropC.getContext('2d');
+    cropCtx.drawImage(sp, minX, minY, cw, ch, 0, 0, cw, ch);
+    sp.__croppedDataUrl = cropC.toDataURL();
+    return sp.__croppedDataUrl;
+  }
+
+  function getSpriteImgHtml(idx, pxSize = 20) {
+    const sp = iconSprites && iconSprites[idx];
+    if (sp && typeof sp.toDataURL === 'function') {
+      const url = getCroppedSpriteDataUrl(sp);
+      return `<img src="${url}" alt="" style="width:auto;height:${pxSize}px;max-width:${Math.round(pxSize * 1.25)}px;object-fit:contain;vertical-align:middle;display:inline-block;filter:drop-shadow(0 1px 2px rgba(0,0,0,0.45));">`;
+    }
+    const items = getActiveItems();
+    const sym = items[idx] || '';
+    return `<span style="font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif;font-size:${Math.round(pxSize * 0.9)}px;line-height:1;">${sym}</span>`;
   }
 
   function buildSprites() {
@@ -6250,6 +6326,10 @@
     const hiddenSpan = document.getElementById('rubikSolutionBannerText');
     if (!step1El || !colsEl) return;
 
+    if (b2El) b2El.innerHTML = '';
+    if (b3El) b3El.innerHTML = '';
+    if (b4El) b4El.innerHTML = '';
+
     if (!showSolutionCommentsEnabled) {
       step1El.textContent = (currentLang === 'es')
         ? '⚙️ Reproduciendo solución paso a paso...'
@@ -6259,24 +6339,46 @@
       return;
     }
 
+    const isClassicSol = (cubeMode !== 'matrix4');
     colsEl.style.display = 'grid';
-    const rawLines = String(msg).split('\n');
-    const line1 = rawLines[0] || '';
-    const fmtSym = (s) => String(s)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(
-        /&quot;([^&]+?)&quot;/g,
-        '<span style="display:inline-flex;align-items:center;justify-content:center;padding:0 5px;margin:0 2px;border-radius:6px;background:rgba(255,255,255,0.16);border:1px solid rgba(125,211,252,0.55);font-family:\'Apple Color Emoji\',\'Segoe UI Emoji\',\'Noto Color Emoji\',sans-serif;font-size:16px;line-height:1.15;color:#ffffff;">$1</span>'
-      );
+    colsEl.style.gridTemplateColumns = isClassicSol ? 'minmax(0, 1fr)' : 'repeat(3, minmax(0, 1fr))';
+    if (colsEl.children[1]) colsEl.children[1].style.display = isClassicSol ? 'none' : '';
+    if (colsEl.children[2]) colsEl.children[2].style.display = isClassicSol ? 'none' : '';
 
-    step1El.innerHTML = fmtSym(line1);
+    const normalizedMsg = String(msg).replace(/\\n/g, '\n');
+    const rawLines = normalizedMsg.split('\n');
+    const line1 = rawLines[0] || '';
+
+    const renderRichLine = (rawStr, imgSize = 18) => {
+      const esc = String(rawStr)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+      const withSpr = esc.replace(
+        /\[\[SPR:(\d+):([^\]]*)\]\]/g,
+        (_, idxStr, lblText) => {
+          const fIdx = Number(idxStr);
+          const imgTag = getSpriteImgHtml(fIdx, imgSize);
+          const extra = lblText ? `<span style="margin-left:1px;font-size:11px;font-weight:800;color:#ffffff;">${lblText}</span>` : '';
+          return `<span style="display:inline-flex;align-items:center;vertical-align:middle;margin:0 2px;">${imgTag}${extra}</span>`;
+        }
+      );
+      return withSpr.replace(
+        /\[\[DIR:(up|down|left|right):(#[0-9a-fA-F]{3,8}):([^\]]+)\]\]/g,
+        (_, _dKey, hexCol, glyph) => {
+          const fPx = Math.max(24, imgSize + 6);
+          return `<span style="display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;margin:0 4px;color:${hexCol};font-size:${fPx}px;font-weight:900;line-height:1;-webkit-text-stroke:1.4px ${hexCol};text-shadow:0 0 1px ${hexCol};">${glyph}</span>`;
+        }
+      );
+    };
+
+    step1El.innerHTML = renderRichLine(line1, 20);
 
     const sections = { s2: [], s3: [], s4: [] };
     let curSec = null;
     for (let i = 1; i < rawLines.length; i++) {
       const ln = rawLines[i];
+      if (!ln || !ln.trim()) continue;
       if (/^(2\.\s*(Junta|Joins):)/i.test(ln.trim())) {
         curSec = 's2';
         if (t2El) t2El.textContent = ln.trim();
@@ -6292,15 +6394,15 @@
         if (t4El) t4El.textContent = ln.trim();
         continue;
       }
-      if (curSec && ln.trim()) {
+      if (curSec) {
         sections[curSec].push(ln.replace(/^\s*-\s*/, '• '));
       }
     }
 
     if (b2El) b2El.textContent = sections.s2.join('\n');
-    if (b3El) b3El.textContent = sections.s3.join('\n');
-    if (b4El) b4El.textContent = sections.s4.join('\n');
-    if (hiddenSpan) hiddenSpan.textContent = String(msg);
+    if (b3El) b3El.innerHTML = sections.s3.map(l => renderRichLine(l, 16)).join('<br>');
+    if (b4El) b4El.innerHTML = sections.s4.map(l => renderRichLine(l, 16)).join('<br>');
+    if (hiddenSpan) hiddenSpan.textContent = normalizedMsg.replace(/\[\[SPR:\d+:([^\]]+?)\]\]/g, '$1');
   }
 
   function updatePauseGameButtonLabel() {
@@ -8177,6 +8279,7 @@
           window.__currentRubikSolStep = null;
           window.__rubikSolStage = null;
           if (Array.isArray(window.__pendingRubikSolutionSteps) && window.__pendingRubikSolutionSteps.length > 0) {
+            window.__rubikSolStepIndex = (window.__rubikSolStepIndex || 1) + 1;
             const nextStep = window.__pendingRubikSolutionSteps.shift();
             moveQueue.push(nextStep);
             window.__rubikSolutionPauseUntil = performance.now() + getSolutionIntervalMs();
@@ -8555,6 +8658,8 @@
       });
     }
     moveQueue = [];
+    window.__rubikSolTotalSteps = steps.length;
+    window.__rubikSolStepIndex = 1;
     if (steps.length > 0) {
       const first = steps.shift();
       window.__pendingRubikSolutionSteps = steps;
@@ -9468,6 +9573,18 @@
     };
   }
 
+  function getFaceViewName(faceId, faceMap, isEs) {
+    if (faceMap) {
+      if (faceId === faceMap.topFace) return isEs ? 'superior' : 'top';
+      if (faceId === faceMap.bottomFace) return isEs ? 'inferior' : 'bottom';
+      if (faceId === faceMap.leftFace) return isEs ? 'izquierda' : 'left';
+      if (faceId === faceMap.rightFace) return isEs ? 'derecha' : 'right';
+    }
+    const fallbackEs = ['superior', 'inferior', 'izquierda', 'derecha', 'frontal', 'trasera'];
+    const fallbackEn = ['top', 'bottom', 'left', 'right', 'front', 'back'];
+    return isEs ? (fallbackEs[faceId] || `cara ${faceId + 1}`) : (fallbackEn[faceId] || `face ${faceId + 1}`);
+  }
+
   function pickRepresentativeTileForLayerMove(def) {
     if (!def || !Array.isArray(cubies) || cubies.length === 0) return null;
     const orientMat = activeControlOrientMat || getCurrentViewMat();
@@ -9541,18 +9658,18 @@
     }
 
     const dirPhraseEs = {
-      up: 'arriba (azul)',
-      down: 'abajo (morado)',
-      left: 'la izquierda (verde)',
-      right: 'la derecha (naranja)'
-    }[dirScreen] || 'arriba (azul)';
+      up: 'posición arriba usando flecha azul [[DIR:up:#0284c7:⬆]]',
+      down: 'posición abajo usando flecha morada [[DIR:down:#7c3aed:⬇]]',
+      left: 'posición izquierda usando flecha verde [[DIR:left:#059669:⬅]]',
+      right: 'posición derecha usando flecha naranja [[DIR:right:#f97316:➡]]'
+    }[dirScreen] || 'posición arriba usando flecha azul [[DIR:up:#0284c7:⬆]]';
 
     const dirPhraseEn = {
-      up: 'up (blue)',
-      down: 'down (purple)',
-      left: 'left (green)',
-      right: 'right (orange)'
-    }[dirScreen] || 'up (blue)';
+      up: 'up position using blue arrow [[DIR:up:#0284c7:⬆]]',
+      down: 'down position using purple arrow [[DIR:down:#7c3aed:⬇]]',
+      left: 'left position using green arrow [[DIR:left:#059669:⬅]]',
+      right: 'right position using orange arrow [[DIR:right:#f97316:➡]]'
+    }[dirScreen] || 'up position using blue arrow [[DIR:up:#0284c7:⬆]]';
 
     const shortColorNamesEs = ['rosa', 'lila', 'verde menta', 'azul', 'amarillo', 'naranja'];
     const shortColorNamesEn = ['pink', 'lavender', 'mint', 'blue', 'yellow', 'orange'];
@@ -9581,132 +9698,224 @@
     const beforeFaceStickers = new Map();
     const afterFaceStickers = new Map();
 
-    for (let idx = 0; idx < cubies.length; idx++) {
-      const pos = simPos.get(idx);
-      const stMap = simStickers.get(idx);
-      const inLayer = def.layers.some(l => Math.abs(pos[def.axis] - l) < 0.01);
-      for (const fStr in stMap) {
-        const f = Number(fStr);
-        if (!beforeFaceStickers.has(f)) beforeFaceStickers.set(f, []);
-        beforeFaceStickers.get(f).push(stMap[f]);
+    const getFaceMatrixArr = (posMap, stMap, f) => {
+      const arr = Array(gridN * gridN).fill(null);
+      const halfOffset = (gridN - 1) / 2;
+      const last = gridN - 1;
+      for (let idx = 0; idx < cubies.length; idx++) {
+        const p = posMap.get(idx);
+        const st = stMap.get(idx)[f];
+        if (!st) continue;
+        const ix = Math.round(p[0] + halfOffset);
+        const iy = Math.round(p[1] + halfOffset);
+        const iz = Math.round(p[2] + halfOffset);
+        if (f === 0) arr[iz * gridN + ix] = st;
+        else if (f === 1) arr[(last - iz) * gridN + ix] = st;
+        else if (f === 2) arr[(last - iy) * gridN + iz] = st;
+        else if (f === 3) arr[(last - iy) * gridN + (last - iz)] = st;
+        else if (f === 4) arr[(last - iy) * gridN + ix] = st;
+        else if (f === 5) arr[(last - iy) * gridN + (last - ix)] = st;
       }
-      if (inLayer) {
-        const np = rotateVec90(pos, def.axis, def.dir);
-        simPos.set(idx, [
-          Math.round(np[0] * 2) / 2,
-          Math.round(np[1] * 2) / 2,
-          Math.round(np[2] * 2) / 2
-        ]);
+      return arr;
+    };
+
+    const countFaceDuplicates = (arr) => {
+      let dupCount = 0;
+      const dupFruitSet = new Set();
+      for (let r = 0; r < gridN; r++) {
+        const counts = new Map();
+        for (let c = 0; c < gridN; c++) {
+          const st = arr[r * gridN + c];
+          if (st && st.fruit !== null && st.fruit !== undefined) {
+            counts.set(st.fruit, (counts.get(st.fruit) || 0) + 1);
+          }
+        }
+        for (const [fr, cnt] of counts.entries()) {
+          if (cnt > 1) {
+            dupCount += (cnt - 1);
+            dupFruitSet.add(fr);
+          }
+        }
+      }
+      for (let c = 0; c < gridN; c++) {
+        const counts = new Map();
+        for (let r = 0; r < gridN; r++) {
+          const st = arr[r * gridN + c];
+          if (st && st.fruit !== null && st.fruit !== undefined) {
+            counts.set(st.fruit, (counts.get(st.fruit) || 0) + 1);
+          }
+        }
+        for (const [fr, cnt] of counts.entries()) {
+          if (cnt > 1) {
+            dupCount += (cnt - 1);
+            dupFruitSet.add(fr);
+          }
+        }
+      }
+      return { dupCount, dupFruits: Array.from(dupFruitSet) };
+    };
+
+    const countSameColorMatches = (arr) => {
+      const counts = new Map();
+      for (const st of arr) {
+        if (!st) continue;
+        counts.set(st.face, (counts.get(st.face) || 0) + 1);
+      }
+      let best = 0;
+      for (const v of counts.values()) {
+        if (v > best) best = v;
+      }
+      return best;
+    };
+
+    for (let f = 0; f < 6; f++) {
+      beforeFaceStickers.set(f, getFaceMatrixArr(simPos, simStickers, f));
+    }
+
+    for (let idx = 0; idx < cubies.length; idx++) {
+      const p = simPos.get(idx);
+      if (def.layers.some(l => Math.abs(p[def.axis] - l) < 0.01)) {
+        const np = rotateVec90(p, def.axis, def.dir).map(v => Math.round(v * 2) / 2);
+        simPos.set(idx, np);
+        const curSt = simStickers.get(idx);
         const nextSt = {};
-        for (const fStr in stMap) {
+        for (const fStr in curSt) {
           const f = Number(fStr);
-          const nf = normalToFaceId(rotateVec90(FACE_NORMALS[f], def.axis, def.dir));
-          nextSt[nf] = stMap[f];
+          const nn = rotateVec90(FACE_NORMALS[f], def.axis, def.dir);
+          nextSt[normalToFaceId(nn)] = curSt[f];
         }
         simStickers.set(idx, nextSt);
       }
     }
 
-    for (let idx = 0; idx < cubies.length; idx++) {
-      const stMap = simStickers.get(idx);
-      for (const fStr in stMap) {
-        const f = Number(fStr);
-        if (!afterFaceStickers.has(f)) afterFaceStickers.set(f, []);
-        afterFaceStickers.get(f).push(stMap[f]);
+    for (let f = 0; f < 6; f++) {
+      afterFaceStickers.set(f, getFaceMatrixArr(simPos, simStickers, f));
+    }
+
+    const removedDetailsEs = [];
+    const removedDetailsEn = [];
+    const gainedFacesEs = [];
+    const gainedFacesEn = [];
+
+    for (let f = 0; f < 6; f++) {
+      const vName = getFaceViewName(f, faceMap, isEs);
+      const bArr = beforeFaceStickers.get(f);
+      const aArr = afterFaceStickers.get(f);
+      if (cubeMode === 'matrix4') {
+        const bDup = countFaceDuplicates(bArr);
+        const aDup = countFaceDuplicates(aArr);
+        if (aDup.dupCount < bDup.dupCount) {
+          const removedFruits = bDup.dupFruits.filter(fr => !aDup.dupFruits.includes(fr));
+          const listToShow = removedFruits.length > 0 ? removedFruits : bDup.dupFruits;
+          const itemsTagList = listToShow.map(fr => `[[SPR:${fr}:]]`);
+          if (itemsTagList.length > 0) {
+            removedDetailsEs.push(`${itemsTagList.join(', ')} en ${vName}`);
+            removedDetailsEn.push(`${itemsTagList.join(', ')} on ${vName}`);
+          } else {
+            removedDetailsEs.push(`repetidos en ${vName}`);
+            removedDetailsEn.push(`duplicates on ${vName}`);
+          }
+        }
+      }
+      const bCol = countSameColorMatches(bArr);
+      const aCol = countSameColorMatches(aArr);
+      if (aCol > bCol) {
+        gainedFacesEs.push(vName);
+        gainedFacesEn.push(vName);
       }
     }
 
-    const items = (cubeMode === 'matrix4') ? getActiveItems() : [];
+    const reasonEs = removedDetailsEs.length > 0
+      ? `porque quita ${removedDetailsEs.join(' y ')}`
+      : (gainedFacesEs.length > 0
+          ? `porque junta colores en ${gainedFacesEs.join(', ')}`
+          : `porque avanza un paso hacia la solución`);
 
-    let line1 = '';
+    const reasonEn = removedDetailsEn.length > 0
+      ? `because it removes ${removedDetailsEn.join(' and ')}`
+      : (gainedFacesEn.length > 0
+          ? `because it groups matching colors on ${gainedFacesEn.join(', ')}`
+          : `because it moves one step closer to solved`);
+
+    let selFaceView = null;
+    let selSymbolTag = '';
+    let selColorShort = '';
     if (rep && rep.cubie && rep.cubie.stickers[rep.face]) {
       const st = rep.cubie.stickers[rep.face];
-      const fEs = faceMap.faceToEs.get(rep.face) || 'cara superior';
-      const fEn = faceMap.faceToEn.get(rep.face) || 'top face';
-      const locEs = fEs.replace(/^cara\s+/i, '');
-      const locEn = fEn.replace(/\s+face$/i, '');
+      selFaceView = getFaceViewName(rep.face, faceMap, isEs);
+      selColorShort = getShortColor(st.face);
       if (cubeMode === 'matrix4' && st.fruit !== null && st.fruit !== undefined) {
-        const sym = (items && items[st.fruit]) ? items[st.fruit] : ((THEMES.frutas && THEMES.frutas.items[st.fruit]) ? THEMES.frutas.items[st.fruit] : '');
-        line1 = isEs
-          ? `1. Selecciona "${sym}" de la cara ${locEs} y gira hacia ${dirPhraseEs}`
-          : `1. Select "${sym}" on the ${locEn} face and turn ${dirPhraseEn}`;
+        selSymbolTag = `[[SPR:${st.fruit}:]]`;
       } else {
-        line1 = isEs
-          ? `1. Selecciona de la cara ${locEs} y gira hacia ${dirPhraseEs}`
-          : `1. Select on the ${locEn} face and turn ${dirPhraseEn}`;
+        selSymbolTag = selColorShort;
       }
+    }
+
+    const stepNum = Math.max(1, (window.__rubikSolStepIndex || 1));
+    const totalSteps = Math.max(stepNum, (window.__rubikSolTotalSteps || stepNum));
+    const prefix = `${stepNum}/${totalSteps}. `;
+
+    let line1;
+    if (cubeMode === 'matrix4') {
+      line1 = isEs
+        ? `${prefix}Selecciona ${selSymbolTag} en la cara ${selFaceView || ''} y gira hacia ${dirPhraseEs} (${reasonEs}).`
+        : `${prefix}Select ${selSymbolTag} on the ${selFaceView || ''} face and turn to ${dirPhraseEn} (${reasonEn}).`;
     } else {
       line1 = isEs
-        ? `1. Gira hacia ${dirPhraseEs}`
-        : `1. Turn ${dirPhraseEn}`;
+        ? `${prefix}Selecciona la ficha ${selColorShort} en la cara ${selFaceView || ''} y gira hacia ${dirPhraseEs} (${reasonEs}).`
+        : `${prefix}Select the ${selColorShort} piece on the ${selFaceView || ''} face and turn to ${dirPhraseEn} (${reasonEn}).`;
     }
 
-    // Todas las 6 caras del cubo basadas en la definición del cubo central
-    const slots = [
-      { f: faceMap.topFace,       es: 'Superior',     en: 'Top' },
-      { f: faceMap.bottomFace,    es: 'Baja',         en: 'Bottom' },
-      { f: faceMap.leftFace,      es: 'Izquierda',    en: 'Left' },
-      { f: faceMap.rightFace,     es: 'Derecha',      en: 'Right' },
-      { f: faceMap.backLeftFace,  es: 'Trasera izq.', en: 'Back-Left' },
-      { f: faceMap.backRightFace, es: 'Trasera der.', en: 'Back-Right' }
-    ];
+    const col2Title = isEs ? '2. Junta:' : '2. Joins:';
+    const col3Title = isEs ? '3. Sin repetir:' : '3. Unique:';
+    const col4Title = isEs ? '4. Repetidos:' : '4. Repeated:';
 
-    const joinLines = [];
+    const joinedLines = [];
+    for (let f = 0; f < 6; f++) {
+      const vName = getFaceViewName(f, faceMap, isEs);
+      const bArr = beforeFaceStickers.get(f);
+      const aArr = afterFaceStickers.get(f);
+      const bCol = countSameColorMatches(bArr);
+      const aCol = countSameColorMatches(aArr);
+      const colName = getShortColor(f);
+      if (aCol > bCol) {
+        joinedLines.push(isEs ? `- ${vName}: +${aCol - bCol} ${colName} (${aCol}/${gridN * gridN})` : `- ${vName}: +${aCol - bCol} ${colName} (${aCol}/${gridN * gridN})`);
+      } else if (aCol < bCol) {
+        joinedLines.push(isEs ? `- ${vName}: ${aCol - bCol} ${colName} (${aCol}/${gridN * gridN})` : `- ${vName}: ${aCol - bCol} ${colName} (${aCol}/${gridN * gridN})`);
+      }
+    }
+    const col2Body = joinedLines.length > 0
+      ? joinedLines.join('\n')
+      : (isEs ? '- Sin cambios de color en este giro' : '- No color match change on this turn');
+
     const uniqueLines = [];
-    const dupLines = [];
-
-    for (const slot of slots) {
-      const lbl = isEs ? slot.es : slot.en;
-      const bList = beforeFaceStickers.get(slot.f) || [];
-      const aList = afterFaceStickers.get(slot.f) || [];
-
-      const bColCnt = {};
-      const aColCnt = {};
-      for (const s of bList) bColCnt[s.face] = (bColCnt[s.face] || 0) + 1;
-      for (const s of aList) aColCnt[s.face] = (aColCnt[s.face] || 0) + 1;
-
-      const gained = [];
-      for (const cidStr in aColCnt) {
-        const cid = Number(cidStr);
-        const beforeC = bColCnt[cid] || 0;
-        const afterC = aColCnt[cid] || 0;
-        if (afterC > beforeC) {
-          gained.push(`${getShortColor(cid)} (${beforeC}→${afterC})`);
+    const repeatedLines = [];
+    if (cubeMode === 'matrix4') {
+      for (let f = 0; f < 6; f++) {
+        const vName = getFaceViewName(f, faceMap, isEs);
+        const aArr = afterFaceStickers.get(f);
+        const counts = new Map();
+        for (const st of aArr) {
+          if (st && st.fruit !== null && st.fruit !== undefined) {
+            counts.set(st.fruit, (counts.get(st.fruit) || 0) + 1);
+          }
         }
-      }
-      joinLines.push(`   - ${lbl}: ${gained.length > 0 ? gained.join(', ') : (isEs ? 'ninguno' : 'none')}`);
-
-      if (cubeMode === 'matrix4') {
-        const aSymCnt = {};
-        for (const s of aList) {
-          if (s.fruit !== null && s.fruit !== undefined) aSymCnt[s.fruit] = (aSymCnt[s.fruit] || 0) + 1;
+        const uniqTags = [];
+        const repTags = [];
+        for (const [fr, cnt] of counts.entries()) {
+          const itemLabel = getItemDisplayName(currentTheme, fr, isEs);
+          if (cnt === 1) uniqTags.push(`[[SPR:${fr}:]]`);
+          else if (cnt > 1) repTags.push(`[[SPR:${fr}:×${cnt}]]`);
         }
-        const uniq = Object.keys(aSymCnt).filter(k => aSymCnt[k] === 1).map(k => items[Number(k)]);
-        const dups = Object.keys(aSymCnt).filter(k => aSymCnt[k] > 1).map(k => `${items[Number(k)]}×${aSymCnt[k]}`);
-
-        uniqueLines.push(`   - ${lbl}: ${uniq.length > 0 ? uniq.join(' ') : (isEs ? 'ninguno' : 'none')}`);
-        dupLines.push(`   - ${lbl}: ${dups.length > 0 ? dups.join(' ') : (isEs ? 'ninguno' : 'none')}`);
+        uniqueLines.push(`- ${vName} (${uniqTags.length}/16): ${uniqTags.length > 0 ? uniqTags.join(' ') : (isEs ? 'ninguno' : 'none')}`);
+        repeatedLines.push(`- ${vName}: ${repTags.length > 0 ? repTags.join(' ') : (isEs ? 'sin repetidos' : 'none')}`);
       }
     }
 
-    if (cubeMode !== 'matrix4') {
-      const h2 = isEs ? '2. Junta:' : '2. Joins:';
-      return `${line1}\n${h2}\n${joinLines.join('\n')}`;
-    }
+    const col3Body = uniqueLines.length > 0 ? uniqueLines.join('\n') : (isEs ? '- Modo clásico (sin símbolos)' : '- Classic mode (no symbols)');
+    const col4Body = repeatedLines.length > 0 ? repeatedLines.join('\n') : (isEs ? '- Modo clásico (sin repetidos)' : '- Classic mode (no duplicates)');
 
-    const h2 = isEs ? '2. Junta:' : '2. Joins:';
-    const h3 = isEs ? '3. Sin repetir:' : '3. Unique:';
-    const h4 = isEs ? '4. Repetidos:' : '4. Repeated:';
-
-    return [
-      line1,
-      h2,
-      ...joinLines,
-      h3,
-      ...uniqueLines,
-      h4,
-      ...dupLines
-    ].join('\n');
+    return `${line1}\n${col2Title}\n${col2Body}\n${col3Title}\n${col3Body}\n${col4Title}\n${col4Body}`;
   }
   function launchGameBySpec(targetGame, opts = {}) {
     clearSdkSolutionPlayback();
