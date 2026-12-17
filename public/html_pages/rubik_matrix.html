@@ -2152,6 +2152,64 @@
     }
   }
 
+
+  /* MOBILE FAST & CLEAN LAYOUT ENHANCEMENTS */
+  @media (max-width: 900px) {
+    .topbar {
+      padding: 6px 8px;
+      gap: 6px;
+    }
+    .actions {
+      gap: 6px;
+    }
+    .theme-group, .lang-group, .scramble-group {
+      flex-wrap: wrap;
+    }
+    .sudoku-grid {
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.16);
+    }
+  }
+  @media (max-width: 640px) {
+    .topbar {
+      padding: 6px 8px;
+      gap: 6px;
+    }
+    .title-box {
+      gap: 6px;
+    }
+    .theme-select, .lang-select, .scramble-select {
+      max-width: none;
+      min-height: 32px;
+      font-size: 12px;
+    }
+    button, .view-btn, .slice-btn, .undo-btn, .sudoku-tool-btn, .sheet-pill-btn {
+      min-height: 34px;
+      font-size: 12px;
+    }
+    .dpad-cross {
+      grid-template-columns: repeat(3, 34px);
+      grid-template-rows: repeat(3, 34px);
+      gap: 4px;
+      padding: 5px;
+    }
+    .stage {
+      grid-template-columns: minmax(0, 1fr) 144px;
+      grid-template-rows: auto minmax(290px, 1fr) auto;
+    }
+    .bottombar {
+      width: 144px;
+      padding: 6px 5px;
+      gap: 6px;
+    }
+    .sudoku-num-btn {
+      width: 40px;
+      min-width: 40px;
+      height: 38px;
+      min-height: 38px;
+      font-size: 16px;
+    }
+  }
+
 </style>
 </head>
 <body>
@@ -2502,7 +2560,7 @@
   <div style="flex:1 1 0;min-width:0;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;">
     <div id="sudokuSolutionBanner" style="display:none;width:100%;max-width:640px;padding:10px 16px;border-radius:14px;background:linear-gradient(135deg,#0f172a,#1e293b);border:1.5px solid rgba(56,189,248,0.55);color:#f8fafc;font-size:14px;font-weight:700;text-align:center;box-shadow:0 8px 24px rgba(15,23,42,0.22);">
       <span id="sudokuSolutionBannerText"></span>
-      <button type="button" id="btnToggleSudokuSolutionPause" style="margin-left:12px;padding:4px 11px;font-size:12px;border-radius:8px;background:#0284c7;border-color:#38bdf8;color:#fff;">⏸ Pausar Solución</button>
+      
     </div>
     <div class="sudoku-board-container" id="sudokuBoardContainer">
       <div class="sdk-coord-top-row" id="sdkCoordTopRow"></div>
@@ -4615,19 +4673,7 @@
       iconSprites[idx] = icC;
     }
 
-    // 3. Sprites combinados de referencia
-    for (let f = 0; f < 6; f++) {
-      for (let idx = 0; idx < 16; idx++) {
-        const key = f + '_' + idx;
-        const c = document.createElement('canvas');
-        c.width = size;
-        c.height = size;
-        const ctx = c.getContext('2d');
-        ctx.drawImage(bgSprites[f], 0, 0);
-        ctx.drawImage(iconSprites[idx], 0, 0);
-        stickerSprites[key] = c;
-      }
-    }
+    // 3. Sprites combinados bajo demanda (evita crear 96 canvases pesados al inicio)
   }
 
 
@@ -6081,11 +6127,12 @@
       if (rightPaneEl) rightPaneEl.classList.add('hidden');
     }
 
-    // En la barra superior, dejar visibles únicamente: New Session, New Game (al lado), Show Comments y Speed
+    // En la barra superior, dejar visibles únicamente: New Session, New Game (al lado), Pausar Solución (al lado), Show Comments y Speed
     const keepIds = new Set([
       'btnNewSession',
       'btnStart',
       'btnToggleRubikSolutionPause',
+      'btnToggleSudokuSolutionPause',
       'solutionOptsGroup',
       'chkShowSolutionComments',
       'lblShowSolutionComments',
@@ -6120,6 +6167,24 @@
     const rBottomBar = document.querySelector('#rubikPlayArea .bottombar');
     const rBanner = document.getElementById('rubikSolutionBanner');
     const rPauseTopBtn = document.getElementById('btnToggleRubikSolutionPause');
+    const startBtn = document.getElementById('btnStart');
+    let sPauseBtn = document.getElementById('btnToggleSudokuSolutionPause');
+    if (!sPauseBtn && startBtn && startBtn.parentElement) {
+      sPauseBtn = document.createElement('button');
+      sPauseBtn.type = 'button';
+      sPauseBtn.id = 'btnToggleSudokuSolutionPause';
+      sPauseBtn.style.cssText = 'padding:6px 12px;font-size:12.5px;border-radius:8px;background:#0284c7;border-color:#38bdf8;color:#fff;';
+      sPauseBtn.textContent = (currentLang === 'es') ? '⏸ Pausar Solución' : '⏸ Pause Solution';
+      sPauseBtn.addEventListener('click', (e) => {
+        e.stopImmediatePropagation();
+        toggleSolutionPlaybackPause();
+      });
+    }
+    if (sPauseBtn && startBtn && startBtn.parentElement) {
+      if (sPauseBtn.parentElement !== startBtn.parentElement || sPauseBtn.previousElementSibling !== startBtn) {
+        startBtn.insertAdjacentElement('afterend', sPauseBtn);
+      }
+    }
     if (rBottomBar) {
       rBottomBar.style.display = inRubikSol ? 'none' : '';
     }
@@ -6128,6 +6193,9 @@
     }
     if (rPauseTopBtn) {
       rPauseTopBtn.style.display = inRubikSol ? 'inline-flex' : 'none';
+    }
+    if (sPauseBtn) {
+      sPauseBtn.style.display = inSudokuSol ? 'inline-flex' : 'none';
     }
 
     const sPadBar = document.getElementById('sudokuBottomPadBar');
@@ -6144,6 +6212,11 @@
   function renderSolutionBannerMessage(targetGame, msg) {
     if (targetGame === 'sudoku') {
       const span = document.getElementById('sudokuSolutionBannerText');
+      const sPauseBtn = document.getElementById('btnToggleSudokuSolutionPause');
+      const startBtn = document.getElementById('btnStart');
+      if (sPauseBtn && startBtn && startBtn.parentElement && sPauseBtn.parentElement !== startBtn.parentElement) {
+        startBtn.insertAdjacentElement('afterend', sPauseBtn);
+      }
       if (!span) return;
       span.style.whiteSpace = 'pre-line';
       span.style.display = 'inline-block';
@@ -7626,7 +7699,9 @@
   const CAM_DIR = [1 / Math.sqrt(3), 1 / Math.sqrt(3), 1 / Math.sqrt(3)];
 
   function renderCube(canvas, orientMat, paddingRatio, isCenter = false) {
-    const dpr = window.devicePixelRatio || 1;
+    const rawDpr = window.devicePixelRatio || 1;
+    const isMobileViewport = window.innerWidth <= 900;
+    const dpr = isMobileViewport ? Math.min(rawDpr, 1.5) : Math.min(rawDpr, 2);
     const rect = canvas.getBoundingClientRect();
     if (rect.width < 2 || rect.height < 2) return;
     const w = Math.floor(rect.width * dpr);
