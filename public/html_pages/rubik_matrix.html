@@ -11185,7 +11185,7 @@
       redRect.style.strokeWidth = '6.5';
       svg.appendChild(redRect);
 
-      if (fVal > 0) {
+      if (sdkRadarEnabled && fVal > 0) {
         for (let r = 0; r < sdkGridSize; r++) {
           for (let c = 0; c < sdkGridSize; c++) {
             if (r === fR && c === fC) continue;
@@ -11372,15 +11372,16 @@
         ? Math.floor(activeFocus.r / sdkBoxSize) * sdkBoxSize + Math.floor(activeFocus.c / sdkBoxSize)
         : -1;
       const inSamePeerAsFocus = Boolean(
+        sdkRadarEnabled &&
         activeFocus &&
         (activeFocus.r === r || activeFocus.c === c || boxIdx === focusBox) &&
         !(activeFocus.r === r && activeFocus.c === c)
       );
       const isRepeatedInZone = Boolean(
-        activeFocus && focusVal > 0 && val === focusVal && inSamePeerAsFocus
+        sdkRadarEnabled && activeFocus && focusVal > 0 && val === focusVal && inSamePeerAsFocus
       );
       const isHiddenMatch = Boolean(
-        activeFocus && focusVal > 0 && val === focusVal && !isRepeatedInZone
+        sdkRadarEnabled && activeFocus && focusVal > 0 && val === focusVal && !isRepeatedInZone
       );
 
       cell.classList.toggle(
