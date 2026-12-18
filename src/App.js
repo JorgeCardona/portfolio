@@ -21,7 +21,7 @@ function App() {
           <h1>Welcome to the Portfolio of Jorge Cardona</h1>
           <h2 style={{ fontWeight: 'normal' }}>
             Please select an item from the menu to explore the portfolio, or{' '}
-            <strong style={{ color: '#ff3b3b', fontWeight: 'bold' }}>try the interactive Rubik Matrix below</strong>.
+            <strong style={{ color: '#ff3b3b', fontWeight: 'bold' }}>Take a break with these interactive games below.</strong>.
           </h2>
           <DigitalClock />
           <div className="social-links">
