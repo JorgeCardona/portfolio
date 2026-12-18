@@ -43,6 +43,112 @@
     display: none !important;
   }
 
+  /* COLORES EXACTOS DE BOTONES EN MODO RUBIK CUBE (FILA 2 Y FILA 3, SIN TOCAR SUDOKU NI FILA 1) */
+  body:not(:has(#sudokuStageArea.active)) #btnScramble {
+    background: #8E44AD !important;
+    border-color: #8E44AD !important;
+    color: #FFFFFF !important;
+  }
+  body:not(:has(#sudokuStageArea.active)) #btnPauseGame {
+    background: #0984E3 !important;
+    border-color: #0984E3 !important;
+    color: #FFFFFF !important;
+  }
+  body:not(:has(#sudokuStageArea.active)) #btnReset {
+    background: #C0392B !important;
+    border-color: #C0392B !important;
+    color: #FFFFFF !important;
+  }
+  body:not(:has(#sudokuStageArea.active)) #btnAssist {
+    background: #0097A7 !important;
+    border-color: #0097A7 !important;
+    color: #FFFFFF !important;
+  }
+  body:not(:has(#sudokuStageArea.active)) #btnToggleViews {
+    background: #556B2F !important;
+    border-color: #556B2F !important;
+    color: #FFFFFF !important;
+  }
+  body:not(:has(#sudokuStageArea.active)) #btnToggleSideCubes {
+    background: #2C3E99 !important;
+    border-color: #2C3E99 !important;
+    color: #FFFFFF !important;
+  }
+  body:not(:has(#sudokuStageArea.active)) #btnMusic {
+    background: #7B1FA2 !important;
+    border-color: #7B1FA2 !important;
+    color: #FFFFFF !important;
+  }
+
+  /* COLORES EXACTOS DE BOTONES SOLO EN MODO SUDOKU (SIN TOCAR JS NI RUBIK) */
+  /* Fila 1 (Principales) */
+  body:has(#sudokuStageArea.active) #btnNewSession {
+    background: #6C5CE7 !important;
+    border-color: #6C5CE7 !important;
+    color: #FFFFFF !important;
+  }
+  body:has(#sudokuStageArea.active) #btnStart {
+    background: #00B894 !important;
+    border-color: #00B894 !important;
+    color: #FFFFFF !important;
+  }
+  body:has(#sudokuStageArea.active) #btnResetGame {
+    background: #E17055 !important;
+    border-color: #E17055 !important;
+    color: #FFFFFF !important;
+  }
+  body:has(#sudokuStageArea.active) #btnSaveCode {
+    background: #D6306A !important;
+    border-color: #D6306A !important;
+    color: #FFFFFF !important;
+  }
+  body:has(#sudokuStageArea.active) #btnLoadCode {
+    background: #B7791F !important;
+    border-color: #B7791F !important;
+    color: #FFFFFF !important;
+  }
+
+  /* Fila 2 (Controles de Sudoku) */
+  body:has(#sudokuStageArea.active) #btnPauseGame {
+    background: #0984E3 !important;
+    border-color: #0984E3 !important;
+    color: #FFFFFF !important;
+  }
+  body:has(#sudokuStageArea.active) #btnReset {
+    background: #C0392B !important;
+    border-color: #C0392B !important;
+    color: #FFFFFF !important;
+  }
+  body:has(#sudokuStageArea.active) #btnSudokuRadar {
+    background: #A04000 !important;
+    border-color: #A04000 !important;
+    color: #FFFFFF !important;
+  }
+  body:has(#sudokuStageArea.active) #btnAssist {
+    background: #2E7D32 !important;
+    border-color: #2E7D32 !important;
+    color: #FFFFFF !important;
+  }
+  body:has(#sudokuStageArea.active) #btnFullscreen {
+    background: #475569 !important;
+    border-color: #475569 !important;
+    color: #FFFFFF !important;
+  }
+  body:has(#sudokuStageArea.active) #btnHelp,
+  body:has(#sudokuStageArea.active) #btnRandomMusic,
+  body:has(#sudokuStageArea.active) #btnRandomTheme {
+    background: #334155 !important;
+    border-color: #334155 !important;
+    color: #FFFFFF !important;
+  }
+
+  /* Fila 3 (Audio) */
+  body:has(#sudokuStageArea.active) #btnMusic {
+    background: #7B1FA2 !important;
+    border-color: #7B1FA2 !important;
+    color: #FFFFFF !important;
+  }
+
   /* BARRA SUPERIOR */
   .topbar {
     display: flex;
@@ -2266,6 +2372,8 @@
     <button class="primary" id="btnNewSession" title="Open initial session setup modal">✨ New Session</button>
     <button class="success" id="btnStart">🎮 New Game</button>
     <button type="button" id="btnResetGame" style="background: linear-gradient(135deg, #f97316 0%, #c2410c 100%); border-color: #fb923c; color: #ffffff; box-shadow: 0 3px 12px rgba(234, 88, 12, 0.35);" title="Reset current game to its initial state">↺ Reset Game</button>
+    <button type="button" id="btnSaveCode" style="background: linear-gradient(135deg, #db2777 0%, #9d174d 100%); border-color: #f472b6; color: #ffffff; box-shadow: 0 3px 12px rgba(219, 39, 119, 0.35);" title="Save current game checkpoint"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px;"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>Save Game</button>
+    <button type="button" id="btnLoadCode" style="background: linear-gradient(135deg, #d97706 0%, #92400e 100%); border-color: #fbbf24; color: #ffffff; box-shadow: 0 3px 12px rgba(217, 119, 6, 0.35);" title="Load a saved game checkpoint"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:-2px;margin-right:4px;"><path d="M6 4h12a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4zm2 4v3H5v2h3v3h2v-3h3v-2h-3V8H8zm9.5 1.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm-2 3.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/></svg>Load Game</button>
     <button type="button" id="btnToggleRubikSolutionPause" style="display:none;padding:6px 12px;font-size:12.5px;border-radius:8px;background:linear-gradient(135deg,#0284c7 0%,#0369a1 100%);border-color:#38bdf8;color:#fff;">⏸ Pausar Solución</button>
     <div class="theme-group" id="gameSelectGroup">
       <span class="theme-label" id="gameSelectLabel">Game:</span>
@@ -2467,6 +2575,37 @@
     <div class="assist-modal-sub" id="solDoneModalSub">Hope this example helps on your next game. You’ve got this!</div>
     <div class="assist-modal-actions">
       <button type="button" class="assist-choice-btn assist-choice-yes is-focused" id="btnSolDoneOk">OK</button>
+    </div>
+  </div>
+</div>
+
+<div class="assist-modal-backdrop" id="saveCodeModal" role="dialog" aria-modal="true" aria-labelledby="saveCodeModalTitle">
+  <div class="assist-modal" style="max-width: 480px;">
+    <div class="assist-modal-icon" style="background:linear-gradient(135deg,rgba(219,39,119,0.28),rgba(157,23,77,0.35));border-color:rgba(244,114,182,0.55);">💾</div>
+    <div class="assist-modal-title" id="saveCodeModalTitle">Save Game</div>
+    <div class="assist-modal-sub" id="saveCodeModalSub">Copy this code or save a .rbk file to restore your exact game later.</div>
+    <textarea id="saveCodeOutput" readonly rows="5" style="width:100%;background:#0f172a;color:#e2e8f0;border:1.5px solid #334155;border-radius:10px;padding:10px;font-family:monospace;font-size:11.5px;resize:none;margin-bottom:10px;word-break:break-all;outline:none;"></textarea>
+    <div id="saveCodeCopyFeedback" style="min-height:18px;font-size:12.5px;font-weight:700;color:#6ee7b7;margin-bottom:10px;"></div>
+    <div class="assist-modal-actions" style="flex-wrap:wrap;">
+      <button type="button" class="assist-choice-btn assist-choice-yes is-focused" id="btnCopySaveCode">Copy Code</button>
+      <button type="button" class="assist-choice-btn" id="btnDownloadSaveTxt" style="background:linear-gradient(135deg,#db2777 0%,#9d174d 100%);border:1.5px solid #f472b6;color:#ffffff;">⬇ Save Game File</button>
+      <button type="button" class="assist-choice-btn assist-choice-no" id="btnCloseSaveCode">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="assist-modal-backdrop" id="loadCodeModal" role="dialog" aria-modal="true" aria-labelledby="loadCodeModalTitle">
+  <div class="assist-modal" style="max-width: 480px;">
+    <div class="assist-modal-icon" style="background:linear-gradient(135deg,rgba(217,119,6,0.28),rgba(146,64,14,0.35));border-color:rgba(251,191,36,0.55);">🕹️</div>
+    <div class="assist-modal-title" id="loadCodeModalTitle">Load Game</div>
+    <div class="assist-modal-sub" id="loadCodeModalSub">Paste your saved code below or load a .rbk save file to resume.</div>
+    <textarea id="loadCodeInput" rows="5" placeholder="Paste saved code here..." style="width:100%;background:#0f172a;color:#e2e8f0;border:1.5px solid #334155;border-radius:10px;padding:10px;font-family:monospace;font-size:11.5px;resize:none;margin-bottom:10px;word-break:break-all;outline:none;"></textarea>
+    <input type="file" id="loadCodeFileInput" accept=".rbk,.txt" style="display:none;">
+    <div id="loadCodeError" style="min-height:18px;font-size:12.5px;font-weight:700;color:#fda4af;margin-bottom:10px;"></div>
+    <div class="assist-modal-actions" style="flex-wrap:wrap;">
+      <button type="button" class="assist-choice-btn assist-choice-yes is-focused" id="btnConfirmLoadCode">Load Game</button>
+      <button type="button" class="assist-choice-btn" id="btnUploadSaveTxt" style="background:linear-gradient(135deg,#d97706 0%,#92400e 100%);border:1.5px solid #fbbf24;color:#ffffff;">⬆ Load Game File</button>
+      <button type="button" class="assist-choice-btn assist-choice-no" id="btnCancelLoadCode">Cancel</button>
     </div>
   </div>
 </div>
@@ -12012,6 +12151,718 @@ function finishSdkSolutionSequence() {
   if (solDoneModalEl) {
     solDoneModalEl.addEventListener('click', (e) => {
       if (e.target === solDoneModalEl) solDoneModalEl.classList.remove('open');
+    });
+  }
+
+
+  // =========================================================================
+  // SAVE / LOAD GAME BY PASSWORD CODE (JSON + UTF-8 SAFE BASE64)
+  // =========================================================================
+  function utf8ToBase64(str) {
+    const bytes = new TextEncoder().encode(str);
+    let bin = '';
+    for (let i = 0; i < bytes.length; i++) {
+      bin += String.fromCharCode(bytes[i]);
+    }
+    return btoa(bin);
+  }
+
+  function base64ToUtf8(b64) {
+    const bin = atob(b64.replace(/\s+/g, ''));
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) {
+      bytes[i] = bin.charCodeAt(i);
+    }
+    return new TextDecoder().decode(bytes);
+  }
+
+  // =========================================================================
+  // COMPACT v2 SERIALIZATION (ARRAY FORMAT + DEFLATE-RAW + BASE64URL)
+  // =========================================================================
+  function bytesToBase64Url(bytes) {
+    let bin = '';
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  function base64UrlToBytes(b64url) {
+    let b64 = b64url.replace(/-/g, '+').replace(/_/g, '/').replace(/\s+/g, '');
+    while (b64.length % 4) b64 += '=';
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return bytes;
+  }
+
+  function packBoardGrid(grid) {
+    if (!Array.isArray(grid) || grid.length === 0) return '';
+    return grid.map(r => r.map(v => (v === null || v === undefined || v === 0) ? '.' : v.toString(36)).join('')).join('');
+  }
+
+  function unpackBoardGrid(str, size) {
+    if (!str || typeof str !== 'string') return [];
+    const out = [];
+    for (let r = 0; r < size; r++) {
+      const row = [];
+      for (let c = 0; c < size; c++) {
+        const ch = str[r * size + c];
+        row.push((!ch || ch === '.') ? 0 : parseInt(ch, 36));
+      }
+      out.push(row);
+    }
+    return out;
+  }
+
+  function packNotes(notesBoard) {
+    if (!Array.isArray(notesBoard)) return [];
+    const out = [];
+    for (let r = 0; r < notesBoard.length; r++) {
+      const row = notesBoard[r];
+      if (!Array.isArray(row)) continue;
+      for (let c = 0; c < row.length; c++) {
+        const s = row[c];
+        if (s && s.size > 0) {
+          out.push(r, c, Array.from(s).map(v => Number(v).toString(36)).join(''));
+        }
+      }
+    }
+    return out;
+  }
+
+  function unpackNotes(arr, size) {
+    const board = Array.from({ length: size }, () => Array.from({ length: size }, () => new Set()));
+    if (!Array.isArray(arr)) return board;
+    for (let i = 0; i + 2 < arr.length; i += 3) {
+      const r = arr[i], c = arr[i + 1], str = String(arr[i + 2] || '');
+      if (r >= 0 && r < size && c >= 0 && c < size) {
+        for (let k = 0; k < str.length; k++) {
+          board[r][c].add(parseInt(str[k], 36));
+        }
+      }
+    }
+    return board;
+  }
+
+  function packMoves(arr) {
+    if (!Array.isArray(arr)) return [];
+    return arr.map(m => [m.axis, m.layers, m.dir]);
+  }
+
+  function unpackMoves(arr) {
+    if (!Array.isArray(arr)) return [];
+    return arr.map(m => ({ axis: m[0], layers: Array.isArray(m[1]) ? m[1].slice() : [m[1]], dir: m[2] }));
+  }
+
+  function packCubies(arr) {
+    if (!Array.isArray(arr)) return [];
+    return arr.map(c => {
+      const st = [];
+      for (const f in c.stickers) {
+        const s = c.stickers[f];
+        st.push(Number(f), s.face, s.fruit === null || s.fruit === undefined ? -1 : s.fruit);
+      }
+      return [c.pos[0], c.pos[1], c.pos[2], st];
+    });
+  }
+
+  function unpackCubies(arr) {
+    if (!Array.isArray(arr)) return [];
+    return arr.map(item => {
+      const pos = [item[0], item[1], item[2]];
+      const stickers = {};
+      const st = item[3] || [];
+      for (let i = 0; i + 2 < st.length; i += 3) {
+        stickers[st[i]] = { face: st[i + 1], fruit: st[i + 2] === -1 ? null : st[i + 2] };
+      }
+      return { pos, stickers };
+    });
+  }
+
+  function buildCompactV2Array(p) {
+    const isSdk = p.game === 'sudoku';
+    const meta = [
+      2,
+      isSdk ? 1 : 0,
+      p.lang,
+      p.theme,
+      p.difficulty,
+      p.elapsedMs,
+      p.timerFinished ? 1 : 0,
+      p.usedShowSolution ? 1 : 0
+    ];
+    if (isSdk) {
+      const s = p.sudoku;
+      meta.push([
+        s.boxSize,
+        s.gridSize,
+        packBoardGrid(s.initialBoard),
+        packBoardGrid(s.currentBoard),
+        packBoardGrid(s.solutionBoard),
+        packNotes(s.notesBoard),
+        packBoardGrid(s.regionColorMap),
+        s.moveCount,
+        s.assistedMoveCount,
+        s.gameCompleted ? 1 : 0,
+        s.radarEnabled ? 1 : 0
+      ]);
+    } else {
+      const r = p.rubik;
+      const snap = r.initialSnapshot ? [
+        packCubies(r.initialSnapshot.cubies),
+        packMoves(r.initialSnapshot.solutionStack),
+        r.initialSnapshot.activeTopFace,
+        r.initialSnapshot.flipState,
+        r.initialSnapshot.viewMat
+      ] : null;
+      meta.push([
+        r.cubeMode,
+        r.gridN,
+        r.activeTopFace,
+        r.flipState,
+        r.viewMat,
+        packCubies(r.cubies),
+        packMoves(r.solutionStack),
+        packMoves(r.moveHistory),
+        snap,
+        r.playerMoveCount,
+        r.assistedMoveCount
+      ]);
+    }
+    return meta;
+  }
+
+  function expandCompactV2Array(a) {
+    if (!Array.isArray(a) || a[0] !== 2) throw new Error('Invalid v2 array');
+    const isSdk = a[1] === 1;
+    const p = {
+      v: 1,
+      game: isSdk ? 'sudoku' : 'rubik',
+      lang: a[2],
+      theme: a[3],
+      difficulty: a[4],
+      elapsedMs: a[5],
+      timerFinished: a[6] === 1,
+      usedShowSolution: a[7] === 1
+    };
+    const d = a[8];
+    if (isSdk) {
+      const size = d[1];
+      p.sudoku = {
+        boxSize: d[0],
+        gridSize: size,
+        initialBoard: unpackBoardGrid(d[2], size),
+        currentBoard: unpackBoardGrid(d[3], size),
+        solutionBoard: unpackBoardGrid(d[4], size),
+        notesBoard: Array.isArray(d[5]) && d[5].length > 0 ? unpackNotes(d[5], size).map(r => r.map(s => Array.from(s))) : [],
+        regionColorMap: d[6] ? unpackBoardGrid(d[6], size) : [],
+        moveCount: d[7],
+        assistedMoveCount: d[8],
+        gameCompleted: d[9] === 1,
+        radarEnabled: d[10] === 1
+      };
+    } else {
+      const snap = d[8] ? {
+        cubies: unpackCubies(d[8][0]),
+        solutionStack: unpackMoves(d[8][1]),
+        activeTopFace: d[8][2],
+        flipState: d[8][3],
+        viewMat: d[8][4]
+      } : null;
+      p.rubik = {
+        cubeMode: d[0],
+        gridN: d[1],
+        activeTopFace: d[2],
+        flipState: d[3],
+        viewMat: d[4],
+        cubies: unpackCubies(d[5]),
+        solutionStack: unpackMoves(d[6]),
+        moveHistory: unpackMoves(d[7]),
+        initialSnapshot: snap,
+        playerMoveCount: d[9],
+        assistedMoveCount: d[10]
+      };
+    }
+    return p;
+  }
+
+  async function encodeSaveCodeV2(payload) {
+    const compactJson = JSON.stringify(buildCompactV2Array(payload));
+    const utf8Bytes = new TextEncoder().encode(compactJson);
+    if (typeof CompressionStream !== 'undefined') {
+      try {
+        const cs = new CompressionStream('deflate-raw');
+        const writer = cs.writable.getWriter();
+        writer.write(utf8Bytes);
+        writer.close();
+        const compressedBuf = await new Response(cs.readable).arrayBuffer();
+        return 'v2:' + bytesToBase64Url(new Uint8Array(compressedBuf));
+      } catch (_) {}
+    }
+    return 'v2u:' + bytesToBase64Url(utf8Bytes);
+  }
+
+  async function decodeSaveCodeAny(raw) {
+    const trimmed = (raw || '').trim();
+    if (trimmed.startsWith('v2:')) {
+      const bytes = base64UrlToBytes(trimmed.slice(3));
+      const ds = new DecompressionStream('deflate-raw');
+      const writer = ds.writable.getWriter();
+      writer.write(bytes);
+      writer.close();
+      const text = await new Response(ds.readable).text();
+      return expandCompactV2Array(JSON.parse(text));
+    }
+    if (trimmed.startsWith('v2u:')) {
+      const bytes = base64UrlToBytes(trimmed.slice(4));
+      const text = new TextDecoder().decode(bytes);
+      return expandCompactV2Array(JSON.parse(text));
+    }
+    // Legacy v1 Base64 JSON compatibility
+    const jsonStr = base64ToUtf8(trimmed);
+    return JSON.parse(jsonStr);
+  }
+
+
+  function getLiveElapsedMs() {
+    let total = Number(elapsedMs) || 0;
+    if (timerRunning && lastTickPerf !== null) {
+      total += Math.max(0, performance.now() - lastTickPerf);
+    }
+    return Math.floor(total);
+  }
+
+  function buildGameSavePayload() {
+    const scrSel = document.getElementById('scrambleCount');
+    const diffVal = scrSel ? scrSel.value : '20';
+    const liveMs = getLiveElapsedMs();
+
+    const base = {
+      v: 1,
+      game: activeGame === 'sudoku' ? 'sudoku' : 'rubik',
+      lang: currentLang,
+      theme: currentTheme,
+      difficulty: diffVal,
+      elapsedMs: liveMs,
+      timerFinished: Boolean(timerFinished),
+      usedShowSolution: Boolean(usedShowSolution)
+    };
+
+    if (activeGame === 'sudoku') {
+      const notesSerialized = Array.isArray(sdkNotesBoard)
+        ? sdkNotesBoard.map(row => row.map(cellSet => cellSet ? Array.from(cellSet) : []))
+        : [];
+      base.sudoku = {
+        boxSize: sdkBoxSize,
+        gridSize: sdkGridSize,
+        initialBoard: Array.isArray(sdkInitialBoard) ? sdkInitialBoard.map(r => r.slice()) : [],
+        currentBoard: Array.isArray(sdkCurrentBoard) ? sdkCurrentBoard.map(r => r.slice()) : [],
+        solutionBoard: Array.isArray(sdkSolutionBoard) ? sdkSolutionBoard.map(r => r.slice()) : [],
+        notesBoard: notesSerialized,
+        regionColorMap: Array.isArray(sdkRegionColorMap) ? sdkRegionColorMap.map(r => r.slice()) : [],
+        moveCount: Number(sdkMoveCount) || 0,
+        assistedMoveCount: Number(sdkAssistedMoveCount) || 0,
+        gameCompleted: Boolean(sdkGameCompleted),
+        radarEnabled: typeof sdkRadarEnabled !== 'undefined' ? Boolean(sdkRadarEnabled) : false
+      };
+    } else {
+      base.rubik = {
+        cubeMode,
+        gridN,
+        activeTopFace,
+        flipState,
+        viewMat: viewMat.map(r => r.slice()),
+        cubies: cloneRubikCubies(cubies),
+        solutionStack: (solutionStack || []).map(m => ({
+          axis: m.axis,
+          layers: m.layers.slice(),
+          dir: m.dir
+        })),
+        moveHistory: (moveHistory || []).map(m => ({
+          axis: m.axis,
+          layers: m.layers.slice(),
+          dir: m.dir
+        })),
+        initialSnapshot: initialRubikSnapshot ? {
+          cubies: cloneRubikCubies(initialRubikSnapshot.cubies),
+          solutionStack: (initialRubikSnapshot.solutionStack || []).map(m => ({
+            axis: m.axis,
+            layers: m.layers.slice(),
+            dir: m.dir
+          })),
+          activeTopFace: initialRubikSnapshot.activeTopFace,
+          flipState: initialRubikSnapshot.flipState,
+          viewMat: initialRubikSnapshot.viewMat.map(r => r.slice())
+        } : null,
+        playerMoveCount: Number(playerMoveCount) || 0,
+        assistedMoveCount: Number(assistedMoveCount) || 0
+      };
+    }
+    return base;
+  }
+
+  function applyGameSavePayload(data) {
+    if (!data || typeof data !== 'object' || data.v !== 1) {
+      throw new Error('Invalid or unsupported save version.');
+    }
+    if (data.game !== 'sudoku' && data.game !== 'rubik') {
+      throw new Error('Unknown game type in code.');
+    }
+
+    clearScrambleToast();
+    closeWinCelebration();
+    closeAssistModal();
+    isShowingSolutionSequence = false;
+    solutionSequenceLocked = false;
+    solutionPlaybackPaused = false;
+    usedShowSolution = Boolean(data.usedShowSolution);
+    hasPlayedWinFanfare = false;
+    setSolutionBarsVisibility(false, false);
+
+    if (data.lang && typeof I18N !== 'undefined' && I18N[data.lang]) {
+      currentLang = data.lang;
+      const langSel = document.getElementById('langSelect');
+      if (langSel) langSel.value = currentLang;
+    }
+    if (data.theme && THEMES[data.theme]) {
+      currentTheme = data.theme;
+      const themeSel = document.getElementById('themeSelect');
+      if (themeSel) themeSel.value = currentTheme;
+    }
+    if (data.difficulty) {
+      const scrSel = document.getElementById('scrambleCount');
+      if (scrSel) scrSel.value = String(data.difficulty);
+    }
+
+    if (data.game === 'sudoku') {
+      const s = data.sudoku;
+      if (!s || !Array.isArray(s.initialBoard) || !Array.isArray(s.currentBoard) || !s.gridSize) {
+        throw new Error('Incomplete Sudoku data.');
+      }
+      activeGame = 'sudoku';
+      sdkBoxSize = Number(s.boxSize) || Math.round(Math.sqrt(s.gridSize));
+      sdkGridSize = Number(s.gridSize);
+      sdkInitialBoard = s.initialBoard.map(r => r.slice());
+      sdkCurrentBoard = s.currentBoard.map(r => r.slice());
+      sdkSolutionBoard = Array.isArray(s.solutionBoard) ? s.solutionBoard.map(r => r.slice()) : [];
+      sdkNotesBoard = Array.from({ length: sdkGridSize }, (_, r) =>
+        Array.from({ length: sdkGridSize }, (_, c) => {
+          const arr = (s.notesBoard && s.notesBoard[r] && Array.isArray(s.notesBoard[r][c])) ? s.notesBoard[r][c] : [];
+          return new Set(arr);
+        })
+      );
+      if (Array.isArray(s.regionColorMap) && s.regionColorMap.length > 0) {
+        sdkRegionColorMap = s.regionColorMap.map(r => r.slice());
+      }
+      sdkMoveCount = Number(s.moveCount) || 0;
+      sdkAssistedMoveCount = Number(s.assistedMoveCount) || 0;
+      sdkGameCompleted = Boolean(s.gameCompleted);
+      sdkUndoStack = [];
+      sdkSelectedCell = null;
+      sdkAssistCell = null;
+      sdkPendingHintTarget = null;
+      if (typeof sdkRadarEnabled !== 'undefined' && typeof s.radarEnabled === 'boolean') {
+        sdkRadarEnabled = s.radarEnabled;
+      }
+
+      const rubikArea = document.getElementById('rubikPlayArea');
+      const sdkArea = document.getElementById('sudokuStageArea');
+      if (rubikArea) rubikArea.style.display = 'none';
+      if (sdkArea) sdkArea.classList.add('active');
+      const gSel = document.getElementById('gameSelect');
+      if (gSel) gSel.value = 'sudoku';
+      const gmSel = document.getElementById('gameModeSelect');
+      const sdkMSel = document.getElementById('sudokuModeSelect');
+      if (gmSel) gmSel.style.display = 'none';
+      if (sdkMSel) {
+        sdkMSel.style.display = '';
+        sdkMSel.value = String(sdkBoxSize);
+      }
+
+      if (typeof clearSdkSolutionPlayback === 'function') clearSdkSolutionPlayback();
+      if (typeof sdkBuildBoardDOM === 'function') sdkBuildBoardDOM();
+      if (typeof sdkBuildSymbolPad === 'function') sdkBuildSymbolPad();
+      if (typeof sdkRefreshUI === 'function') sdkRefreshUI();
+      if (typeof sdkApplyAllCellIconSizes === 'function') requestAnimationFrame(sdkApplyAllCellIconSizes);
+    } else {
+      const r = data.rubik;
+      if (!r || !Array.isArray(r.cubies) || r.cubies.length === 0) {
+        throw new Error('Incomplete Rubik Cube data.');
+      }
+      activeGame = 'rubik';
+      cubeMode = r.cubeMode || 'matrix4';
+      rubikModeSelectorState = cubeMode;
+      gridN = Number(r.gridN) || ((cubeMode === 'classic2') ? 2 : (cubeMode === 'classic3') ? 3 : 4);
+      COORDS = getCoordsForN(gridN);
+      FACE_INFO = (cubeMode !== 'matrix4') ? CLASSIC_FACE_INFO : MATRIX_FACE_INFO;
+      buildSprites();
+
+      cubies = cloneRubikCubies(r.cubies);
+      solutionStack = Array.isArray(r.solutionStack)
+        ? r.solutionStack.map(m => ({ axis: m.axis, layers: m.layers.slice(), dir: m.dir }))
+        : [];
+      moveHistory = Array.isArray(r.moveHistory)
+        ? r.moveHistory.map(m => ({ axis: m.axis, layers: m.layers.slice(), dir: m.dir }))
+        : [];
+      activeTopFace = Number(r.activeTopFace) || 0;
+      flipState = Number(r.flipState) || 0;
+      if (Array.isArray(r.viewMat) && r.viewMat.length === 3) {
+        viewMat = r.viewMat.map(row => row.slice());
+      }
+      initialRubikSnapshot = r.initialSnapshot ? {
+        cubies: cloneRubikCubies(r.initialSnapshot.cubies),
+        solutionStack: (r.initialSnapshot.solutionStack || []).map(m => ({
+          axis: m.axis,
+          layers: m.layers.slice(),
+          dir: m.dir
+        })),
+        activeTopFace: Number(r.initialSnapshot.activeTopFace) || 0,
+        flipState: Number(r.initialSnapshot.flipState) || 0,
+        viewMat: Array.isArray(r.initialSnapshot.viewMat) ? r.initialSnapshot.viewMat.map(row => row.slice()) : viewMat.map(row => row.slice())
+      } : null;
+
+      playerMoveCount = Number(r.playerMoveCount) || 0;
+      assistedMoveCount = Number(r.assistedMoveCount) || 0;
+      moveQueue = [];
+      layerAnim = null;
+      viewRotAnim = null;
+      viewRotQueue = [];
+      selectedTile = null;
+      activeControlOrientMat = null;
+      assistModeActive = false;
+      assistSuggestionActive = false;
+      suggestedMove = null;
+      pendingScrambleStartTimer = false;
+      canTriggerVictory = true;
+
+      const rubikArea = document.getElementById('rubikPlayArea');
+      const sdkArea = document.getElementById('sudokuStageArea');
+      if (sdkArea) sdkArea.classList.remove('active');
+      if (rubikArea) rubikArea.style.display = '';
+      const gSel = document.getElementById('gameSelect');
+      if (gSel) gSel.value = 'rubik';
+      const gmSel = document.getElementById('gameModeSelect');
+      const sdkMSel = document.getElementById('sudokuModeSelect');
+      if (sdkMSel) sdkMSel.style.display = 'none';
+      if (gmSel) {
+        gmSel.style.display = '';
+        gmSel.value = cubeMode;
+      }
+
+      syncModeUI();
+      updateMiniViews();
+      renderViewsOrder();
+      updateSelectionUI();
+      updateUndoUI();
+      updateAssistButtonState();
+    }
+
+    // Restore exact timer
+    elapsedMs = Math.max(0, Number(data.elapsedMs) || 0);
+    timerFinished = Boolean(data.timerFinished);
+    isGamePaused = false;
+    waitingForFirstPlayerMove = false;
+    if (!timerFinished) {
+      timerRunning = true;
+      lastTickPerf = performance.now();
+    } else {
+      timerRunning = false;
+      lastTickPerf = null;
+    }
+    applyLanguage();
+    updatePauseGameButtonLabel();
+    updateTimerDisplay();
+  }
+
+  const saveCodeModalEl = document.getElementById('saveCodeModal');
+  const loadCodeModalEl = document.getElementById('loadCodeModal');
+  const btnSaveCodeEl = document.getElementById('btnSaveCode');
+  const btnLoadCodeEl = document.getElementById('btnLoadCode');
+  const btnCopySaveCodeEl = document.getElementById('btnCopySaveCode');
+  const btnCloseSaveCodeEl = document.getElementById('btnCloseSaveCode');
+  const btnConfirmLoadCodeEl = document.getElementById('btnConfirmLoadCode');
+  const btnCancelLoadCodeEl = document.getElementById('btnCancelLoadCode');
+  const saveCodeOutputEl = document.getElementById('saveCodeOutput');
+  const saveCodeCopyFbEl = document.getElementById('saveCodeCopyFeedback');
+  const loadCodeInputEl = document.getElementById('loadCodeInput');
+  const loadCodeErrorEl = document.getElementById('loadCodeError');
+
+  if (btnSaveCodeEl && saveCodeModalEl) {
+    btnSaveCodeEl.addEventListener('click', async () => {
+      const isEs = currentLang === 'es';
+      document.getElementById('saveCodeModalTitle').textContent = isEs ? 'Save Game · Guardar Partida' : 'Save Game';
+      document.getElementById('saveCodeModalSub').textContent = isEs
+        ? 'Copia este código o guarda un archivo .rbk para restaurar tu partida exacta más adelante.'
+        : 'Copy this code or save a .rbk file to restore your exact game later.';
+      const dlBtnLabel = document.getElementById('btnDownloadSaveTxt');
+      if (dlBtnLabel) dlBtnLabel.textContent = isEs ? '⬇ Save Game File' : '⬇ Save Game File';
+      btnCopySaveCodeEl.textContent = isEs ? 'Copiar Código' : 'Copy Code';
+      btnCloseSaveCodeEl.textContent = isEs ? 'Cerrar' : 'Close';
+      if (saveCodeCopyFbEl) saveCodeCopyFbEl.textContent = '';
+
+      const payload = buildGameSavePayload();
+      const code = await encodeSaveCodeV2(payload);
+      if (saveCodeOutputEl) {
+        saveCodeOutputEl.value = code;
+      }
+      saveCodeModalEl.classList.add('open');
+      requestAnimationFrame(() => {
+        if (saveCodeOutputEl) saveCodeOutputEl.select();
+      });
+    });
+  }
+
+  if (btnCopySaveCodeEl && saveCodeOutputEl) {
+    btnCopySaveCodeEl.addEventListener('click', async () => {
+      const isEs = currentLang === 'es';
+      try {
+        await navigator.clipboard.writeText(saveCodeOutputEl.value);
+        if (saveCodeCopyFbEl) saveCodeCopyFbEl.textContent = isEs ? '✅ ¡Código copiado!' : '✅ Copied!';
+      } catch (_) {
+        saveCodeOutputEl.select();
+        document.execCommand('copy');
+        if (saveCodeCopyFbEl) saveCodeCopyFbEl.textContent = isEs ? '✅ ¡Código copiado!' : '✅ Copied!';
+      }
+    });
+  }
+
+  if (btnCloseSaveCodeEl && saveCodeModalEl) {
+    btnCloseSaveCodeEl.addEventListener('click', () => saveCodeModalEl.classList.remove('open'));
+  }
+  if (saveCodeModalEl) {
+    saveCodeModalEl.addEventListener('click', (e) => {
+      if (e.target === saveCodeModalEl) saveCodeModalEl.classList.remove('open');
+    });
+  }
+
+  if (btnLoadCodeEl && loadCodeModalEl) {
+    btnLoadCodeEl.addEventListener('click', () => {
+      const isEs = currentLang === 'es';
+      document.getElementById('loadCodeModalTitle').textContent = isEs ? 'Load Game · Cargar Partida' : 'Load Game';
+      document.getElementById('loadCodeModalSub').textContent = isEs
+        ? 'Pega tu código guardado o carga un archivo .rbk para continuar exactamente donde ibas.'
+        : 'Paste your saved code below or load a .rbk save file to resume.';
+      const upBtnLabel = document.getElementById('btnUploadSaveTxt');
+      if (upBtnLabel) upBtnLabel.textContent = isEs ? '⬆ Load Game File' : '⬆ Load Game File';
+      const fIn = document.getElementById('loadCodeFileInput');
+      if (fIn) fIn.value = '';
+      if (loadCodeInputEl) {
+        loadCodeInputEl.value = '';
+        loadCodeInputEl.placeholder = isEs ? 'Pega el código aquí...' : 'Paste saved code here...';
+      }
+      if (loadCodeErrorEl) loadCodeErrorEl.textContent = '';
+      btnConfirmLoadCodeEl.textContent = isEs ? 'Cargar Partida' : 'Load Game';
+      btnCancelLoadCodeEl.textContent = isEs ? 'Cancelar' : 'Cancel';
+      loadCodeModalEl.classList.add('open');
+      requestAnimationFrame(() => {
+        if (loadCodeInputEl) loadCodeInputEl.focus();
+      });
+    });
+  }
+
+  if (btnConfirmLoadCodeEl && loadCodeModalEl && loadCodeInputEl) {
+    btnConfirmLoadCodeEl.addEventListener('click', async () => {
+      const isEs = currentLang === 'es';
+      const raw = (loadCodeInputEl.value || '').trim();
+      if (!raw) {
+        if (loadCodeErrorEl) loadCodeErrorEl.textContent = isEs ? '⚠️ Por favor pega un código primero.' : '⚠️ Please paste a save code first.';
+        return;
+      }
+      try {
+        const parsed = await decodeSaveCodeAny(raw);
+        applyGameSavePayload(parsed);
+        if (loadCodeErrorEl) loadCodeErrorEl.textContent = '';
+        loadCodeModalEl.classList.remove('open');
+      } catch (err) {
+        if (loadCodeErrorEl) {
+          loadCodeErrorEl.textContent = isEs
+            ? '❌ Código inválido, incompleto o corrupto. Tu partida actual no fue modificada.'
+            : '❌ Invalid, incomplete, or corrupted code. Your current game was not modified.';
+        }
+      }
+    });
+  }
+
+  if (btnCancelLoadCodeEl && loadCodeModalEl) {
+    btnCancelLoadCodeEl.addEventListener('click', () => loadCodeModalEl.classList.remove('open'));
+  }
+  if (loadCodeModalEl) {
+    loadCodeModalEl.addEventListener('click', (e) => {
+      if (e.target === loadCodeModalEl) loadCodeModalEl.classList.remove('open');
+    });
+  }
+
+
+  // Export Save Game code to .txt
+  const btnDownloadSaveTxtEl = document.getElementById('btnDownloadSaveTxt');
+  if (btnDownloadSaveTxtEl && saveCodeOutputEl) {
+    btnDownloadSaveTxtEl.addEventListener('click', () => {
+      const code = (saveCodeOutputEl.value || '').trim();
+      if (!code) return;
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      const prefix = (activeGame === 'sudoku') ? 'sudoku_save' : 'rubik_save';
+      const filename = `${prefix}_${yyyy}-${mm}-${dd}.rbk`;
+      const blob = new Blob([code], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      if (saveCodeCopyFbEl) {
+        saveCodeCopyFbEl.textContent = (currentLang === 'es')
+          ? `✅ Descargado: ${filename}`
+          : `✅ Downloaded: ${filename}`;
+      }
+    });
+  }
+
+  // Import Save Game code from .txt
+  const btnUploadSaveTxtEl = document.getElementById('btnUploadSaveTxt');
+  const loadCodeFileInputEl = document.getElementById('loadCodeFileInput');
+  if (btnUploadSaveTxtEl && loadCodeFileInputEl) {
+    btnUploadSaveTxtEl.addEventListener('click', () => {
+      loadCodeFileInputEl.value = '';
+      loadCodeFileInputEl.click();
+    });
+    loadCodeFileInputEl.addEventListener('change', (e) => {
+      const isEs = currentLang === 'es';
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      if (!file.name.toLowerCase().endsWith('.rbk') && !file.name.toLowerCase().endsWith('.txt')) {
+        if (loadCodeErrorEl) {
+          loadCodeErrorEl.textContent = isEs
+            ? '❌ Por favor selecciona un archivo .rbk o .txt válido.'
+            : '❌ Please select a valid .rbk or .txt file.';
+        }
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const content = String(reader.result || '').trim();
+        if (!content) {
+          if (loadCodeErrorEl) {
+            loadCodeErrorEl.textContent = isEs
+              ? '❌ El archivo .txt está vacío.'
+              : '❌ The .txt file is empty.';
+          }
+          return;
+        }
+        if (loadCodeInputEl) loadCodeInputEl.value = content;
+        if (loadCodeErrorEl) loadCodeErrorEl.textContent = '';
+      };
+      reader.onerror = () => {
+        if (loadCodeErrorEl) {
+          loadCodeErrorEl.textContent = isEs
+            ? '❌ No se pudo leer el archivo .txt.'
+            : '❌ Failed to read the .txt file.';
+        }
+      };
+      reader.readAsText(file, 'utf-8');
     });
   }
 
