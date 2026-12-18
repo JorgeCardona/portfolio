@@ -2265,6 +2265,7 @@
     <span id="appTitle">🧊 Rubik Matrix 4×4</span>
     <button class="primary" id="btnNewSession" title="Open initial session setup modal">✨ New Session</button>
     <button class="success" id="btnStart">🎮 New Game</button>
+    <button type="button" id="btnResetGame" style="background: linear-gradient(135deg, #f97316 0%, #c2410c 100%); border-color: #fb923c; color: #ffffff; box-shadow: 0 3px 12px rgba(234, 88, 12, 0.35);" title="Reset current game to its initial state">↺ Reset Game</button>
     <button type="button" id="btnToggleRubikSolutionPause" style="display:none;padding:6px 12px;font-size:12.5px;border-radius:8px;background:linear-gradient(135deg,#0284c7 0%,#0369a1 100%);border-color:#38bdf8;color:#fff;">⏸ Pausar Solución</button>
     <div class="theme-group" id="gameSelectGroup">
       <span class="theme-label" id="gameSelectLabel">Game:</span>
@@ -2455,6 +2456,17 @@
     <div class="assist-modal-actions">
       <button type="button" class="assist-choice-btn assist-choice-yes is-focused" id="btnAssistYes">Sí</button>
       <button type="button" class="assist-choice-btn assist-choice-no" id="btnAssistNo">No</button>
+    </div>
+  </div>
+</div>
+
+<div class="assist-modal-backdrop" id="solDoneModal" role="dialog" aria-modal="true" aria-labelledby="solDoneModalTitle">
+  <div class="assist-modal" style="max-width: 380px;">
+    <div class="assist-modal-icon">🎉</div>
+    <div class="assist-modal-title" id="solDoneModalTitle">✅ Solution completed!</div>
+    <div class="assist-modal-sub" id="solDoneModalSub">Hope this example helps on your next game. You’ve got this!</div>
+    <div class="assist-modal-actions">
+      <button type="button" class="assist-choice-btn assist-choice-yes is-focused" id="btnSolDoneOk">OK</button>
     </div>
   </div>
 </div>
@@ -6253,6 +6265,7 @@
     const keepIds = new Set([
       'btnNewSession',
       'btnStart',
+      'btnResetGame',
       'btnToggleRubikSolutionPause',
       'btnToggleSudokuSolutionPause',
       'musicGroup',
@@ -8394,6 +8407,7 @@
           Boolean(window.__currentRubikSolStep);
         if (finishedScrambleMove && pendingScrambleStartTimer && !hasMoreScramble) {
           pendingScrambleStartTimer = false;
+          if (typeof captureInitialRubikSnapshot === 'function') captureInitialRubikSnapshot();
           showScrambleGoToast();
           armTimerForFirstMove();
         } else if (isShowingSolutionSequence && !hasMoreScramble && moveQueue.length === 0) {
@@ -9497,14 +9511,29 @@
   }
 
   function showMotivatingSolutionToast() {
-    const motMsg = (currentLang === 'es')
+    const isEs = currentLang === 'es';
+    const doneTitle = isEs ? '✅ ¡Solución completada!' : '✅ Solution completed!';
+    const motMsg = isEs
       ? '✨ Espero que este ejemplo te sirva en la próxima partida. ¡Tú puedes!'
       : '✨ Hope this example helps on your next game. You’ve got this!';
+    const combinedBannerMsg = `${doneTitle} — ${motMsg}`;
     const rBanner = document.getElementById('rubikSolutionBanner');
     const sBanner = document.getElementById('sudokuSolutionBanner');
-    if (rBanner && rBanner.style.display === 'block') setSolutionBannerMessage('rubik', motMsg);
-    if (sBanner && sBanner.style.display === 'block') setSolutionBannerMessage('sudoku', motMsg);
+    if (rBanner && rBanner.style.display === 'block') setSolutionBannerMessage('rubik', combinedBannerMsg);
+    if (sBanner && sBanner.style.display === 'block') setSolutionBannerMessage('sudoku', combinedBannerMsg);
     updateTimerDisplay();
+
+    const modal = document.getElementById('solDoneModal');
+    const titleEl = document.getElementById('solDoneModalTitle');
+    const subEl = document.getElementById('solDoneModalSub');
+    const okBtn = document.getElementById('btnSolDoneOk');
+    if (titleEl) titleEl.textContent = doneTitle;
+    if (subEl) subEl.textContent = motMsg;
+    if (okBtn) okBtn.textContent = isEs ? 'Cerrar' : 'OK';
+    if (modal) {
+      modal.classList.add('open');
+      requestAnimationFrame(() => { if (okBtn) okBtn.focus(); });
+    }
   }
 
   function buildSudokuLogicalReason(r, c, val) {
@@ -11852,6 +11881,139 @@ function finishSdkSolutionSequence() {
       }
     }, { passive: true });
   });
+
+
+  let initialRubikSnapshot = null;
+
+  function cloneRubikCubies(src) {
+    return (src || []).map(c => ({
+      pos: c.pos.slice(),
+      stickers: Object.fromEntries(
+        Object.entries(c.stickers).map(([k, v]) => [k, { face: v.face, fruit: v.fruit }])
+      )
+    }));
+  }
+
+  function captureInitialRubikSnapshot() {
+    initialRubikSnapshot = {
+      cubies: cloneRubikCubies(cubies),
+      solutionStack: (solutionStack || []).map(m => ({
+        axis: m.axis,
+        layers: m.layers.slice(),
+        dir: m.dir
+      })),
+      activeTopFace,
+      flipState,
+      viewMat: viewMat.map(r => r.slice())
+    };
+  }
+
+  function resetCurrentGame() {
+    clearScrambleToast();
+    closeWinCelebration();
+    closeAssistModal();
+
+    isShowingSolutionSequence = false;
+    solutionSequenceLocked = false;
+    solutionPlaybackPaused = false;
+    usedShowSolution = false;
+    hasPlayedWinFanfare = false;
+    if (typeof updateSolutionPauseButtonsUI === 'function') updateSolutionPauseButtonsUI();
+    if (sdkSolutionTimer) {
+      clearTimeout(sdkSolutionTimer);
+      sdkSolutionTimer = null;
+    }
+    sdkSolutionQueue = [];
+    window.__pendingRubikSolutionSteps = null;
+    window.__currentRubikSolStep = null;
+    window.__rubikSolStage = null;
+    window.__rubikSolutionPauseUntil = 0;
+
+    const solOptsGrp = document.getElementById('solutionOptsGroup');
+    if (solOptsGrp) solOptsGrp.style.display = 'none';
+    setSolutionBarsVisibility(false, false);
+
+    if (activeGame === 'sudoku') {
+      if (Array.isArray(sdkInitialBoard) && sdkInitialBoard.length > 0) {
+        sdkCurrentBoard = sdkInitialBoard.map(row => row.slice());
+      }
+      if (Array.isArray(sdkNotesBoard) && sdkGridSize) {
+        sdkNotesBoard = Array.from({ length: sdkGridSize }, () =>
+          Array.from({ length: sdkGridSize }, () => new Set())
+        );
+      }
+      sdkUndoStack = [];
+      sdkSelectedCell = null;
+      sdkAssistCell = null;
+      sdkPendingHintTarget = null;
+      sdkMoveCount = 0;
+      sdkAssistedMoveCount = 0;
+      sdkGameCompleted = false;
+      if (typeof clearSdkSolutionPlayback === 'function') clearSdkSolutionPlayback();
+      if (typeof sdkResetDigitBuffer === 'function') sdkResetDigitBuffer();
+      if (typeof sdkCloseCellPickerSheet === 'function') sdkCloseCellPickerSheet();
+      if (typeof sdkCloseHintConfirmModal === 'function') sdkCloseHintConfirmModal();
+      const sheet = document.getElementById('sudokuCellPickerSheet');
+      if (sheet) sheet.classList.remove('open');
+      if (typeof sdkRefreshUI === 'function') sdkRefreshUI();
+      if (typeof sdkBuildSymbolPad === 'function') sdkBuildSymbolPad();
+      if (typeof sdkApplyAllCellIconSizes === 'function') requestAnimationFrame(sdkApplyAllCellIconSizes);
+      resetTimer();
+    } else {
+      if (initialRubikSnapshot && Array.isArray(initialRubikSnapshot.cubies) && initialRubikSnapshot.cubies.length > 0) {
+        cubies = cloneRubikCubies(initialRubikSnapshot.cubies);
+        solutionStack = initialRubikSnapshot.solutionStack.map(m => ({
+          axis: m.axis,
+          layers: m.layers.slice(),
+          dir: m.dir
+        }));
+        activeTopFace = initialRubikSnapshot.activeTopFace;
+        flipState = initialRubikSnapshot.flipState;
+        viewMat = initialRubikSnapshot.viewMat.map(r => r.slice());
+      }
+      moveQueue = [];
+      moveHistory = [];
+      layerAnim = null;
+      viewRotAnim = null;
+      viewRotQueue = [];
+      selectedTile = null;
+      activeControlOrientMat = null;
+      playerMoveCount = 0;
+      assistedMoveCount = 0;
+      assistedStateSignatures = new Set();
+      assistModeActive = false;
+      assistSuggestionActive = false;
+      suggestedMove = null;
+      canTriggerVictory = false;
+      pendingScrambleStartTimer = false;
+      updateMiniViews();
+      renderViewsOrder();
+      updateSelectionUI();
+      updateUndoUI();
+      updateAssistButtonState();
+      resetTimer();
+    }
+  }
+
+  const btnResetGameEl = document.getElementById('btnResetGame');
+  if (btnResetGameEl) {
+    btnResetGameEl.addEventListener('click', (e) => {
+      e.stopImmediatePropagation();
+      resetCurrentGame();
+    });
+  }
+
+
+  const solDoneModalEl = document.getElementById('solDoneModal');
+  const btnSolDoneOkEl = document.getElementById('btnSolDoneOk');
+  if (btnSolDoneOkEl && solDoneModalEl) {
+    btnSolDoneOkEl.addEventListener('click', () => solDoneModalEl.classList.remove('open'));
+  }
+  if (solDoneModalEl) {
+    solDoneModalEl.addEventListener('click', (e) => {
+      if (e.target === solDoneModalEl) solDoneModalEl.classList.remove('open');
+    });
+  }
 
 })();
 </script>
