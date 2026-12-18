@@ -18,6 +18,31 @@
     flex-direction: column;
   }
 
+  /* MODO SOLUCIÓN: BARRA ÚNICA COMPACTA EN UNA SOLA FILA */
+  .topbar.solution-single-row {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 6px 12px;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+  .topbar.solution-single-row .title-box,
+  .topbar.solution-single-row .actions {
+    flex-wrap: nowrap;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  .topbar.solution-single-row button {
+    padding: 5px 9px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .topbar.solution-single-row #musicTrackSelect,
+  .topbar.solution-single-row #melodyVarSelect {
+    display: none !important;
+  }
+
   /* BARRA SUPERIOR */
   .topbar {
     display: flex;
@@ -343,6 +368,27 @@
     color: #cbd5e1;
     white-space: nowrap;
   }
+  .face-unique-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1px 7px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 800;
+    line-height: 1.25;
+    letter-spacing: 0.2px;
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    color: #fcd34d;
+    white-space: nowrap;
+  }
+  .face-unique-badge.full-unique {
+    background: rgba(16, 185, 129, 0.22);
+    border-color: rgba(52, 211, 153, 0.7);
+    color: #6ee7b7;
+  }
+
   .face-card.active-top .face-card-label {
     color: #7dd3fc;
   }
@@ -6209,6 +6255,12 @@
       'btnStart',
       'btnToggleRubikSolutionPause',
       'btnToggleSudokuSolutionPause',
+      'musicGroup',
+      'btnMusic',
+      'musicTrackSelect',
+      'melodyVarSelect',
+      'btnRandomMusic',
+      'musicVolume',
       'solutionOptsGroup',
       'chkShowSolutionComments',
       'lblShowSolutionComments',
@@ -6225,6 +6277,7 @@
     }
     const topbarEl = document.querySelector('.topbar');
     if (topbarEl) {
+      topbarEl.classList.toggle('solution-single-row', inSol);
       topbarEl.querySelectorAll('.title-box > *, .actions > *').forEach(el => {
         if (!inSol) {
           if (el.dataset.prevDisplay !== undefined) {
@@ -6236,8 +6289,36 @@
           el.dataset.prevDisplay = el.style.display || '';
         }
         const hasKeptChild = keepIds.has(el.id) || Boolean(Array.from(keepIds).some(id => el.querySelector && el.querySelector('#' + id)));
-        el.style.display = hasKeptChild ? '' : 'none';
+        el.style.display = hasKeptChild ? (el.id === 'musicGroup' ? 'inline-flex' : '') : 'none';
       });
+    }
+
+    const musicGrpEl = document.getElementById('musicGroup');
+    const actionsEl = document.querySelector('.topbar .actions');
+    const timerBarMusicHost = document.querySelector('#timerBar #musicGroup') ? document.getElementById('timerBar') : null;
+    if (musicGrpEl && actionsEl) {
+      if (inSol) {
+        if (musicGrpEl.parentElement !== actionsEl) {
+          actionsEl.insertBefore(musicGrpEl, document.getElementById('solutionOptsGroup') || actionsEl.firstChild);
+        }
+        musicGrpEl.style.display = 'inline-flex';
+        ['btnMusic', 'btnRandomMusic', 'musicVolume'].forEach(cid => {
+          const cEl = document.getElementById(cid);
+          if (cEl) cEl.style.display = '';
+        });
+        ['musicTrackSelect', 'melodyVarSelect'].forEach(cid => {
+          const cEl = document.getElementById(cid);
+          if (cEl) cEl.style.display = 'none';
+        });
+      } else {
+        ['musicTrackSelect', 'melodyVarSelect'].forEach(cid => {
+          const cEl = document.getElementById(cid);
+          if (cEl) cEl.style.display = '';
+        });
+        if (timerBarMusicHost && musicGrpEl.parentElement !== timerBarMusicHost) {
+          timerBarMusicHost.insertBefore(musicGrpEl, timerBarMusicHost.firstChild);
+        }
+      }
     }
 
     const rBottomBar = document.querySelector('#rubikPlayArea .bottombar');
@@ -7198,6 +7279,11 @@
       lbl.id = 'faceCardLabel_' + f;
       lbl.textContent = (t().faces && t().faces[f]) || FACE_INFO[f].name;
 
+      const uniqueBadge = document.createElement('div');
+      uniqueBadge.className = 'face-unique-badge';
+      uniqueBadge.id = 'faceUniqueBadge_' + f;
+      uniqueBadge.textContent = '0/16';
+
       const grid = document.createElement('div');
       grid.className = 'mini-grid';
       grid.id = 'miniGrid_' + f;
@@ -7207,6 +7293,7 @@
         grid.appendChild(cell);
       }
       card.appendChild(lbl);
+      card.appendChild(uniqueBadge);
       card.appendChild(grid);
       facesRow.appendChild(card);
     }
@@ -7302,6 +7389,7 @@
 
     for (let f = 0; f < 6; f++) {
       const gridEl = document.getElementById('miniGrid_' + f);
+      const badgeEl = document.getElementById('faceUniqueBadge_' + f);
       if (!gridEl) continue;
       gridEl.style.setProperty('--grid-n', gridN);
       while (gridEl.children.length < totalCells) {
@@ -7316,6 +7404,7 @@
       const cells = gridEl.children;
       const items = getActiveItems();
       const themeType = THEMES[currentTheme].type;
+      const uniqueFruitsSet = new Set();
 
       // Detectar repeticiones por fila y por columna en la cara f (solo Matrix 4x4)
       const rowDupMask = Array(totalCells).fill(false);
@@ -7352,6 +7441,9 @@
       for (let i = 0; i < totalCells; i++) {
         const st = grids[f][i];
         if (st) {
+          if (!isClassic && st.fruit !== null && st.fruit !== undefined) {
+            uniqueFruitsSet.add(st.fruit);
+          }
           cells[i].style.background = FACE_INFO[st.face].bg;
           cells[i].textContent = isClassic ? '' : items[st.fruit];
           cells[i].style.color = '#0f172a';
@@ -7385,6 +7477,18 @@
               cells[i].style.fontSize = '10.5px';
             }
           }
+        }
+      }
+
+      if (badgeEl) {
+        if (isClassic) {
+          badgeEl.style.display = 'none';
+        } else {
+          badgeEl.style.display = 'inline-flex';
+          const uCount = uniqueFruitsSet.size;
+          const uniqWord = currentLang === 'es' ? 'diferentes' : 'unique';
+          badgeEl.textContent = `${uCount}/${totalCells} ${uniqWord}`;
+          badgeEl.classList.toggle('full-unique', uCount === totalCells);
         }
       }
     }
