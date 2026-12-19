@@ -14188,7 +14188,11 @@ function finishSdkSolutionSequence() {
       if (activeGame === 'sliding') {
         mainSel.dataset.isSlidingThemes = '1';
         mainSel.innerHTML = opts;
-        mainSel.value = slidingThemeMode;
+        const desired = (window.__slidingForceSelectTheme && SLIDING_THEMES_LIST.includes(window.__slidingForceSelectTheme))
+          ? window.__slidingForceSelectTheme
+          : slidingThemeMode;
+        mainSel.value = desired;
+        window.__slidingForceSelectTheme = null;
       } else {
         restoreStandardThemeSelectOptions(mainSel, themeMode);
       }
@@ -14467,6 +14471,11 @@ function finishSdkSolutionSequence() {
       const val = slidingBoard[i];
       const tile = document.createElement('button');
       tile.type = 'button';
+      tile.style.backgroundImage = 'none';
+      tile.style.backgroundSize = '';
+      tile.style.backgroundPosition = '';
+      tile.style.backgroundRepeat = '';
+      tile.style.backgroundColor = '';
       if (val === 0) {
         const isSolTarget = (slidingSolutionModeActive && i === slidingSolTargetEmptyIdx);
         tile.className = 'sliding-tile empty' + (isSolTarget ? ' sol-target-empty' : '');
@@ -14654,11 +14663,17 @@ function finishSdkSolutionSequence() {
     const rawTheme = forceTheme || slidingThemeMode || 'random';
     slidingThemeMode = String(rawTheme);
     if (slidingThemeMode === 'random') {
-      slidingActiveTheme = SLIDING_THEMES_LIST[Math.floor(Math.random() * SLIDING_THEMES_LIST.length)];
+      if (typeof window.__pickSlidingRandomThemeFromBag === 'function') {
+        slidingActiveTheme = window.__pickSlidingRandomThemeFromBag(true);
+      } else {
+        slidingActiveTheme = SLIDING_THEMES_LIST[Math.floor(Math.random() * SLIDING_THEMES_LIST.length)];
+      }
     } else if (SLIDING_THEMES_LIST.includes(slidingThemeMode)) {
       slidingActiveTheme = slidingThemeMode;
+      window.__slidingLastTheme = slidingActiveTheme;
     } else {
       slidingActiveTheme = 'numbers';
+      window.__slidingLastTheme = slidingActiveTheme;
     }
     const rawMode = forceSize || (slidingModeSelectEl ? slidingModeSelectEl.value : slidingModeSelectorState) || 'random';
     slidingModeSelectorState = String(rawMode);
@@ -15168,12 +15183,17 @@ function finishSdkSolutionSequence() {
     diff: null
   };
 
-  function refillBag(key, items) {
-    const arr = items.slice();
-    for (let i = arr.length - 1; i > 0; i--) {
+  function shuffleArray(arr) {
+    const out = arr.slice();
+    for (let i = out.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
-      [arr[i], arr[j]] = [arr[j], arr[i]];
+      [out[i], out[j]] = [out[j], out[i]];
     }
+    return out;
+  }
+
+  function refillBag(key, items) {
+    let arr = shuffleArray(items);
     if (arr.length > 1 && lastVal[key] !== null && arr[arr.length - 1] === lastVal[key]) {
       const swapIdx = Math.floor(Math.random() * (arr.length - 1));
       [arr[arr.length - 1], arr[swapIdx]] = [arr[swapIdx], arr[arr.length - 1]];
@@ -15191,15 +15211,87 @@ function finishSdkSolutionSequence() {
     if (!bags[key].length) {
       refillBag(key, items);
     }
-    const pick = bags[key].pop();
+    let pick = bags[key].pop();
     if (pick === lastVal[key] && items.length > 1) {
       const alt = items.filter(v => v !== lastVal[key]);
-      const chosen = alt[Math.floor(Math.random() * alt.length)];
-      lastVal[key] = chosen;
-      return chosen;
+      pick = alt[Math.floor(Math.random() * alt.length)];
     }
     lastVal[key] = pick;
     return pick;
+  }
+
+  function getSlidingThemePool() {
+    const themeSel = document.getElementById('themeSelect');
+    let pool = [];
+    if (typeof SLIDING_THEMES_LIST !== 'undefined' && Array.isArray(SLIDING_THEMES_LIST) && SLIDING_THEMES_LIST.length) {
+      pool = SLIDING_THEMES_LIST.slice();
+    } else if (themeSel) {
+      pool = Array.from(themeSel.options).map(o => o.value).filter(v => v !== 'random');
+    }
+    return pool;
+  }
+
+  // Expuesto para que initSlidingGame use la misma bolsa sin repetir cuando slidingThemeMode === 'random'
+  window.__pickSlidingRandomThemeFromBag = (avoidSame = true) => {
+    const pool = getSlidingThemePool();
+    if (!pool.length) return 'numbers';
+    if (avoidSame && window.__slidingLastTheme) {
+      lastVal.slidingTheme = window.__slidingLastTheme;
+    }
+    const chosen = nextFromBag('slidingTheme', pool) || 'numbers';
+    window.__slidingLastTheme = chosen;
+    return chosen;
+  };
+
+
+  function syncSlidingControlsAndBoard(chosenSize, chosenTheme) {
+    const isEs = (currentLang === 'es');
+    const gridEl = document.getElementById('slidingGrid');
+    const guidePanel = document.getElementById('slidingGuidePanel');
+    const bannerEl = document.getElementById('slidingSolutionBanner');
+    if (gridEl) {
+      gridEl.classList.remove('in-solution-focus');
+      gridEl.querySelectorAll('.sliding-tile').forEach(t => {
+        t.style.backgroundImage = 'none';
+        t.style.backgroundSize = '';
+        t.style.backgroundPosition = '';
+        t.style.backgroundRepeat = '';
+        t.classList.remove('sol-move-tile', 'sol-target-empty', 'assist-highlight');
+      });
+    }
+    if (bannerEl) bannerEl.classList.remove('active');
+    if (guidePanel && !slidingGuideOpen) guidePanel.classList.remove('open');
+
+    const btnGuide = document.getElementById('btnSlidingGuide');
+    if (btnGuide) {
+      btnGuide.classList.toggle('active', Boolean(slidingGuideOpen));
+      btnGuide.textContent = slidingGuideOpen
+        ? (isEs ? '🖼️ Imagen: ON' : '🖼️ Image: ON')
+        : (isEs ? '🖼️ Imagen: OFF' : '🖼️ Image: OFF');
+    }
+    const btnNums = document.getElementById('btnSlidingNumbers');
+    if (btnNums) {
+      const isClassic = (chosenTheme === 'numbers');
+      btnNums.style.display = isClassic ? 'none' : 'inline-flex';
+      btnNums.classList.toggle('active', Boolean(slidingShowNumbers));
+      btnNums.textContent = slidingShowNumbers
+        ? (isEs ? '🔢 Números: ON' : '🔢 Numbers: ON')
+        : (isEs ? '🔢 Números: OFF' : '🔢 Numbers: OFF');
+    }
+    const btnArr = document.getElementById('btnSlidingArrows');
+    if (btnArr) {
+      btnArr.classList.toggle('active', Boolean(slidingShowArrows));
+      btnArr.textContent = slidingShowArrows
+        ? (isEs ? '➤ Flechas: ON' : '➤ Arrows: ON')
+        : (isEs ? '➤ Flechas: OFF' : '➤ Arrows: OFF');
+    }
+    const sizePill = document.getElementById('slidingSizePill');
+    if (sizePill && typeof slidingN === 'number') {
+      sizePill.textContent = `${slidingN}×${slidingN} · ${slidingN * slidingN - 1}-Puzzle`;
+    }
+    if (typeof updateSlidingValidationBar === 'function') updateSlidingValidationBar();
+    if (typeof renderSlidingBoard === 'function') renderSlidingBoard();
+    if (typeof renderSlidingGuide === 'function') renderSlidingGuide();
   }
 
   function dispatchSelect(sel, val) {
@@ -15249,21 +15341,54 @@ function finishSdkSolutionSequence() {
       if (slSel) {
         const vals = Array.from(slSel.options).map(o => o.value).filter(v => v !== 'random');
         chosenSize = nextFromBag('sliding', vals);
-        if (chosenSize) dispatchSelect(slSel, chosenSize);
+        if (chosenSize) {
+          slSel.value = chosenSize;
+          if (typeof slidingModeSelectorState !== 'undefined') {
+            slidingModeSelectorState = String(chosenSize);
+          }
+          slSel.dispatchEvent(new Event('change', { bubbles: false }));
+        }
       }
-      // Elegir tema de figura/imagen sin repetir (excluyendo 'numbers' para no quedarse siempre en números)
-      const baseThemes = (typeof SLIDING_THEMES_LIST !== 'undefined' && Array.isArray(SLIDING_THEMES_LIST))
-        ? SLIDING_THEMES_LIST.filter(k => k !== 'numbers')
-        : (themeSel ? Array.from(themeSel.options).map(o => o.value).filter(v => v !== 'random' && v !== 'numbers') : []);
-      const chosenTheme = nextFromBag('slidingTheme', baseThemes);
-      if (themeSel && chosenTheme) {
+
+      const pool = getSlidingThemePool();
+      if (typeof slidingActiveTheme !== 'undefined' && slidingActiveTheme) {
+        lastVal.slidingTheme = slidingActiveTheme;
+      }
+      const chosenTheme = nextFromBag('slidingTheme', pool) || 'numbers';
+      window.__slidingLastTheme = chosenTheme;
+      window.__slidingForceSelectTheme = chosenTheme;
+
+      if (typeof slidingThemeMode !== 'undefined') {
+        slidingThemeMode = chosenTheme;
+      }
+      if (typeof slidingActiveTheme !== 'undefined') {
+        slidingActiveTheme = chosenTheme;
+      }
+
+      if (themeSel) {
+        if (!Array.from(themeSel.options).some(o => o.value === chosenTheme) && typeof populateSlidingThemeSelects === 'function') {
+          populateSlidingThemeSelects();
+        }
         themeSel.value = chosenTheme;
+        themeSel.dispatchEvent(new Event('change', { bubbles: false }));
       }
+
       if (typeof enterSlidingMode === 'function') {
         enterSlidingMode(chosenSize, chosenTheme);
-      } else {
-        const startBtn = document.getElementById('btnStart');
-        if (startBtn) startBtn.click();
+      } else if (typeof initSlidingGame === 'function') {
+        initSlidingGame(chosenSize, chosenTheme);
+      }
+
+      // Refuerzo final: limpiar residuos, sincronizar selectores y re-renderizar tablero
+      if (themeSel && Array.from(themeSel.options).some(o => o.value === chosenTheme)) {
+        themeSel.value = chosenTheme;
+      }
+      const winThemeSel = document.getElementById('winThemeSelect');
+      if (winThemeSel && Array.from(winThemeSel.options).some(o => o.value === chosenTheme)) {
+        winThemeSel.value = chosenTheme;
+      }
+      if (typeof syncSlidingControlsAndBoard === 'function') {
+        syncSlidingControlsAndBoard(chosenSize, chosenTheme);
       }
     } else {
       const gmSel = document.getElementById('gameModeSelect');
