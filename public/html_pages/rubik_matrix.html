@@ -148,6 +148,12 @@
     border-color: #7B1FA2 !important;
     color: #FFFFFF !important;
   }
+  #btnRandomGame {
+    background: #E84393 !important;
+    border-color: #FD79A8 !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 3px 12px rgba(232, 67, 147, 0.35) !important;
+  }
 
   /* BARRA SUPERIOR */
   .topbar {
@@ -2678,10 +2684,10 @@
   .sol-banner-arrow.dir-down  { color: #a855f7; border: 1.5px solid #a855f7; }
   .sliding-tile .tile-num-overlay {
     position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    font-size: clamp(7px, 0.8vw, 9px);
+    top: 12px;
+    left: 12px;
+    transform: none;
+    font-size: clamp(14px, 1.6vw, 18px);
     font-weight: 900;
     color: #ffffff;
     background: transparent !important;
@@ -2691,7 +2697,7 @@
     text-shadow: 0 1px 2px rgba(0,0,0,0.95), 0 0 5px rgba(0,0,0,0.9), -1px -1px 0 rgba(0,0,0,0.85), 1px -1px 0 rgba(0,0,0,0.85), -1px 1px 0 rgba(0,0,0,0.85), 1px 1px 0 rgba(0,0,0,0.85);
     pointer-events: none;
     line-height: 1;
-    z-index: 15;
+    z-index: 25 !important;
   }
   .sliding-dpad-side {
     display: flex;
@@ -2892,8 +2898,23 @@
     display: none !important;
   }
   body:has(#slidingStageArea.active) #btnToggleViews,
-  body:has(#slidingStageArea.active) #btnToggleSideCubes {
+  body:has(#slidingStageArea.active) #btnToggleSideCubes,
+  body:has(#slidingStageArea.active) #btnToggleControls,
+  body:has(#sudokuStageArea.active) #btnToggleControls {
     display: none !important;
+  }
+  .bottombar.hidden-controls {
+    display: none !important;
+  }
+  body:not(:has(#sudokuStageArea.active)) #btnToggleControls {
+    background: #0F766E !important;
+    border-color: #14B8A6 !important;
+    color: #FFFFFF !important;
+  }
+  body:not(:has(#sudokuStageArea.active)) #btnToggleControls.is-off {
+    background: #475569 !important;
+    border-color: #64748B !important;
+    color: #CBD5E1 !important;
   }
   .sliding-grid:not(.arrows-enabled) .sliding-tile:not(.empty):not(.sol-move-tile) .sliding-march-svg {
     display: none !important;
@@ -3004,6 +3025,7 @@
       </select>
     </div>
     <button class="assist-btn" id="btnPauseGame">⏸ Pause Game</button>
+    <button type="button" id="btnRandomGame" title="Start a completely random game in the current screen">❓ Random Game</button>
     <button class="success" id="btnReset">♻ Reset Solved</button>
     <button class="assist-btn" id="btnSudokuRadar" style="display: none;">📡 Radar: OFF</button>
     <button class="assist-btn" id="btnAssist" disabled>🧭 Asistencia</button>
@@ -3030,6 +3052,7 @@
     </div>
     <button id="btnToggleViews">👁 Views</button>
     <button id="btnToggleSideCubes" id-tip="side">🧊 Helpers Cubes</button>
+    <button type="button" id="btnToggleControls" title="Show/Hide bottom controls bar">🎛️ Controls: ON</button>
     <div class="lang-group">
       <span class="lang-label" id="langLabel">🌐 Language:</span>
       <select class="lang-select" id="langSelect" title="Select interface language">
@@ -3490,7 +3513,7 @@
       ]
     },
     numeros: {
-      label: 'Números',
+      label: 'Números (1 a 16)',
       badgeIcon: '🔢',
       type: 'number',
       items: [
@@ -3501,7 +3524,7 @@
       ]
     },
     romanos: {
-      label: 'Romanos',
+      label: 'Romanos (I a XVI)',
       badgeIcon: '🏛️',
       type: 'roman',
       items: [
@@ -3512,7 +3535,7 @@
       ]
     },
     matematicos: {
-      label: 'Símbolos',
+      label: 'Símbolos Matemáticos',
       badgeIcon: '∑',
       type: 'symbol',
       items: [
@@ -3523,7 +3546,7 @@
       ]
     },
     griego: {
-      label: 'Griego',
+      label: 'Alfabeto Griego',
       badgeIcon: 'Ω',
       type: 'symbol',
       items: [
@@ -3601,9 +3624,9 @@
         "When you complete all face colors, unique items per face, and 12 rings, the timer and background music stop, a celebration modal appears with a Share button, and you can visit the portfolio badge anytime."
       ],
       themes: {
-        frutas: "Fruits", tecnologia: "Tech", animales: "Animals", personajes: "Characters",
-        navidad: "Christmas", halloween: "Halloween", numeros: "Numbers", romanos: "Roman",
-        matematicos: "Math Symbols", griego: "Greek"
+        frutas: "Fruits", tecnologia: "Technology", animales: "Animals", personajes: "Characters",
+        navidad: "Christmas", halloween: "Halloween", numeros: "Numbers (1 to 16)", romanos: "Roman Numerals (I to XVI)",
+        matematicos: "Math Symbols", griego: "Greek Alphabet"
       }
     },
     es: {
@@ -3668,8 +3691,8 @@
       ],
       themes: {
         frutas: "Frutas", tecnologia: "Tecnología", animales: "Animales", personajes: "Personajes",
-        navidad: "Navidad", halloween: "Halloween", numeros: "Números", romanos: "Romanos",
-        matematicos: "Símbolos", griego: "Griego"
+        navidad: "Navidad", halloween: "Halloween", numeros: "Números (1 a 16)", romanos: "Romanos (I a XVI)",
+        matematicos: "Símbolos Matemáticos", griego: "Alfabeto Griego"
       }
     },
     de: {
@@ -8906,6 +8929,17 @@
     const colItems = [];
     const assistActiveItems = [];
 
+    const helpersVisible = (paneLeft && !paneLeft.classList.contains('hidden')) || (paneRight && !paneRight.classList.contains('hidden'));
+    const selectedVisibleHere = Boolean(
+      selectedTile &&
+      facesToDraw.some(it => it.cubie === selectedTile.cubie && it.face === selectedTile.face)
+    );
+    if (!assistActive && !solMoveActive && selectedTile && !selectedVisibleHere && !helpersVisible) {
+      sliceInfo = null;
+      selectedTile = null;
+      queueMicrotask(() => updateSelectionUI());
+    }
+
     for (const item of facesToDraw) {
       const [p0, p1, p2, p3] = item.pts;
       const inSuggestedLayer = assistActive &&
@@ -8986,6 +9020,18 @@
                         Math.abs(FACE_NORMALS[item.face][sliceInfo.rowAxis]) === 0;
           if (inCol) colItems.push(item);
           if (inRow) rowItems.push(item);
+          if (!inCol && !inRow) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(p0.x, p0.y);
+            ctx.lineTo(p1.x, p1.y);
+            ctx.lineTo(p2.x, p2.y);
+            ctx.lineTo(p3.x, p3.y);
+            ctx.closePath();
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.10)';
+            ctx.fill();
+            ctx.restore();
+          }
         }
       }
     }
@@ -9011,7 +9057,7 @@
       ctx.lineJoin = 'round';
       const dashLen = (isCenter ? 7 : 5.5) * dpr;
       const patternSpan = dashLen * 2;
-      const offset = cycleProgress * 60 * patternSpan;
+      const offset = cycleProgress * 15 * patternSpan;
       const lw = Math.max(2.1, (isCenter ? 2.7 : 2.1) * dpr);
 
       const selCx = selectedItem
@@ -9079,7 +9125,7 @@
       ctx.lineJoin = 'round';
       const dashLen = (isCenter ? 7 : 5.5) * dpr;
       const patternSpan = dashLen * 2;
-      const offset = cycleProgress * 60 * patternSpan;
+      const offset = cycleProgress * 15 * patternSpan;
       const lw = Math.max(2.5, (isCenter ? 3.2 : 2.4) * dpr);
 
       for (const it of assistActiveItems) {
@@ -12198,7 +12244,7 @@
     const isEs = currentLang === 'es';
     const tr = t();
 
-    document.getElementById('appTitle').textContent = `🧩 Sudoku Rubik Matrix ${sdkBoxSize}×${sdkBoxSize}`;
+    document.getElementById('appTitle').textContent = `🧩 Sudoku ${sdkBoxSize}×${sdkBoxSize}`;
     document.getElementById('btnReset').textContent = isEs ? '💡 Mostrar Solución' : '💡 Show Solution';
     document.getElementById('btnAssist').textContent = isEs ? '🧭 Asistencia' : '🧭 Assist';
     document.getElementById('btnAssist').disabled = sdkGameCompleted;
@@ -14139,9 +14185,13 @@ function finishSdkSolutionSequence() {
     ].join('');
     const mainSel = document.getElementById('themeSelect');
     if (mainSel) {
-      mainSel.dataset.isSlidingThemes = '1';
-      mainSel.innerHTML = opts;
-      mainSel.value = slidingThemeMode;
+      if (activeGame === 'sliding') {
+        mainSel.dataset.isSlidingThemes = '1';
+        mainSel.innerHTML = opts;
+        mainSel.value = slidingThemeMode;
+      } else {
+        restoreStandardThemeSelectOptions(mainSel, themeMode);
+      }
     }
     const winSel = document.getElementById('winThemeSelect'); if (winSel && winSel.dataset.isSlidingThemes) restoreStandardThemeSelectOptions(winSel, themeMode);
     if (winSel && (activeGame === 'sliding' || (document.getElementById('winGameSelect') && document.getElementById('winGameSelect').value === 'sliding'))) {
@@ -14948,7 +14998,9 @@ function finishSdkSolutionSequence() {
     const guidePanel = document.getElementById('slidingGuidePanel');
     if (guidePanel) guidePanel.classList.remove('open');
     const mainThemeSel = document.getElementById('themeSelect');
-    if (mainThemeSel) delete mainThemeSel.dataset.isSlidingThemes;
+    if (mainThemeSel) restoreStandardThemeSelectOptions(mainThemeSel, themeMode);
+    const winThemeSel = document.getElementById('winThemeSelect');
+    if (winThemeSel && winThemeSel.dataset.isSlidingThemes) restoreStandardThemeSelectOptions(winThemeSel, themeMode);
   }
 
   // Conectar selector #gameSelect
@@ -15073,6 +15125,169 @@ function finishSdkSolutionSequence() {
     });
   }
 
+})();
+</script>
+<script>
+(() => {
+  const btn = document.getElementById('btnToggleControls');
+  const bottombar = document.querySelector('#rubikPlayArea .bottombar');
+  if (!btn || !bottombar) return;
+  let controlsVisible = true;
+  function syncControlsBtn() {
+    bottombar.classList.toggle('hidden-controls', !controlsVisible);
+    btn.classList.toggle('is-off', !controlsVisible);
+    btn.textContent = controlsVisible ? '🎛️ Controls: ON' : '🎛️ Controls: OFF';
+  }
+  btn.addEventListener('click', () => {
+    controlsVisible = !controlsVisible;
+    syncControlsBtn();
+    window.dispatchEvent(new Event('resize'));
+  });
+  syncControlsBtn();
+})();
+</script>
+<script>
+(() => {
+  const btn = document.getElementById('btnRandomGame');
+  if (!btn) return;
+
+  const bags = {
+    rubik: [],
+    sudoku: [],
+    sliding: [],
+    slidingTheme: [],
+    theme: [],
+    diff: []
+  };
+  const lastVal = {
+    rubik: null,
+    sudoku: null,
+    sliding: null,
+    slidingTheme: null,
+    theme: null,
+    diff: null
+  };
+
+  function refillBag(key, items) {
+    const arr = items.slice();
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    if (arr.length > 1 && lastVal[key] !== null && arr[arr.length - 1] === lastVal[key]) {
+      const swapIdx = Math.floor(Math.random() * (arr.length - 1));
+      [arr[arr.length - 1], arr[swapIdx]] = [arr[swapIdx], arr[arr.length - 1]];
+    }
+    bags[key] = arr;
+  }
+
+  function nextFromBag(key, items) {
+    if (!items || !items.length) return null;
+    if (items.length === 1) {
+      lastVal[key] = items[0];
+      return items[0];
+    }
+    bags[key] = bags[key].filter(v => items.includes(v));
+    if (!bags[key].length) {
+      refillBag(key, items);
+    }
+    const pick = bags[key].pop();
+    if (pick === lastVal[key] && items.length > 1) {
+      const alt = items.filter(v => v !== lastVal[key]);
+      const chosen = alt[Math.floor(Math.random() * alt.length)];
+      lastVal[key] = chosen;
+      return chosen;
+    }
+    lastVal[key] = pick;
+    return pick;
+  }
+
+  function dispatchSelect(sel, val) {
+    if (!sel || val === null || val === undefined) return;
+    sel.value = val;
+    sel.dispatchEvent(new Event('change', { bubbles: false }));
+  }
+
+  btn.addEventListener('click', () => {
+    const isSdk = Boolean(document.getElementById('sudokuStageArea')?.classList.contains('active'));
+    const isSl  = Boolean(document.getElementById('slidingStageArea')?.classList.contains('active'));
+
+    const winModalEl = document.getElementById('winModal');
+    if (winModalEl) winModalEl.classList.remove('open');
+
+    // Dificultad aleatoria sin repetición por ciclo
+    const diffSel = document.getElementById('scrambleCount');
+    if (diffSel) {
+      const dVals = Array.from(diffSel.options).map(o => o.value).filter(v => v !== 'random');
+      const dPick = nextFromBag('diff', dVals);
+      if (dPick) dispatchSelect(diffSel, dPick);
+    }
+
+    const themeSel = document.getElementById('themeSelect');
+
+    if (isSdk) {
+      const sdkSel = document.getElementById('sudokuModeSelect');
+      if (sdkSel) {
+        const vals = Array.from(sdkSel.options).map(o => o.value).filter(v => v !== 'random');
+        const pick = nextFromBag('sudoku', vals);
+        if (pick) dispatchSelect(sdkSel, pick);
+      }
+      if (themeSel && !themeSel.dataset.isSlidingThemes) {
+        const tVals = Array.from(themeSel.options).map(o => o.value).filter(v => v !== 'random');
+        const tPick = nextFromBag('theme', tVals);
+        if (tPick) dispatchSelect(themeSel, tPick);
+      }
+      const btnRandTheme = document.getElementById('btnRandomTheme');
+      if (btnRandTheme && themeSel && !themeSel.dataset.isSlidingThemes) {
+        btnRandTheme.click();
+      }
+      const startBtn = document.getElementById('btnStart');
+      if (startBtn) startBtn.click();
+    } else if (isSl) {
+      const slSel = document.getElementById('slidingModeSelect');
+      let chosenSize = null;
+      if (slSel) {
+        const vals = Array.from(slSel.options).map(o => o.value).filter(v => v !== 'random');
+        chosenSize = nextFromBag('sliding', vals);
+        if (chosenSize) dispatchSelect(slSel, chosenSize);
+      }
+      // Elegir tema de figura/imagen sin repetir (excluyendo 'numbers' para no quedarse siempre en números)
+      const baseThemes = (typeof SLIDING_THEMES_LIST !== 'undefined' && Array.isArray(SLIDING_THEMES_LIST))
+        ? SLIDING_THEMES_LIST.filter(k => k !== 'numbers')
+        : (themeSel ? Array.from(themeSel.options).map(o => o.value).filter(v => v !== 'random' && v !== 'numbers') : []);
+      const chosenTheme = nextFromBag('slidingTheme', baseThemes);
+      if (themeSel && chosenTheme) {
+        themeSel.value = chosenTheme;
+      }
+      if (typeof enterSlidingMode === 'function') {
+        enterSlidingMode(chosenSize, chosenTheme);
+      } else {
+        const startBtn = document.getElementById('btnStart');
+        if (startBtn) startBtn.click();
+      }
+    } else {
+      const gmSel = document.getElementById('gameModeSelect');
+      if (gmSel) {
+        const vals = Array.from(gmSel.options).map(o => o.value).filter(v => v !== 'random');
+        const pick = nextFromBag('rubik', vals);
+        if (pick) dispatchSelect(gmSel, pick);
+      }
+      if (themeSel && !themeSel.dataset.isSlidingThemes) {
+        const tVals = Array.from(themeSel.options).map(o => o.value).filter(v => v !== 'random');
+        const tPick = nextFromBag('theme', tVals);
+        if (tPick) dispatchSelect(themeSel, tPick);
+      }
+      const scrBtn = document.getElementById('btnScramble');
+      if (scrBtn && scrBtn.offsetParent !== null) {
+        scrBtn.click();
+      } else {
+        const startBtn = document.getElementById('btnStart');
+        if (startBtn) startBtn.click();
+      }
+    }
+
+    if (winModalEl) winModalEl.classList.remove('open');
+  });
 })();
 </script>
 </body>
