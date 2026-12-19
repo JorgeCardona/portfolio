@@ -1859,6 +1859,10 @@
   .sudoku-cell.assist-hint {
     z-index: 6;
   }
+  .sudoku-cell.assist-hint *,
+  .sudoku-cell.selected * {
+    pointer-events: none;
+  }
   .sudoku-cell.assist-hidden-match {
     z-index: 5;
   }
@@ -1973,17 +1977,19 @@
   }
   .sudoku-left-dock.cell-ready {
     position: relative;
-    border: 2.5px solid #f97316;
+    border: 1.75px solid rgba(56, 189, 248, 0.72);
     background: rgba(19, 24, 38, 0.97);
-    box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.32), 0 12px 28px rgba(15, 23, 42, 0.28);
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16), 0 12px 28px rgba(15, 23, 42, 0.26);
+    transition: border-color 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
   }
   .sudoku-left-dock.cell-ready.value-assigned {
-    border: 1.5px solid #334155;
+    border: 1px solid #2a3450;
     box-shadow: 0 12px 28px rgba(15, 23, 42, 0.22);
   }
   .sudoku-left-dock.cell-ready .sudoku-pad-label {
-    color: #fdba74;
+    color: #7dd3fc;
     font-weight: 800;
+    transition: color 0.22s ease;
   }
   .sudoku-left-dock.cell-ready.value-assigned .sudoku-pad-label {
     color: #e2e8f0;
@@ -2410,7 +2416,7 @@
     border: 2px solid rgba(99, 102, 241, 0.28);
     box-shadow: inset 0 3px 10px rgba(15, 23, 42, 0.12);
     user-select: none;
-    touch-action: manipulation;
+    touch-action: none;
   }
   .sliding-tile {
     display: flex;
@@ -2441,11 +2447,38 @@
   }
   .sliding-tile.assist-highlight {
     background: linear-gradient(180deg, #fef3c7 0%, #fcd34d 100%) !important;
-    border: 3px solid #dc2626 !important;
-    color: #7c2d12 !important;
-    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.35), 0 8px 20px rgba(217, 119, 6, 0.4) !important;
+    border: none !important;
+    box-shadow: none !important;
     animation: slidingPulse 0.9s ease-in-out infinite alternate;
   }
+  .sliding-tile.assist-highlight .tile-arrow-badge,
+  .sliding-tile.assist-highlight .rubik-sol-arrow-graphic {
+    display: none !important;
+    align-items: center !important;
+    justify-content: center !important;
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    transform: none !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    pointer-events: none !important;
+    z-index: 28 !important;
+  }
+  .sliding-tile.assist-highlight .tile-arrow-badge svg {
+    width: 58%;
+    height: 58%;
+    display: block;
+    filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.95)) drop-shadow(0 3px 8px rgba(0, 0, 0, 0.72));
+  }
+  .sliding-tile.assist-highlight.dir-up    { outline: 4px dashed #0284c7 !important; outline-offset: -3px; color: #38bdf8 !important; }
+  .sliding-tile.assist-highlight.dir-down  { outline: 4px dashed #7c3aed !important; outline-offset: -3px; color: #a855f7 !important; }
+  .sliding-tile.assist-highlight.dir-left  { outline: 4px dashed #059669 !important; outline-offset: -3px; color: #10b981 !important; }
+  .sliding-tile.assist-highlight.dir-right { outline: 4px dashed #d97706 !important; outline-offset: -3px; color: #f59e0b !important; }
   @keyframes slidingPulse {
     from { transform: scale(1.0); }
     to { transform: scale(1.06); }
@@ -2720,16 +2753,7 @@
     position: relative;
     background-color: rgba(15, 23, 42, 0.08) !important;
     border: none !important;
-    background-image:
-      repeating-linear-gradient(90deg, #dc2626 0 10px, #ffffff 10px 18px, #dc2626 18px 28px),
-      repeating-linear-gradient(180deg, #dc2626 0 10px, #ffffff 10px 18px, #dc2626 18px 28px),
-      repeating-linear-gradient(90deg, #dc2626 0 10px, #ffffff 10px 18px, #dc2626 18px 28px),
-      repeating-linear-gradient(180deg, #dc2626 0 10px, #ffffff 10px 18px, #dc2626 18px 28px) !important;
-    background-size: 100% 5px, 5px 100%, 100% 5px, 5px 100% !important;
-    background-position: 0 0, 100% 0, 0 100%, 0 100% !important;
-    background-repeat: no-repeat !important;
-    animation: slidingEmptyMarch 0.85s linear infinite !important;
-    box-shadow: inset 0 0 12px rgba(220, 38, 38, 0.25), 0 0 10px rgba(220, 38, 38, 0.22) !important;
+    box-shadow: none !important;
     cursor: default;
     pointer-events: none;
   }
@@ -2755,14 +2779,18 @@
   }
 
   /* Real SVG marching ants animation for Sliding Puzzle */
-  .sliding-march-svg {
+  .sliding-march-svg,
+  .sliding-empty-selection-svg {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
     pointer-events: none;
-    z-index: 6;
+    z-index: 9;
     overflow: visible;
+  }
+  .sliding-tile.empty .sliding-march-svg {
+    display: none !important;
   }
   @keyframes slidingDashFlow {
     to { stroke-dashoffset: -36; }
@@ -2788,9 +2816,11 @@
   .sliding-march-right-bg { stroke: #fef3c7; }
   .sliding-march-right-fg { stroke: #d97706; }
   .sliding-tile.empty {
+    position: relative;
     background-image: none !important;
     animation: none !important;
-    border: 2px solid rgba(220, 38, 38, 0.25) !important;
+    border: none !important;
+    box-shadow: none !important;
     background-color: rgba(15, 23, 42, 0.08) !important;
   }
 
@@ -2856,9 +2886,7 @@
   .sliding-grid.arrows-enabled .sliding-tile.assist-highlight .tile-arrow-badge {
     display: flex !important;
   }
-  .sliding-grid:not(.arrows-enabled) .sliding-tile .tile-arrow-badge {
-    display: none !important;
-  }
+  
   .sliding-tile:not(.empty) .tile-arrow-badge {
     display: none !important;
   }
@@ -2916,7 +2944,7 @@
     border-color: #64748B !important;
     color: #CBD5E1 !important;
   }
-  .sliding-grid:not(.arrows-enabled) .sliding-tile:not(.empty):not(.sol-move-tile) .sliding-march-svg {
+  .sliding-grid:not(.arrows-enabled) .sliding-tile:not(.empty):not(.sol-move-tile):not(.assist-highlight) .sliding-march-svg {
     display: none !important;
   }
   .sliding-grid:not(.arrows-enabled) .sliding-tile:not(.empty):not(.sol-move-tile).dir-up,
@@ -2945,6 +2973,104 @@
     border: none !important;
     box-shadow: none !important;
   }
+
+@keyframes slidingEmptyDash {
+  to {
+    background-position: 100% 0, 0 100%, 0 0, 100% 100%;
+  }
+}
+
+.sliding-empty-animated {
+  position: relative !important;
+  box-shadow: none !important;
+  border: none !important;
+  background-image:
+    linear-gradient(90deg, #ef4444 50%, transparent 50%),
+    linear-gradient(90deg, #ef4444 50%, transparent 50%),
+    linear-gradient(0deg, #ef4444 50%, transparent 50%),
+    linear-gradient(0deg, #ef4444 50%, transparent 50%) !important;
+  background-repeat: repeat-x, repeat-x, repeat-y, repeat-y !important;
+  background-size: 14px 4px, 14px 4px, 4px 14px, 4px 14px !important;
+  background-position: 0 0, 100% 100%, 0 100%, 100% 0 !important;
+  animation: slidingEmptyDash 1s linear infinite !important;
+}
+
+
+.sliding-tile.empty::after {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border-radius: 8px;
+  pointer-events: none;
+  z-index: 12;
+  background:
+    linear-gradient(90deg, #ef4444 55%, #ffffff 55%) top / 16px 4px repeat-x,
+    linear-gradient(90deg, #ef4444 55%, #ffffff 55%) bottom / 16px 4px repeat-x,
+    linear-gradient(0deg, #ef4444 55%, #ffffff 55%) left / 4px 16px repeat-y,
+    linear-gradient(0deg, #ef4444 55%, #ffffff 55%) right / 4px 16px repeat-y;
+  animation: slidingEmptyDash 0.8s linear infinite;
+}
+
+
+.sliding-tile.empty.dir-up    { outline: 4px dashed #0284c7 !important; outline-offset: -3px; }
+.sliding-tile.empty.dir-down  { outline: 4px dashed #7c3aed !important; outline-offset: -3px; }
+.sliding-tile.empty.dir-left  { outline: 4px dashed #059669 !important; outline-offset: -3px; }
+.sliding-tile.empty.dir-right { outline: 4px dashed #d97706 !important; outline-offset: -3px; }
+
+
+.sliding-tile.empty .tile-arrow-badge.assist-empty-arrow {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  transform: none !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  pointer-events: none !important;
+  z-index: 20 !important;
+}
+.sliding-tile.empty .tile-arrow-badge.assist-empty-arrow svg {
+  width: 58%;
+  height: 58%;
+  display: block;
+  filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.95)) drop-shadow(0 3px 8px rgba(0, 0, 0, 0.72));
+}
+.sliding-tile.empty.dir-up .tile-arrow-badge.assist-empty-arrow    { color: #38bdf8 !important; }
+.sliding-tile.empty.dir-down .tile-arrow-badge.assist-empty-arrow  { color: #a855f7 !important; }
+.sliding-tile.empty.dir-left .tile-arrow-badge.assist-empty-arrow  { color: #10b981 !important; }
+.sliding-tile.empty.dir-right .tile-arrow-badge.assist-empty-arrow { color: #f59e0b !important; }
+
+
+.sliding-tile.assist-highlight .assist-tile-arrow,
+.sliding-tile.empty .assist-empty-arrow {
+  display: flex !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+.sliding-tile.assist-highlight .assist-tile-arrow svg,
+.sliding-tile.empty .assist-empty-arrow svg {
+  width: 62% !important;
+  height: 62% !important;
+  display: block !important;
+}
+
+
+.sliding-grid.assist-locked .sliding-tile:not(.assist-highlight):not(.empty) {
+  filter: brightness(0.80) saturate(0.88) !important;
+  opacity: 0.88 !important;
+}
+.sliding-grid.assist-locked .sliding-tile:not(.assist-highlight):not(.empty):hover {
+  transform: none !important;
+  border-color: rgba(99, 102, 241, 0.42) !important;
+  box-shadow: 0 4px 8px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+}
+
 </style>
 </head>
 <body>
@@ -6759,11 +6885,12 @@
       Boolean(document.getElementById('slidingSolutionBanner')?.classList.contains('active')) ||
       (assistedMoveCount > 0)
     );
+    const anyHelpUsed = Boolean(usedShowSolution || anySlidingAssistUsed || assistedMoveCount > 0);
     const assistRatio = playerMoveCount > 0 ? (assistedMoveCount / playerMoveCount) : 0;
     const belowMinMoves = playerMoveCount < 20;
-    const exceededAssistThreshold = assistRatio >= 0.40 || assistRatio > 0.29 || usedShowSolution || anySlidingAssistUsed || belowMinMoves;
-    const isZeroAssistGenius = celebrate && !exceededAssistThreshold && !usedShowSolution && !anySlidingAssistUsed && (assistedMoveCount === 0);
-    const showCelebration = celebrate && !exceededAssistThreshold && !usedShowSolution && !anySlidingAssistUsed;
+    const exceededAssistThreshold = assistRatio >= 0.40 || assistRatio > 0.29 || anyHelpUsed || belowMinMoves;
+    const isZeroAssistGenius = celebrate && !exceededAssistThreshold && !anyHelpUsed && (assistedMoveCount === 0);
+    const showCelebration = celebrate && !exceededAssistThreshold && !anyHelpUsed;
     const sessionCompletedMsg = (currentLang === 'es')
       ? "Solución mostrada · Inicia una nueva partida"
       : "Solution Shown · Start a new game";
@@ -6791,9 +6918,16 @@
     }
 
     if (wEffort) {
-      wEffort.textContent = isEs
-        ? "🌟 ¡Eres un verdadero genio! Lo lograste 100% con tu propio esfuerzo, ingenio y sin ninguna ayuda. ¡Hazaña legendaria! 💪🔥"
-        : "🌟 You are a true genius! You solved it 100% through your own effort, skill, and zero assistance. Legendary feat! 💪🔥";
+      if (anyHelpUsed) {
+        wEffort.style.display = 'block';
+        wEffort.textContent = isEs
+          ? "✨ ¡Buen trabajo practicando! Ahora inténtalo sin asistencias, que la satisfacción será máxima. 💪🔥"
+          : "✨ Great practice! Now try it without assists — the satisfaction will be maximum. 💪🔥";
+      } else {
+        wEffort.textContent = isEs
+          ? "🌟 ¡Eres un verdadero genio! Lo lograste 100% con tu propio esfuerzo, ingenio y sin ninguna ayuda. ¡Hazaña legendaria! 💪🔥"
+          : "🌟 You are a true genius! You solved it 100% through your own effort, skill, and zero assistance. Legendary feat! 💪🔥";
+      }
     }
 
     if (wTitle) {
@@ -7898,21 +8032,15 @@
 
     const completedSuggested = Boolean(def.isAssisted && assistSuggestionActive);
     if (completedSuggested) {
+      assistModeActive = false;
       assistSuggestionActive = false;
       suggestedMove = null;
       selectedTile = null;
+      closeAssistModal();
     }
 
     updateMiniViews();
     updateAssistButtonState();
-
-    if (completedSuggested && assistModeActive && hasPendingMovesToSolve() && moveQueue.length === 0) {
-      setTimeout(() => {
-        if (assistModeActive && hasPendingMovesToSolve() && !layerAnim && moveQueue.length === 0) {
-          openAssistModal(true);
-        }
-      }, 140);
-    }
   }
 
   function updateUndoUI() {
@@ -10305,10 +10433,20 @@
 
   document.getElementById('btnAssistYes').addEventListener('click', () => {
     closeAssistModal();
+    if (pendingSlidingAssistConfirm || activeGame === 'sliding') {
+      pendingSlidingAssistConfirm = false;
+      applySlidingAssistNow();
+      return;
+    }
     activateSuggestedMove();
   });
 
   document.getElementById('btnAssistNo').addEventListener('click', () => {
+    if (pendingSlidingAssistConfirm || activeGame === 'sliding') {
+      pendingSlidingAssistConfirm = false;
+      closeAssistModal();
+      return;
+    }
     disableAssistMode();
   });
 
@@ -11317,6 +11455,24 @@
   let sdkSelectedCell = null;
   let sdkAssistCell = null;
   let sdkPendingHintTarget = null;
+
+  function clearAllHighlights() {
+    document.querySelectorAll('.assist-hint, .selected').forEach(el => {
+      el.classList.remove('assist-hint', 'selected');
+    });
+    document.querySelectorAll(
+      '.rubik-selection-svg .rubik-dash-assist, ' +
+      '.rubik-selection-svg .rubik-dash-assist-bg, ' +
+      '.rubik-selection-svg .rubik-dash-active, ' +
+      '.rubik-selection-svg .rubik-dash-active-bg, ' +
+      '.sudoku-cell .rubik-dash-assist, ' +
+      '.sudoku-cell .rubik-dash-assist-bg, ' +
+      '.sudoku-cell .rubik-dash-active, ' +
+      '.sudoku-cell .rubik-dash-active-bg'
+    ).forEach(el => el.remove());
+    const svg = document.getElementById('rubikSelectionSvg');
+    if (svg) svg.innerHTML = '';
+  }
   let sdkMoveCount = 0;
   let sdkAssistedMoveCount = 0;
   let sdkGameCompleted = false;
@@ -11823,6 +11979,9 @@
   }
 
   function sdkSelectCell(r, c, openPicker = true) {
+    clearAllHighlights();
+    sdkAssistCell = null;
+    sdkPendingHintTarget = null;
     sdkResetDigitBuffer();
     sdkLastPickedVal = 0;
     sdkSelectedCell = { r, c };
@@ -11987,6 +12146,12 @@
     if (sdkAssistCell && sdkAssistCell.r === r && sdkAssistCell.c === c) {
       sdkAssistCell = null;
     }
+    clearAllHighlights();
+    const dockEl = document.getElementById('sudokuBottomPadBar');
+    if (dockEl) {
+      dockEl.classList.remove('cell-ready');
+      dockEl.classList.add('value-assigned');
+    }
     sdkRefreshUI();
   }
 
@@ -12021,6 +12186,7 @@
     const target = sdkGetNextHintTarget();
     if (!target) return;
 
+    clearAllHighlights();
     sdkPendingHintTarget = target;
     sdkSelectedCell = { r: target.r, c: target.c };
     sdkAssistCell = { r: target.r, c: target.c };
@@ -12056,6 +12222,7 @@
     const { r, c } = target;
     const correctVal = sdkSolutionBoard[r][c];
     sdkUndoStack.push({ r, c, prevVal: sdkCurrentBoard[r][c], prevNotes: new Set(sdkNotesBoard[r][c]) });
+    clearAllHighlights();
     sdkCurrentBoard[r][c] = correctVal;
     sdkNotesBoard[r][c].clear();
     sdkSelectedCell = { r, c };
@@ -12095,6 +12262,7 @@
       svg.setAttribute('preserveAspectRatio', 'none');
       gridEl.appendChild(svg);
     }
+    svg.style.pointerEvents = 'none';
     svg.innerHTML = '';
 
     const cellUnit = 900 / sdkGridSize;
@@ -14450,6 +14618,7 @@ function finishSdkSolutionSequence() {
   }
 
   function renderSlidingBoard() {
+    bindSlidingTouchGestures();
     const isClassicNumsRender = (slidingActiveTheme === 'numbers');
     ['btnSlidingNumbers', 'btnSlidingSolNumbers'].forEach(id => {
       const bn = document.getElementById(id);
@@ -14458,6 +14627,7 @@ function finishSdkSolutionSequence() {
     const bArrRender = document.getElementById('btnSlidingArrows');
     if (bArrRender) bArrRender.style.display = 'inline-flex';
     if (!slidingGridEl) return;
+    slidingGridEl.classList.toggle('assist-locked', slidingAssistTileIdx >= 0);
     const n = slidingN;
     slidingGridEl.style.gridTemplateColumns = `repeat(${n}, minmax(0, 1fr))`;
     slidingGridEl.style.gridTemplateRows = `repeat(${n}, minmax(0, 1fr))`;
@@ -14467,6 +14637,7 @@ function finishSdkSolutionSequence() {
     updateSlidingToggleButtonLabels();
     slidingGridEl.innerHTML = '';
 
+    
     for (let i = 0; i < n * n; i++) {
       const val = slidingBoard[i];
       const tile = document.createElement('button');
@@ -14478,23 +14649,55 @@ function finishSdkSolutionSequence() {
       tile.style.backgroundColor = '';
       if (val === 0) {
         const isSolTarget = (slidingSolutionModeActive && i === slidingSolTargetEmptyIdx);
-        tile.className = 'sliding-tile empty' + (isSolTarget ? ' sol-target-empty' : '');
-        appendSlidingMarchSvg(tile, 'empty');
-        if (isSolTarget && slidingSolMoveTileIdx >= 0) {
+        const assistDir = (slidingAssistTileIdx >= 0) ? getAdjacentMoveDir(slidingAssistTileIdx, i, n) : null;
+        tile.className = 'sliding-tile empty sliding-empty-animated' + (isSolTarget ? ' sol-target-empty' : '') + (assistDir ? ' dir-' + assistDir.key : '');
+        if (!tile.querySelector('.sliding-empty-selection-svg')) {
+          const ns = 'http://www.w3.org/2000/svg';
+          const emptySvg = document.createElementNS(ns, 'svg');
+          emptySvg.setAttribute('class', 'sliding-empty-selection-svg rubik-selection-svg');
+          emptySvg.setAttribute('viewBox', '0 0 100 100');
+          emptySvg.setAttribute('preserveAspectRatio', 'none');
+          emptySvg.style.position = 'absolute';
+          emptySvg.style.inset = '0';
+          emptySvg.style.width = '100%';
+          emptySvg.style.height = '100%';
+          emptySvg.style.pointerEvents = 'none';
+          const rBg = document.createElementNS(ns, 'rect');
+          rBg.setAttribute('x', '3');
+          rBg.setAttribute('y', '3');
+          rBg.setAttribute('width', '94');
+          rBg.setAttribute('height', '94');
+          rBg.setAttribute('rx', '6');
+          rBg.setAttribute('class', 'rubik-dash-active-bg');
+          const rFg = document.createElementNS(ns, 'rect');
+          rFg.setAttribute('x', '3');
+          rFg.setAttribute('y', '3');
+          rFg.setAttribute('width', '94');
+          rFg.setAttribute('height', '94');
+          rFg.setAttribute('rx', '6');
+          rFg.setAttribute('class', 'rubik-dash-active');
+          emptySvg.appendChild(rBg);
+          emptySvg.appendChild(rFg);
+          tile.appendChild(emptySvg);
+        }
+        if (isSolTarget) {
           const targetDir = getAdjacentMoveDir(slidingSolMoveTileIdx, i, n);
           if (targetDir) {
-            const arrowColors = { up: '#38bdf8', left: '#10b981', right: '#f59e0b', down: '#a855f7' };
-            const arrowRot = { up: 0, right: 90, down: 180, left: 270 };
-            const aColor = arrowColors[targetDir.key] || '#38bdf8';
-            const aRot = arrowRot[targetDir.key] || 0;
             const arrEmpty = document.createElement('span');
             arrEmpty.className = 'tile-arrow-badge';
             arrEmpty.innerHTML = buildRubikStyleArrowHtml(targetDir.key, 0, true);
             tile.classList.add('dir-' + targetDir.key);
             tile.appendChild(arrEmpty);
           }
+        } else if (assistDir) {
+          const arrAssistEmpty = document.createElement('span');
+          arrAssistEmpty.className = 'tile-arrow-badge assist-empty-arrow';
+          arrAssistEmpty.setAttribute('data-dir', assistDir.key);
+          arrAssistEmpty.style.cssText = 'display:flex!important;align-items:center;justify-content:center;position:absolute;inset:0;width:100%;height:100%;z-index:30;pointer-events:none;background:transparent;border:none;box-shadow:none;';
+          arrAssistEmpty.innerHTML = buildRubikStyleArrowHtml(assistDir.key, 0, true);
+          tile.appendChild(arrAssistEmpty);
         }
-        if (!isSolTarget) { tile.textContent = ''; }
+        if (!isSolTarget && !assistDir) { tile.textContent = ''; }
 
         tile.setAttribute('aria-label', 'empty');
       } else {
@@ -14506,6 +14709,15 @@ function finishSdkSolutionSequence() {
         let dirCls = '';
         if ((isSolMove || isAssist) && moveDir) dirCls = ' dir-' + moveDir.key;
         tile.className = 'sliding-tile' + (isInPlace ? ' in-place' : '') + (isAssist ? ' assist-highlight' : '') + (isSolMove ? ' sol-move-tile' : '') + dirCls + (isJustMoved ? ' just-moved' : '');
+        if (isAssist && moveDir) {
+          appendSlidingMarchSvg(tile, moveDir.key);
+          const arrAssist = document.createElement('span');
+          arrAssist.className = 'tile-arrow-badge assist-tile-arrow';
+          arrAssist.setAttribute('data-dir', moveDir.key);
+          arrAssist.style.cssText = 'display:flex!important;align-items:center;justify-content:center;position:absolute;inset:0;width:100%;height:100%;z-index:30;pointer-events:none;background:transparent;border:none;box-shadow:none;';
+          arrAssist.innerHTML = buildRubikStyleArrowHtml(moveDir.key, 0, true);
+          tile.appendChild(arrAssist);
+        }
         if (slidingActiveTheme && slidingActiveTheme !== 'numbers') {
           const origIdx = val - 1;
           const origR = Math.floor(origIdx / n);
@@ -14563,6 +14775,7 @@ function finishSdkSolutionSequence() {
   }
 
   function moveSlidingSingleStep(tileIdx, isPlayerMove = true) {
+    if (isPlayerMove && slidingAssistTileIdx >= 0 && tileIdx !== slidingAssistTileIdx) return;
     const prevEmpty = slidingEmptyIdx;
     const tileVal = slidingBoard[tileIdx];
     slidingBoard[prevEmpty] = tileVal;
@@ -14605,7 +14818,66 @@ function finishSdkSolutionSequence() {
     }
   }
 
+  let slidingTouchState = null;
+  let slidingSuppressClickUntil = 0;
+
+  function bindSlidingTouchGestures() {
+    const gridEl = document.getElementById('slidingGrid');
+    if (!gridEl || gridEl.dataset.touchBound === '1') return;
+    gridEl.dataset.touchBound = '1';
+
+    gridEl.addEventListener('pointerdown', (e) => {
+      if (activeGame !== 'sliding' || isGamePaused || slidingIsSolving || slidingCompleted) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      const tileEl = e.target && e.target.closest ? e.target.closest('.sliding-tile') : null;
+      const tileIdx = tileEl && tileEl.dataset && tileEl.dataset.idx !== undefined
+        ? Number(tileEl.dataset.idx)
+        : -1;
+      slidingTouchState = {
+        pointerId: e.pointerId,
+        startX: e.clientX,
+        startY: e.clientY,
+        tileIdx,
+        moved: false
+      };
+    }, { passive: true });
+
+    gridEl.addEventListener('pointermove', (e) => {
+      if (!slidingTouchState || slidingTouchState.pointerId !== e.pointerId) return;
+      const dx = e.clientX - slidingTouchState.startX;
+      const dy = e.clientY - slidingTouchState.startY;
+      if (Math.hypot(dx, dy) >= 24) {
+        slidingTouchState.moved = true;
+        slidingSuppressClickUntil = performance.now() + 280;
+        const dir = Math.abs(dx) > Math.abs(dy)
+          ? (dx > 0 ? 'right' : 'left')
+          : (dy > 0 ? 'down' : 'up');
+        slidingTouchState = null;
+        moveSlidingByDirection(dir);
+      }
+    }, { passive: true });
+
+    const finishPointer = (e) => {
+      if (!slidingTouchState || slidingTouchState.pointerId !== e.pointerId) return;
+      const st = slidingTouchState;
+      slidingTouchState = null;
+      if (!st.moved && st.tileIdx >= 0) {
+        const n = slidingN;
+        const tr = Math.floor(st.tileIdx / n), tc = st.tileIdx % n;
+        const er = Math.floor(slidingEmptyIdx / n), ec = slidingEmptyIdx % n;
+        if (Math.abs(tr - er) + Math.abs(tc - ec) === 1) {
+          slidingSuppressClickUntil = performance.now() + 220;
+          handleSlidingTileClick(st.tileIdx);
+        }
+      }
+    };
+
+    gridEl.addEventListener('pointerup', finishPointer, { passive: true });
+    gridEl.addEventListener('pointercancel', () => { slidingTouchState = null; }, { passive: true });
+  }
+
   function handleSlidingTileClick(tileIdx) {
+    if (performance.now() < slidingSuppressClickUntil) return;
     if (activeGame !== 'sliding' || isGamePaused || slidingIsSolving || slidingCompleted) return;
     const n = slidingN;
     const tr = Math.floor(tileIdx / n), tc = tileIdx % n;
@@ -14651,7 +14923,48 @@ function finishSdkSolutionSequence() {
     }
   }
 
-  function initSlidingGame(forceSize = null, forceTheme = null) {
+  
+  function showSlidingStartToast() {
+    const toast = document.getElementById('scrambleToast');
+    if (!toast) return;
+    const msgs = {
+      es: "🔥 ¡A resolverlo! ¡Demuestra de qué estás hecho!",
+      en: "🔥 Let's solve it! Show what you've got!",
+      de: "🔥 Lass es uns lösen! Zeig, was du drauf hast!",
+      it: "🔥 Risolviamolo! Mostra di cosa sei capace!",
+      zh: "🔥 开始解谜吧！展现你的实力！",
+      fr: "🔥 Résolvons-le ! Montre ce dont tu es capable !",
+      pt: "🔥 Vamos resolver! Mostre do que você é capaz!",
+      ar: "🔥 لنحلّه! أرِنا ما لديك!",
+      ru: "🔥 Решим это! Покажи, на что способен!",
+      ja: "🔥 解いてみよう！実力を見せよう！",
+      ko: "🔥 풀어보자! 실력을 보여줘!",
+      hi: "🔥 इसे हल करते हैं! दिखाओ तुम्हारे पास क्या है!",
+      bn: "🔥 চলো সমাধান করি! তোমার দক্ষতা দেখাও!",
+      tr: "🔥 Hadi çözelim! Neler yapabileceğini göster!",
+      vi: "🔥 Giải thôi! Thể hiện bản lĩnh nào!",
+      nl: "🔥 Laten we het oplossen! Laat zien wat je kunt!",
+      pl: "🔥 Rozwiążmy to! Pokaż, na co cię stać!",
+      sv: "🔥 Nu löser vi det! Visa vad du går för!",
+      fa: "🔥 حلش کنیم! توانایی‌ات را نشان بده!",
+      th: "🔥 มาแก้กันเถอะ! โชว์ฝีมือเลย!",
+      id: "🔥 Ayo pecahkan! Tunjukkan kemampuanmu!",
+      uk: "🔥 Розв'яжемо це! Покажи, на що здатен!",
+      el: "🔥 Ας το λύσουμε! Δείξε τι αξίζεις!",
+      he: "🔥 בוא נפתור את זה! הראה מה אתה שווה!",
+      tl: "🔥 Lutasin na natin! Ipakita ang galing mo!"
+    };
+    toast.textContent = msgs[currentLang] || msgs.en;
+    toast.classList.remove('hiding');
+    toast.classList.add('show');
+    if (window.__slidingToastTimer) clearTimeout(window.__slidingToastTimer);
+    window.__slidingToastTimer = setTimeout(() => {
+      toast.classList.add('hiding');
+      toast.classList.remove('show');
+    }, 2200);
+  }
+
+function initSlidingGame(forceSize = null, forceTheme = null) {
     stopSlidingAutoSolve();
     slidingGuideOpen = false;
     const btnGuideReset = document.getElementById('btnSlidingGuide');
@@ -14719,6 +15032,7 @@ function finishSdkSolutionSequence() {
     armTimerForFirstMove();
     renderSlidingBoard();
     renderSlidingGuide();
+    showSlidingStartToast();
   }
 
   function resetSlidingCurrentGame() {
@@ -14763,7 +15077,9 @@ function finishSdkSolutionSequence() {
     renderSlidingGuide();
   }
 
-  function showSlidingAssist() {
+  let pendingSlidingAssistConfirm = false;
+
+  function applySlidingAssistNow() {
     if (activeGame !== 'sliding' || isGamePaused || slidingIsSolving || isSlidingSolved()) return;
     if (slidingSolutionStack.length === 0) return;
     const nextIdx = slidingSolutionStack[slidingSolutionStack.length - 1];
@@ -14771,6 +15087,35 @@ function finishSdkSolutionSequence() {
     assistedMoveCount++;
     renderSlidingBoard();
     renderSlidingGuide();
+  }
+
+  function showSlidingAssist() {
+    if (activeGame !== 'sliding' || isGamePaused || slidingIsSolving || isSlidingSolved()) return;
+    if (slidingSolutionStack.length === 0) return;
+    pendingSlidingAssistConfirm = true;
+    const modal = document.getElementById('assistModal');
+    const titleEl = document.getElementById('assistModalTitle');
+    const subEl = document.getElementById('assistModalSub');
+    const yesBtn = document.getElementById('btnAssistYes');
+    const noBtn = document.getElementById('btnAssistNo');
+    const isEs = (currentLang === 'es');
+    if (titleEl) {
+      titleEl.textContent = isEs ? '¿Mostrar movimiento?' : 'Show move?';
+    }
+    if (subEl) {
+      subEl.textContent = isEs
+        ? 'Se destacará la casilla a mover y la flecha con su dirección en el cuadro vacío.'
+        : 'Only the optimal move layer will stay highlighted and other controls will lock until you complete it.';
+    }
+    if (yesBtn) yesBtn.textContent = isEs ? 'Sí' : 'Yes';
+    if (noBtn) noBtn.textContent = isEs ? 'No' : 'No';
+    if (modal) {
+      modal.classList.add('open');
+      if (yesBtn) {
+        yesBtn.classList.add('is-focused');
+        requestAnimationFrame(() => yesBtn.focus());
+      }
+    }
   }
 
 
