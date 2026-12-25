@@ -2,7 +2,7 @@ import React, { useRef } from 'react';
 
 function Home() {
   const rubikContainerRef = useRef(null);
-  const rubikMatrixUrl = `${process.env.PUBLIC_URL}/html_pages/rubik_matrix.html`;
+  const rubikMatrixUrl = `${process.env.PUBLIC_URL}/html_pages/games/index.html`;
 
   const handleFullScreen = () => {
     const el = rubikContainerRef.current;

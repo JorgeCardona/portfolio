@@ -1,0 +1,731 @@
+/* ============================================================================
+   GamesApp — Sliding Puzzle Module Styles (100% fidelity from rubik_matrix.html)
+   Loaded exclusively via <link data-game-css="sliding">.
+   ============================================================================ */
+
+  /* =========================================================================
+     SLIDING PUZZLE (AISLADO)
+     ========================================================================= */
+  .sliding-stage-area {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex: 1 1 0;
+    width: 100%;
+    min-height: 0;
+    padding: 16px;
+    gap: 14px;
+    background: radial-gradient(circle at 50% 42%, #f8faff 0%, #eef2ff 52%, #e6ecf8 100%);
+    overflow: hidden;
+  }
+  .sliding-stage-area.active {
+    display: flex;
+  }
+  .sliding-board-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.92);
+    border: 2px solid rgba(129, 140, 248, 0.35);
+    box-shadow: 0 18px 40px rgba(15, 23, 42, 0.14), inset 0 1px 0 #ffffff;
+  }
+  .sliding-grid {
+    display: grid;
+    gap: 6px;
+    width: min(86vw, 66vh, 600px);
+    height: min(86vw, 66vh, 600px);
+    background: #dbeafe;
+    padding: 8px;
+    border-radius: 14px;
+    border: 2px solid rgba(99, 102, 241, 0.28);
+    box-shadow: inset 0 3px 10px rgba(15, 23, 42, 0.12);
+    user-select: none;
+    touch-action: none;
+  }
+  .sliding-tile {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    color: #1e293b;
+    background: linear-gradient(180deg, #ffffff 0%, #e0e7ff 100%);
+    border: 1.5px solid rgba(99, 102, 241, 0.42);
+    border-radius: 10px;
+    cursor: pointer;
+    box-shadow: 0 4px 8px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    transition: transform 0.1s ease, box-shadow 0.14s ease, background 0.14s ease, border-color 0.14s ease;
+    line-height: 1;
+  }
+  .sliding-tile:hover {
+    transform: translateY(-1px) scale(1.02);
+    border-color: #6366f1;
+    box-shadow: 0 6px 14px rgba(79, 70, 229, 0.22);
+  }
+  .sliding-tile:active {
+    transform: scale(0.96);
+  }
+  .sliding-tile.in-place {
+    background: linear-gradient(180deg, #ecfdf5 0%, #a7f3d0 100%);
+    border-color: #10b981;
+    color: #065f46;
+  }
+  .sliding-tile.assist-highlight {
+    background: linear-gradient(180deg, #fef3c7 0%, #fcd34d 100%) !important;
+    border: none !important;
+    box-shadow: none !important;
+    animation: slidingPulse 0.9s ease-in-out infinite alternate;
+  }
+  .sliding-tile.assist-highlight .tile-arrow-badge,
+  .sliding-tile.assist-highlight .rubik-sol-arrow-graphic {
+    display: none !important;
+    align-items: center !important;
+    justify-content: center !important;
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    transform: none !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    pointer-events: none !important;
+    z-index: 28 !important;
+  }
+  .sliding-tile.assist-highlight .tile-arrow-badge svg {
+    width: 58%;
+    height: 58%;
+    display: block;
+    filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.95)) drop-shadow(0 3px 8px rgba(0, 0, 0, 0.72));
+  }
+  .sliding-tile.assist-highlight.dir-up    { outline: 4px dashed #0284c7 !important; outline-offset: -3px; color: #38bdf8 !important; }
+  .sliding-tile.assist-highlight.dir-down  { outline: 4px dashed #7c3aed !important; outline-offset: -3px; color: #a855f7 !important; }
+  .sliding-tile.assist-highlight.dir-left  { outline: 4px dashed #059669 !important; outline-offset: -3px; color: #10b981 !important; }
+  .sliding-tile.assist-highlight.dir-right { outline: 4px dashed #d97706 !important; outline-offset: -3px; color: #f59e0b !important; }
+  @keyframes slidingPulse {
+    from { transform: scale(1.0); }
+    to { transform: scale(1.06); }
+  }
+  .sliding-tile.empty {
+    background: rgba(148, 163, 184, 0.22);
+    border: 2px dashed rgba(99, 102, 241, 0.45);
+    box-shadow: inset 0 2px 6px rgba(15, 23, 42, 0.12);
+    cursor: default;
+    pointer-events: none;
+  }
+  .sliding-pause-overlay {
+    display: none;
+    position: absolute;
+    inset: 0;
+    border-radius: 18px;
+    background: rgba(15, 23, 42, 0.88);
+    backdrop-filter: blur(8px);
+    color: #f8fafc;
+    font-size: 20px;
+    font-weight: 800;
+    align-items: center;
+    justify-content: center;
+    z-index: 20;
+    letter-spacing: 0.5px;
+  }
+  .sliding-pause-overlay.open {
+    display: flex;
+  }
+  .sliding-controls-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 8px 14px;
+    background: rgba(255, 255, 255, 0.9);
+    border: 1px solid rgba(129, 140, 248, 0.32);
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.08);
+  }
+  .sliding-info-pill {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #334155;
+    padding: 4px 10px;
+    border-radius: 8px;
+    background: #eef2ff;
+    border: 1px solid rgba(99, 102, 241, 0.25);
+  }
+
+  /* Sliding Guide & Solution UI */
+  .sliding-main-layout {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 48px;
+    width: 100%;
+    max-width: 1120px;
+    padding: 0 12px;
+  }
+  .sliding-guide-panel {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 10px;
+    border-radius: 14px;
+    background: rgba(15, 23, 42, 0.92);
+    border: 1.5px solid rgba(129, 140, 248, 0.45);
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.25);
+    flex-shrink: 0;
+  }
+  .sliding-guide-panel.open {
+    display: flex;
+  }
+  .sliding-guide-title {
+    font-size: 11.5px;
+    font-weight: 800;
+    color: #e2e8f0;
+  }
+  .sliding-guide-grid {
+    display: grid;
+    gap: 2px;
+    width: clamp(400px, min(58vh, 38vw), 560px);
+    height: clamp(400px, min(58vh, 38vw), 560px);
+    border-radius: 10px;
+    overflow: hidden;
+    border: 2px solid rgba(148, 163, 184, 0.55);
+  }
+  .sliding-guide-cell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(12px, 1.4vw, 19px);
+    font-weight: 900;
+    color: #ffffff;
+    background-color: rgba(15, 23, 42, 0.34);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95), 0 0 6px rgba(15, 23, 42, 0.9);
+    border: 1px solid rgba(255, 255, 255, 0.36);
+    background-repeat: no-repeat;
+  }
+  .sliding-guide-cell.empty {
+    background: rgba(15, 23, 42, 0.72);
+    color: #fde047;
+  }
+  .sliding-solution-banner {
+    display: none;
+    width: 100%;
+    max-width: 920px;
+    padding: 10px 16px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #0f172a, #1e293b);
+    border: 1.5px solid rgba(56, 189, 248, 0.65);
+    color: #f8fafc;
+    font-size: 13px;
+    font-weight: 700;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.28);
+  }
+  .sliding-solution-banner.active {
+    display: block;
+  }
+  .sliding-solution-step {
+    font-size: 14px;
+    font-weight: 800;
+    color: #7dd3fc;
+    margin-bottom: 4px;
+  }
+  .sliding-solution-reason {
+    font-size: 12.5px;
+    color: #e2e8f0;
+  }
+  .sliding-tile.sol-move-tile {
+    outline: 3px dashed #f97316 !important;
+    outline-offset: -2px;
+    box-shadow: 0 0 0 3px #ffffff, 0 0 0 6px #f97316 !important;
+    z-index: 5;
+  }
+  .sliding-tile.empty.sol-target-empty {
+    background: rgba(16, 185, 129, 0.35) !important;
+    border: 3px dashed #10b981 !important;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.45) !important;
+  }
+
+  /* Sliding Puzzle: Rubik-style color-coded dashed borders + arrows + smooth slide */
+  .sliding-tile.dir-up {
+    outline: 4px dashed #0284c7 !important;
+    outline-offset: -3px;
+    box-shadow: 0 0 0 2px #e0f2fe, 0 0 14px rgba(14, 165, 233, 0.55) !important;
+  }
+  .sliding-tile.dir-down {
+    outline: 4px dashed #7c3aed !important;
+    outline-offset: -3px;
+    box-shadow: 0 0 0 2px #ede9fe, 0 0 14px rgba(139, 92, 246, 0.55) !important;
+  }
+  .sliding-tile.dir-left {
+    outline: 4px dashed #059669 !important;
+    outline-offset: -3px;
+    box-shadow: 0 0 0 2px #d1fae5, 0 0 14px rgba(16, 185, 129, 0.55) !important;
+  }
+  .sliding-tile.dir-right {
+    outline: 4px dashed #d97706 !important;
+    outline-offset: -3px;
+    box-shadow: 0 0 0 2px #fef3c7, 0 0 14px rgba(245, 158, 11, 0.55) !important;
+  }
+  .sliding-tile .tile-arrow-badge {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: clamp(28px, 4.4vw, 46px);
+    font-weight: 900;
+    line-height: 1;
+    padding: 4px 10px;
+    border-radius: 12px;
+    color: #ffffff;
+    pointer-events: none;
+    z-index: 9;
+    background: rgba(15, 23, 42, 0.72);
+    -webkit-text-stroke: 1.4px rgba(255, 255, 255, 0.85);
+    text-shadow: 0 0 10px rgba(255, 255, 255, 0.75), 0 3px 10px rgba(0, 0, 0, 0.65);
+  }
+  .sliding-tile.dir-up .tile-arrow-badge {
+    color: #38bdf8;
+    border: 2px solid rgba(56, 189, 248, 0.9);
+    box-shadow: 0 0 16px rgba(56, 189, 248, 0.55);
+  }
+  .sliding-tile.dir-down .tile-arrow-badge {
+    color: #a855f7;
+    border: 2px solid rgba(168, 85, 247, 0.9);
+    box-shadow: 0 0 16px rgba(168, 85, 247, 0.55);
+  }
+  .sliding-tile.dir-left .tile-arrow-badge {
+    color: #10b981;
+    border: 2px solid rgba(16, 185, 129, 0.9);
+    box-shadow: 0 0 16px rgba(16, 185, 129, 0.55);
+  }
+  .sliding-tile.dir-right .tile-arrow-badge {
+    color: #f59e0b;
+    border: 2px solid rgba(245, 158, 11, 0.9);
+    box-shadow: 0 0 16px rgba(245, 158, 11, 0.55);
+  }
+  .sliding-tile.empty .tile-arrow-badge {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: clamp(28px, 4.4vw, 46px);
+    padding: 4px 10px;
+    border-radius: 12px;
+    background: rgba(15, 23, 42, 0.72);
+    -webkit-text-stroke: 1.4px rgba(255, 255, 255, 0.85);
+    text-shadow: 0 0 10px rgba(255, 255, 255, 0.75), 0 3px 10px rgba(0, 0, 0, 0.65);
+  }
+  .sol-banner-arrow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    vertical-align: middle;
+    margin: 0 6px;
+    padding: 1px 7px;
+    border-radius: 8px;
+    background: rgba(15, 23, 42, 0.85);
+    font-size: 24px;
+    font-weight: 900;
+    line-height: 1;
+    -webkit-text-stroke: 1px rgba(255, 255, 255, 0.7);
+    text-shadow: 0 0 8px rgba(255, 255, 255, 0.45);
+  }
+  .sol-banner-arrow.dir-up    { color: #38bdf8; border: 1.5px solid #38bdf8; }
+  .sol-banner-arrow.dir-left  { color: #10b981; border: 1.5px solid #10b981; }
+  .sol-banner-arrow.dir-right { color: #f59e0b; border: 1.5px solid #f59e0b; }
+  .sol-banner-arrow.dir-down  { color: #a855f7; border: 1.5px solid #a855f7; }
+  .sliding-tile .tile-num-overlay {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    transform: none;
+    font-size: clamp(14px, 1.6vw, 18px);
+    font-weight: 900;
+    color: #ffffff;
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0;
+    padding: 0;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.95), 0 0 5px rgba(0,0,0,0.9), -1px -1px 0 rgba(0,0,0,0.85), 1px -1px 0 rgba(0,0,0,0.85), -1px 1px 0 rgba(0,0,0,0.85), 1px 1px 0 rgba(0,0,0,0.85);
+    pointer-events: none;
+    line-height: 1;
+    z-index: 25 !important;
+  }
+  .sliding-dpad-side {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 14px 12px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.92);
+    border: 1.5px solid rgba(129, 140, 248, 0.35);
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14), inset 0 1px 0 #ffffff;
+    flex-shrink: 0;
+  }
+  @keyframes slidingEmptyMarch {
+    0% { background-position: 0 0, 100% 0, 0 100%, 0 100%; }
+    100% { background-position: 28px 0, 100% 28px, -28px 100%, 0 -28px; }
+  }
+  .sliding-tile.empty {
+    position: relative;
+    background-color: rgba(15, 23, 42, 0.08) !important;
+    border: none !important;
+    box-shadow: none !important;
+    cursor: default;
+    pointer-events: none;
+  }
+  .sliding-tile {
+    position: relative;
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease, border-color 0.14s ease;
+  }
+  @keyframes slidingTilePop {
+    0% { transform: scale(0.92); }
+    100% { transform: scale(1); }
+  }
+  .sliding-tile.just-moved {
+    animation: slidingTilePop 0.18s ease-out;
+  }
+  .sliding-dpad-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.92);
+    padding: 4px 10px;
+    border-radius: 12px;
+    border: 1px solid rgba(129, 140, 248, 0.32);
+  }
+
+  /* Real SVG marching ants animation for Sliding Puzzle */
+  .sliding-march-svg,
+  .sliding-empty-selection-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 9;
+    overflow: visible;
+  }
+  .sliding-tile.empty .sliding-march-svg {
+    display: none !important;
+  }
+  @keyframes slidingDashFlow {
+    to { stroke-dashoffset: -36; }
+  }
+  .sliding-march-bg {
+    fill: none;
+    stroke-width: 5.5;
+  }
+  .sliding-march-fg {
+    fill: none;
+    stroke-width: 5.5;
+    stroke-dasharray: 10 8;
+    animation: slidingDashFlow 0.7s linear infinite;
+  }
+  .sliding-march-empty-bg { stroke: #ffffff; }
+  .sliding-march-empty-fg { stroke: #dc2626; }
+  .sliding-march-up-bg    { stroke: #e0f2fe; }
+  .sliding-march-up-fg    { stroke: #0284c7; }
+  .sliding-march-down-bg  { stroke: #ede9fe; }
+  .sliding-march-down-fg  { stroke: #7c3aed; }
+  .sliding-march-left-bg  { stroke: #d1fae5; }
+  .sliding-march-left-fg  { stroke: #059669; }
+  .sliding-march-right-bg { stroke: #fef3c7; }
+  .sliding-march-right-fg { stroke: #d97706; }
+  .sliding-tile.empty {
+    position: relative;
+    background-image: none !important;
+    animation: none !important;
+    border: none !important;
+    box-shadow: none !important;
+    background-color: rgba(15, 23, 42, 0.08) !important;
+  }
+
+  /* Sliding Puzzle Show Solution: Rubik-style focus dimming & clean arrow ONLY inside empty tile */
+  .sliding-grid.in-solution-focus .sliding-tile:not(.sol-move-tile):not(.sol-target-empty) {
+    filter: brightness(1) saturate(1) !important;
+    opacity: 1 !important;
+    position: relative;
+  }
+  .sliding-grid.in-solution-focus .sliding-tile:not(.sol-move-tile):not(.sol-target-empty)::after {
+    display: none !important;
+    content: none !important;
+  }
+  .sliding-grid.in-solution-focus .sliding-tile.sol-move-tile,
+  .sliding-grid.in-solution-focus .sliding-tile.sol-target-empty {
+    filter: brightness(1) !important;
+    opacity: 1 !important;
+    z-index: 8;
+  }
+  .sliding-solution-banner.active #btnSlidingSolNumbers,
+  #slidingStageArea:has(.sliding-solution-banner.active) #btnSlidingNumbers,
+  body:has(.sliding-solution-banner.active) #btnSlidingNumbers {
+    display: none !important;
+  }
+
+  .sliding-grid.in-solution-focus .sliding-tile.sol-move-tile,
+  .sliding-grid.in-solution-focus .sliding-tile.sol-target-empty {
+    filter: brightness(1.06) saturate(1.12);
+    opacity: 1;
+    z-index: 8;
+  }
+  .sliding-tile .tile-arrow-badge {
+    display: none !important;
+  }
+  .sliding-tile.empty.sol-target-empty .tile-arrow-badge {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    pointer-events: none;
+    z-index: 10;
+    transform: none !important;
+  }
+  .sliding-tile.empty.sol-target-empty .tile-arrow-badge svg {
+    width: 58%;
+    height: 58%;
+    display: block;
+    filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.95)) drop-shadow(0 3px 8px rgba(0, 0, 0, 0.7));
+  }
+  .sliding-tile.empty.sol-target-empty.dir-up .tile-arrow-badge    { color: #38bdf8; }
+  .sliding-tile.empty.sol-target-empty.dir-left .tile-arrow-badge  { color: #10b981; }
+  .sliding-tile.empty.sol-target-empty.dir-right .tile-arrow-badge { color: #f59e0b; }
+  .sliding-tile.empty.sol-target-empty.dir-down .tile-arrow-badge  { color: #a855f7; }
+
+  .sliding-grid.arrows-enabled .sliding-tile.empty.sol-target-empty .tile-arrow-badge,
+  .sliding-grid.arrows-enabled .sliding-tile.assist-highlight .tile-arrow-badge {
+    display: flex !important;
+  }
+  
+  .sliding-tile:not(.empty) .tile-arrow-badge {
+    display: none !important;
+  }
+  .sliding-tile.empty.sol-target-empty .tile-arrow-badge {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    pointer-events: none;
+    z-index: 12;
+    transform: none !important;
+  }
+  .sliding-tile.empty.sol-target-empty .tile-arrow-badge svg {
+    width: 58%;
+    height: 58%;
+    display: block;
+    filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.95)) drop-shadow(0 3px 8px rgba(0, 0, 0, 0.72));
+  }
+  #slidingStageArea:has(.sliding-solution-banner.active) #slidingGuidePanel {
+    display: flex !important;
+  }
+  #slidingStageArea:has(.sliding-solution-banner.active) #btnSlidingArrows {
+    display: inline-flex !important;
+  }
+
+  /* Sliding Puzzle: Arrows button ONLY visible in Sliding mode */
+  body:not(:has(#slidingStageArea.active)) #btnSlidingGuide,
+  body:not(:has(#slidingStageArea.active)) #btnSlidingNumbers,
+  body:not(:has(#slidingStageArea.active)) #btnSlidingArrows {
+    display: none !important;
+  }
+  body:has(#slidingStageArea.active) #btnToggleViews,
+  body:has(#slidingStageArea.active) #btnToggleSideCubes,
+  body:has(#slidingStageArea.active) #btnToggleControls,
+  body:has(#sudokuStageArea.active) #btnToggleControls {
+    display: none !important;
+  }
+  .bottombar.hidden-controls {
+    display: none !important;
+  }
+  body:not(:has(#sudokuStageArea.active)) #btnToggleControls {
+    background: #0F766E !important;
+    border-color: #14B8A6 !important;
+    color: #FFFFFF !important;
+  }
+  body:not(:has(#sudokuStageArea.active)) #btnToggleControls.is-off {
+    background: #475569 !important;
+    border-color: #64748B !important;
+    color: #CBD5E1 !important;
+  }
+  .sliding-grid:not(.arrows-enabled) .sliding-tile:not(.empty):not(.sol-move-tile):not(.assist-highlight) .sliding-march-svg {
+    display: none !important;
+  }
+  .sliding-grid:not(.arrows-enabled) .sliding-tile:not(.empty):not(.sol-move-tile).dir-up,
+  .sliding-grid:not(.arrows-enabled) .sliding-tile:not(.empty):not(.sol-move-tile).dir-down,
+  .sliding-grid:not(.arrows-enabled) .sliding-tile:not(.empty):not(.sol-move-tile).dir-left,
+  .sliding-grid:not(.arrows-enabled) .sliding-tile:not(.empty):not(.sol-move-tile).dir-right {
+    outline: none !important;
+    box-shadow: 0 4px 8px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+  }
+
+  .sliding-tile:not(.empty) .tile-arrow-badge,
+  .sliding-tile:not(.empty) .rubik-sol-arrow-graphic {
+    display: none !important;
+  }
+  .sliding-tile.empty.sol-target-empty .tile-arrow-badge {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    transform: none !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+
+@keyframes slidingEmptyDash {
+  to {
+    background-position: 100% 0, 0 100%, 0 0, 100% 100%;
+  }
+}
+
+.sliding-empty-animated {
+  position: relative !important;
+  box-shadow: none !important;
+  border: none !important;
+  background-image:
+    linear-gradient(90deg, #ef4444 50%, transparent 50%),
+    linear-gradient(90deg, #ef4444 50%, transparent 50%),
+    linear-gradient(0deg, #ef4444 50%, transparent 50%),
+    linear-gradient(0deg, #ef4444 50%, transparent 50%) !important;
+  background-repeat: repeat-x, repeat-x, repeat-y, repeat-y !important;
+  background-size: 14px 4px, 14px 4px, 4px 14px, 4px 14px !important;
+  background-position: 0 0, 100% 100%, 0 100%, 100% 0 !important;
+  animation: slidingEmptyDash 1s linear infinite !important;
+}
+
+
+.sliding-tile.empty::after {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border-radius: 8px;
+  pointer-events: none;
+  z-index: 12;
+  background:
+    linear-gradient(90deg, #ef4444 55%, #ffffff 55%) top / 16px 4px repeat-x,
+    linear-gradient(90deg, #ef4444 55%, #ffffff 55%) bottom / 16px 4px repeat-x,
+    linear-gradient(0deg, #ef4444 55%, #ffffff 55%) left / 4px 16px repeat-y,
+    linear-gradient(0deg, #ef4444 55%, #ffffff 55%) right / 4px 16px repeat-y;
+  animation: slidingEmptyDash 0.8s linear infinite;
+}
+
+
+.sliding-tile.empty.dir-up    { outline: 4px dashed #0284c7 !important; outline-offset: -3px; }
+.sliding-tile.empty.dir-down  { outline: 4px dashed #7c3aed !important; outline-offset: -3px; }
+.sliding-tile.empty.dir-left  { outline: 4px dashed #059669 !important; outline-offset: -3px; }
+.sliding-tile.empty.dir-right { outline: 4px dashed #d97706 !important; outline-offset: -3px; }
+
+
+.sliding-tile.empty .tile-arrow-badge.assist-empty-arrow {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  transform: none !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  pointer-events: none !important;
+  z-index: 20 !important;
+}
+.sliding-tile.empty .tile-arrow-badge.assist-empty-arrow svg {
+  width: 58%;
+  height: 58%;
+  display: block;
+  filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.95)) drop-shadow(0 3px 8px rgba(0, 0, 0, 0.72));
+}
+.sliding-tile.empty.dir-up .tile-arrow-badge.assist-empty-arrow    { color: #38bdf8 !important; }
+.sliding-tile.empty.dir-down .tile-arrow-badge.assist-empty-arrow  { color: #a855f7 !important; }
+.sliding-tile.empty.dir-left .tile-arrow-badge.assist-empty-arrow  { color: #10b981 !important; }
+.sliding-tile.empty.dir-right .tile-arrow-badge.assist-empty-arrow { color: #f59e0b !important; }
+
+
+.sliding-tile.assist-highlight .assist-tile-arrow,
+.sliding-tile.empty .assist-empty-arrow {
+  display: flex !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+.sliding-tile.assist-highlight .assist-tile-arrow svg,
+.sliding-tile.empty .assist-empty-arrow svg {
+  width: 62% !important;
+  height: 62% !important;
+  display: block !important;
+}
+
+
+.sliding-grid.assist-locked .sliding-tile:not(.assist-highlight):not(.empty) {
+  filter: brightness(0.80) saturate(0.88) !important;
+  opacity: 0.88 !important;
+}
+.sliding-grid.assist-locked .sliding-tile:not(.assist-highlight):not(.empty):hover {
+  transform: none !important;
+  border-color: rgba(99, 102, 241, 0.42) !important;
+  box-shadow: 0 4px 8px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+}
+
+
+
+/* ============================================================================
+   Mobile (<=900px): Sliding Board & D-Pad Stacked Vertically, No Overflow
+   ============================================================================ */
+@media (max-width: 900px) {
+  #slidingStageArea.active {
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    max-width: 100vw !important;
+    padding: 8px !important;
+  }
+  #slidingStageArea .sliding-main-layout {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 12px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  #slidingStageArea .sliding-board-wrapper {
+    width: 100% !important;
+    max-width: min(92vw, 400px) !important;
+  }
+  #slidingStageArea .sliding-dpad-side {
+    width: auto !important;
+    align-items: center !important;
+  }
+}

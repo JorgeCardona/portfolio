@@ -1,0 +1,617 @@
+/* ============================================================================
+   GamesApp — Core Modals & Toast Manager
+   Manages: Welcome Setup, New Game Setup, Win Celebration, Help, SolDone, Toasts
+   Fidelity: 100% aligned with public/html_pages/rubik_matrix.html
+   ============================================================================ */
+((App) => {
+  'use strict';
+
+  const getLang = () => (App.core.i18n ? App.core.i18n.getLang() : App.state.currentLang);
+  const t = () => (App.core.i18n ? App.core.i18n.t() : {});
+  const qs = (id) => document.getElementById(id);
+
+  let scrambleToastTimer = null;
+  let scrambleToastHideTimer = null;
+  let lastWinPayload = null;
+
+  function clearScrambleToast() {
+    const el = qs('scrambleToast');
+    if (scrambleToastTimer) { clearTimeout(scrambleToastTimer); scrambleToastTimer = null; }
+    if (scrambleToastHideTimer) { clearTimeout(scrambleToastHideTimer); scrambleToastHideTimer = null; }
+    if (App.core.timer) App.core.timer.setScrambleToastActive(false);
+    if (el) el.classList.remove('show', 'hiding');
+  }
+
+  function showScrambleGoToast(customMsg = null, durationMs = 2200) {
+    const el = qs('scrambleToast');
+    if (!el) return;
+    if (scrambleToastTimer) { clearTimeout(scrambleToastTimer); scrambleToastTimer = null; }
+    if (scrambleToastHideTimer) { clearTimeout(scrambleToastHideTimer); scrambleToastHideTimer = null; }
+    if (App.core.timer) {
+      App.core.timer.setScrambleToastActive(true);
+      App.core.timer.updateTimerDisplay();
+    }
+    const msgs = (App.core.i18n && App.core.i18n.SCRAMBLE_GO_MSGS) || {};
+    const lang = getLang();
+    el.textContent = customMsg || msgs[lang] || msgs.en || "🔥 Let's solve it!";
+    el.classList.remove('hiding');
+    el.classList.add('show');
+    scrambleToastTimer = setTimeout(() => {
+      el.classList.remove('show');
+      el.classList.add('hiding');
+      scrambleToastHideTimer = setTimeout(() => {
+        el.classList.remove('hiding');
+        if (App.core.timer) {
+          App.core.timer.setScrambleToastActive(false);
+          App.core.timer.updateTimerDisplay();
+        }
+      }, 560);
+    }, durationMs);
+  }
+
+  function showStepExplanationToast(msg, durationMs = 920) {
+    const targetGame = App.state.activeGame || 'rubik';
+    if (App.core.timer && typeof App.core.timer.setSolutionBannerMessage === 'function') {
+      App.core.timer.setSolutionBannerMessage(targetGame, msg || '');
+    }
+    if (!msg) return;
+    const el = qs('scrambleToast');
+    if (!el) return;
+    if (scrambleToastTimer) { clearTimeout(scrambleToastTimer); scrambleToastTimer = null; }
+    if (scrambleToastHideTimer) { clearTimeout(scrambleToastHideTimer); scrambleToastHideTimer = null; }
+    el.textContent = msg;
+    el.classList.remove('hiding');
+    el.classList.add('show');
+    scrambleToastTimer = setTimeout(() => {
+      el.classList.remove('show');
+      el.classList.add('hiding');
+      scrambleToastHideTimer = setTimeout(() => {
+        el.classList.remove('hiding');
+      }, 360);
+    }, durationMs);
+  }
+
+  function showMotivatingSolutionToast() {
+    const modal = qs('solDoneModal');
+    const isEs = getLang() === 'es';
+    const titleEl = qs('solDoneModalTitle');
+    const subEl = qs('solDoneModalSub');
+    const okBtn = qs('btnSolDoneOk');
+    if (titleEl) titleEl.textContent = isEs ? '✅ ¡Solución completada!' : '✅ Solution completed!';
+    if (subEl) {
+      subEl.textContent = isEs
+        ? 'Espero que este ejemplo te sirva para tu próxima partida. ¡Tú puedes!'
+        : 'Hope this example helps on your next game. You’ve got this!';
+    }
+    if (okBtn) okBtn.textContent = isEs ? 'OK' : 'OK';
+    if (modal) {
+      modal.classList.add('open');
+      requestAnimationFrame(() => { if (okBtn) okBtn.focus(); });
+    }
+  }
+
+  function closeSolDoneModal() {
+    const modal = qs('solDoneModal');
+    if (modal) modal.classList.remove('open');
+  }
+
+  function openHelpModal() {
+    const modal = qs('helpModal');
+    if (modal) modal.classList.add('open');
+  }
+
+  function closeHelpModal() {
+    const modal = qs('helpModal');
+    if (modal) modal.classList.remove('open');
+  }
+
+  function closeWinCelebration() {
+    const winModal = qs('winModal');
+    if (winModal) winModal.classList.remove('open');
+  }
+
+  function getRegistryEntry(gameId) {
+    return (App.registry || []).find(g => g.id === gameId) || null;
+  }
+
+  function syncWinModalOptions() {
+    const wGameSel = qs('winGameSelect');
+    const wModeBox = qs('winModeBox');
+    const wModeSel = qs('winModeSelect');
+    const wThemeBox = qs('winThemeBox');
+    const wThemeSel = qs('winThemeSelect');
+    const wMusicBox = qs('winMusicBox');
+    const wMelodyBox = qs('winMelodyBox');
+    const rubikModeSel = qs('gameModeSelect');
+    const sudokuModeSel = qs('sudokuModeSelect');
+    const slidingModeSel = qs('slidingModeSelect');
+    const mainThemeSel = qs('themeSelect');
+
+    if (!wGameSel || !wModeSel) return;
+    const modalGame = wGameSel.value || App.state.gameSelectorMode || 'random';
+
+    if (wMusicBox) wMusicBox.style.display = '';
+    if (wMelodyBox) wMelodyBox.style.display = '';
+
+    const activeGame = App.state.activeGame || 'rubik';
+    const effectiveGame = (modalGame === 'random') ? activeGame : modalGame;
+    const isEs = (getLang() === 'es');
+
+    if (effectiveGame === 'solitaire' || effectiveGame === 'poker') {
+      const modeSel = qs(effectiveGame === 'poker' ? 'pokerModeSelect' : 'solitaireModeSelect');
+      if (wModeBox) wModeBox.style.display = '';
+      if (modeSel && wModeSel) {
+        wModeSel.innerHTML = modeSel.innerHTML;
+        wModeSel.value = App.state.isWelcomeModalOpen ? 'random' : (modeSel.value || 'random');
+      }
+      if (wThemeBox) wThemeBox.style.display = '';
+      if (wThemeSel) {
+        const list = (App.games.solitaire && Array.isArray(App.games.solitaire.SOLITAIRE_THEMES))
+          ? App.games.solitaire.SOLITAIRE_THEMES
+          : [];
+        const opts = [
+          `<option value="random">${isEs ? '❓ Al azar' : '❓ Random'}</option>`,
+          ...list.map(t => `<option value="${t.key}">${t.icon} ${isEs ? t.labelEs : t.labelEn}</option>`)
+        ];
+        wThemeSel.innerHTML = opts.join('');
+        wThemeSel.dataset.isSolitaireThemes = '1';
+        delete wThemeSel.dataset.isSlidingThemes;
+        wThemeSel.value = 'random';
+      }
+    } else if (effectiveGame === 'sliding') {
+      if (wModeBox) wModeBox.style.display = '';
+      if (slidingModeSel) {
+        wModeSel.innerHTML = slidingModeSel.innerHTML;
+        const slInst = App.games.sliding && App.games.sliding.instance;
+        wModeSel.value = App.state.isWelcomeModalOpen
+          ? 'random'
+          : ((slInst && slInst.getModeSelectorState && slInst.getModeSelectorState()) || 'random');
+      }
+      if (wThemeBox) wThemeBox.style.display = '';
+      if (wThemeSel) {
+        const slidingCatalog = (App.games.sliding && App.games.sliding.themesSvg && App.games.sliding.themesSvg.CATALOG) || [];
+        const opts = [
+          `<option value="random">${isEs ? '❓ Al azar' : '❓ Random'}</option>`,
+          `<option value="numbers">${isEs ? '🔢 Números clásicos' : '🔢 Classic Numbers'}</option>`,
+          ...slidingCatalog.map(it => `<option value="${it.key}">${it.icon} ${isEs ? it.labelEs : it.labelEn}</option>`)
+        ];
+        wThemeSel.innerHTML = opts.join('');
+        wThemeSel.dataset.isSlidingThemes = '1';
+        const slInst = App.games.sliding && App.games.sliding.instance;
+        wThemeSel.value = App.state.isWelcomeModalOpen
+          ? 'random'
+          : ((slInst && slInst.getThemeMode && slInst.getThemeMode()) || 'random');
+      }
+    } else if (effectiveGame === 'sudoku') {
+      if (wModeBox) wModeBox.style.display = '';
+      if (sudokuModeSel) {
+        wModeSel.innerHTML = sudokuModeSel.innerHTML;
+        wModeSel.value = App.state.sudokuModeSelectorState || 'random';
+      }
+      if (wThemeBox) wThemeBox.style.display = '';
+      if (wThemeSel) {
+        if (wThemeSel.dataset.isSlidingThemes && App.core.themes) {
+          App.core.themes.restoreStandardThemeSelectOptions(wThemeSel, App.state.themeMode || 'random');
+        } else if (mainThemeSel && !mainThemeSel.dataset.isSlidingThemes) {
+          wThemeSel.innerHTML = mainThemeSel.innerHTML;
+          wThemeSel.value = App.state.isWelcomeModalOpen ? 'random' : (App.state.themeMode || 'random');
+        }
+      }
+    } else {
+      if (wModeBox) wModeBox.style.display = '';
+      if (rubikModeSel) {
+        wModeSel.innerHTML = rubikModeSel.innerHTML;
+        wModeSel.value = App.state.rubikModeSelectorState || 'random';
+      }
+      const isClassic = (wModeSel.value !== 'matrix4' && wModeSel.value !== 'random');
+      if (wThemeBox) wThemeBox.style.display = isClassic ? 'none' : '';
+      if (wThemeSel) {
+        if (wThemeSel.dataset.isSlidingThemes && App.core.themes) {
+          App.core.themes.restoreStandardThemeSelectOptions(wThemeSel, App.state.themeMode || 'random');
+        } else if (mainThemeSel && !mainThemeSel.dataset.isSlidingThemes) {
+          wThemeSel.innerHTML = mainThemeSel.innerHTML;
+          wThemeSel.value = App.state.isWelcomeModalOpen ? 'random' : (App.state.themeMode || 'random');
+        }
+      }
+    }
+
+    // Dificultad
+    const wScrSel = qs('winScrambleSelect');
+    const mainScrSel = qs('scrambleCount');
+    if (wScrSel && mainScrSel) {
+      wScrSel.innerHTML = mainScrSel.innerHTML;
+      wScrSel.value = App.state.isWelcomeModalOpen ? 'random' : (mainScrSel.value || '20');
+    }
+  }
+
+  function populateSharedSetupSelects(isWelcome) {
+    const isEs = getLang() === 'es';
+    const tr = t();
+    const mainGameSel = qs('gameSelect');
+    const mainThemeSel = qs('themeSelect');
+    const mainScrSel = qs('scrambleCount');
+    const mainMusSel = qs('musicTrackSelect');
+    const mainMelSel = qs('melodyVarSelect');
+    const mainLangSel = qs('langSelect');
+
+    const wGameLbl = qs('winGameLabel');
+    const wGameSel = qs('winGameSelect');
+    const wModeLbl = qs('winModeLabel');
+    const wThemeLbl = qs('winThemeLabel');
+    const wThemeSel = qs('winThemeSelect');
+    const wScrLbl = qs('winScrambleLabel');
+    const wScrSel = qs('winScrambleSelect');
+    const wMusLbl = qs('winMusicLabel');
+    const wMusSel = qs('winMusicSelect');
+    const wMelLbl = qs('winMelodyLabel');
+    const wMelSel = qs('winMelodySelect');
+    const wLangLbl = qs('winLangLabel');
+    const wLangSel = qs('winLangSelect');
+
+    if (wGameLbl) wGameLbl.textContent = isEs ? 'Juego' : 'Game';
+    if (wGameSel && mainGameSel) {
+      wGameSel.innerHTML = mainGameSel.innerHTML;
+      wGameSel.value = isWelcome ? 'random' : (App.state.gameSelectorMode || 'rubik');
+    }
+    if (wModeLbl) wModeLbl.textContent = (tr.modeLabel || (isEs ? 'Modo:' : 'Mode:')).replace(/[:：]\s*$/, '');
+    if (wThemeLbl) wThemeLbl.textContent = (tr.themeLabel || 'Theme:').replace(/[:：]\s*$/, '');
+    if (wThemeSel && mainThemeSel) {
+      wThemeSel.innerHTML = mainThemeSel.innerHTML;
+      wThemeSel.value = Array.from(wThemeSel.options).some(o => o.value === 'random')
+        ? 'random'
+        : (wThemeSel.options[0]?.value || '');
+    }
+    if (wScrLbl) wScrLbl.textContent = isEs ? 'Dificultad' : 'Difficulty';
+    if (wScrSel && mainScrSel) {
+      wScrSel.innerHTML = mainScrSel.innerHTML;
+      if (isWelcome) {
+        wScrSel.value = 'random';
+      } else if (App.core.router && App.core.router.applyFixedDifficultyForAnyGame) {
+        wScrSel.value = App.core.router.applyFixedDifficultyForAnyGame(mainScrSel.value);
+      } else {
+        wScrSel.value = mainScrSel.value || '20';
+      }
+    }
+    if (wMusLbl) wMusLbl.textContent = '🎵 Music';
+    if (wMusSel && mainMusSel) {
+      wMusSel.innerHTML = mainMusSel.innerHTML;
+      wMusSel.value = 'random';
+    }
+    if (wMelLbl) wMelLbl.textContent = '🎼 Melody';
+    if (wMelSel && mainMelSel) {
+      wMelSel.innerHTML = mainMelSel.innerHTML;
+      wMelSel.value = 'all';
+    }
+    if (wLangLbl) wLangLbl.textContent = '🌐 Language:';
+    if (wLangSel && mainLangSel) {
+      wLangSel.innerHTML = mainLangSel.innerHTML;
+      wLangSel.value = mainLangSel.value;
+    }
+  }
+
+  function resetSelectorsToRandomForSetup(resolvedGame) {
+    const mainGameSel = qs('gameSelect');
+    const mainModeSel = qs('gameModeSelect');
+    const sdkModeSel = qs('sudokuModeSelect');
+    const mainThemeSel = qs('themeSelect');
+    const mainScrSel = qs('scrambleCount');
+    const mainMusSel = qs('musicTrackSelect');
+    const mainMelSel = qs('melodyVarSelect');
+
+    if (mainGameSel) mainGameSel.value = resolvedGame;
+    if (mainModeSel) mainModeSel.value = 'random';
+    if (sdkModeSel) sdkModeSel.value = 'random';
+    if (mainThemeSel) mainThemeSel.value = 'random';
+    if (mainScrSel) mainScrSel.value = 'random';
+    if (mainMusSel) mainMusSel.value = 'random';
+    if (mainMelSel) mainMelSel.value = 'all';
+
+    App.state.gameSelectorMode = resolvedGame;
+    App.state.rubikModeSelectorState = 'random';
+    App.state.sudokuModeSelectorState = 'random';
+    App.state.themeMode = 'random';
+    if (App.core.themes) App.core.themes.setThemeMode('random');
+    if (App.core.audio) {
+      App.core.audio.setMusicMode('random');
+      App.core.audio.setMelodyMode('fixed');
+      App.core.audio.setSelectedMelodyPart('all');
+    }
+  }
+
+  function openNewGameSetupPopup(forceGame = null) {
+    const winModal = qs('winModal');
+    if (!winModal) return;
+    App.state.isWelcomeModalOpen = true;
+    const isEs = getLang() === 'es';
+    const active = App.state.activeGame || 'rubik';
+    const resolvedGame = forceGame || (['rubik', 'sudoku', 'sliding', 'solitaire', 'poker'].includes(active) ? active : 'rubik');
+
+    resetSelectorsToRandomForSetup(resolvedGame);
+
+    const wCard = qs('winModalCard');
+    const wEmojis = winModal.querySelector('.win-emojis');
+    const wBadge = qs('winGeniusBadge');
+    const wEffort = qs('winEffortMsg');
+    const wTitle = qs('winTitle');
+    const wSub = qs('winSub');
+    const wAgain = qs('btnWinPlayAgain');
+    const wShare = qs('btnWinShare');
+    const wClose = qs('btnWinClose');
+    const shareFb = qs('winShareFeedback');
+    const wGameInfo = qs('winGameInfoBadge');
+    const wGameBox = qs('winGameBox');
+
+    if (wGameInfo) wGameInfo.style.display = 'none';
+    if (wCard) wCard.classList.remove('super-genius');
+    if (wBadge) wBadge.style.display = 'none';
+    if (wEffort) wEffort.style.display = 'none';
+    if (shareFb) shareFb.textContent = '';
+
+    const isSdk = resolvedGame === 'sudoku';
+    const isSl = resolvedGame === 'sliding';
+    const isSol = resolvedGame === 'solitaire';
+    const isPk = resolvedGame === 'poker';
+    if (wEmojis) {
+      wEmojis.style.display = '';
+      wEmojis.textContent = isSdk ? '🧩 ✨ 🎮' : (isSl ? '🔢 ✨ 🎮' : (isSol ? '♠ ✨ 🎮' : (isPk ? '🃏 ✨ 🎮' : '🧊 ✨ 🎮')));
+    }
+    if (wTitle) {
+      wTitle.textContent = isEs
+        ? (isSdk ? '🧩 Nuevo Juego Sudoku' : (isSl ? '🔢 Nuevo Juego Sliding' : (isSol ? '♠ Nuevo Solitario' : (isPk ? '🃏 Nuevo Póker' : '🧊 Nuevo Juego Rubik'))))
+        : (isSdk ? '🧩 New Sudoku Game' : (isSl ? '🔢 New Sliding Game' : (isSol ? '♠ New Solitaire Game' : (isPk ? '🃏 New Poker Game' : '🧊 New Rubik Game'))));
+    }
+    if (wSub) {
+      wSub.textContent = isEs
+        ? (isSdk ? 'Configura tu nueva partida de Sudoku.' : (isSl ? 'Configura tu nueva partida de Sliding Puzzle.' : (isSol ? 'Configura tu nueva partida de Solitario.' : (isPk ? 'Configura tu nueva partida de Póker.' : 'Configura tu nueva partida de Rubik.'))))
+        : (isSdk ? 'Configure your new Sudoku game.' : (isSl ? 'Configure your new Sliding Puzzle game.' : (isSol ? 'Configure your new Solitaire game.' : (isPk ? 'Configure your new Poker game.' : 'Configure your new Rubik game.'))));
+    }
+    if (wAgain) wAgain.textContent = isEs ? '▶ Comenzar' : '▶ Start Game';
+    if (wShare) wShare.style.display = 'none';
+    if (wClose) wClose.textContent = isEs ? 'Cerrar' : 'Close';
+
+    populateSharedSetupSelects(false);
+    if (wGameBox) wGameBox.style.display = 'none';
+    const wGameSel = qs('winGameSelect');
+    if (wGameSel) wGameSel.value = resolvedGame;
+    syncWinModalOptions();
+    if (wGameBox) wGameBox.style.display = 'none';
+
+    const wThemeSel = qs('winThemeSelect');
+    if (wThemeSel && Array.from(wThemeSel.options).some(o => o.value === 'random')) {
+      wThemeSel.value = 'random';
+    }
+    winModal.classList.add('open');
+  }
+
+  function openWelcomeSetupModal() {
+    const winModal = qs('winModal');
+    if (!winModal) return;
+    App.state.isWelcomeModalOpen = true;
+    const isEs = getLang() === 'es';
+
+    resetSelectorsToRandomForSetup('random');
+
+    const wCard = qs('winModalCard');
+    const wEmojis = winModal.querySelector('.win-emojis');
+    const wBadge = qs('winGeniusBadge');
+    const wEffort = qs('winEffortMsg');
+    const wTitle = qs('winTitle');
+    const wSub = qs('winSub');
+    const wAgain = qs('btnWinPlayAgain');
+    const wShare = qs('btnWinShare');
+    const wClose = qs('btnWinClose');
+    const shareFb = qs('winShareFeedback');
+    const wGameInfo = qs('winGameInfoBadge');
+    const wGameBox = qs('winGameBox');
+
+    if (wGameInfo) wGameInfo.style.display = 'none';
+    if (wCard) wCard.classList.remove('super-genius');
+    if (wEmojis) {
+      wEmojis.style.display = '';
+      wEmojis.textContent = '🎮 🧊 🧩 ✨';
+    }
+    if (wBadge) wBadge.style.display = 'none';
+    if (wEffort) wEffort.style.display = 'none';
+    if (shareFb) shareFb.textContent = '';
+
+    if (wTitle) wTitle.textContent = isEs ? '🎮 Nueva sesión' : '🎮 New Session';
+    if (wSub) {
+      wSub.textContent = isEs
+        ? 'Configura tu sesión o deja ❓ Aleatorio para comenzar.'
+        : 'Configure your session or keep ❓ Random to begin.';
+    }
+    if (wAgain) wAgain.textContent = isEs ? '▶ Iniciar sesión' : '▶ Start Session';
+    if (wShare) wShare.style.display = 'none';
+    if (wClose) wClose.textContent = isEs ? 'Cerrar' : 'Close';
+
+    populateSharedSetupSelects(true);
+    if (wGameBox) wGameBox.style.display = '';
+    syncWinModalOptions();
+    winModal.classList.add('open');
+  }
+
+  function openWinCelebration(options = true) {
+    const opts = (typeof options === 'boolean') ? { celebrate: options } : (options || {});
+    const celebrate = opts.celebrate !== false;
+    lastWinPayload = opts;
+    App.state.isWelcomeModalOpen = false;
+
+    const winModal = qs('winModal');
+    if (!winModal) return;
+    const isEs = getLang() === 'es';
+    const tr = t();
+
+    const active = App.state.activeGame || 'rubik';
+    const assistCount = Number(opts.assistedMoves ?? App.state.assistedMoveCount ?? 0);
+    const movesCount = Number(opts.moves ?? App.state.playerMoveCount ?? 0);
+    const isZeroAssist = celebrate && assistCount === 0;
+
+    const wCard = qs('winModalCard');
+    const wEmojis = qs('winEmojis');
+    const wBadge = qs('winGeniusBadge');
+    const wEffort = qs('winEffortMsg');
+    const wTitle = qs('winTitle');
+    const wSub = qs('winSub');
+    const wAgain = qs('btnWinPlayAgain');
+    const wShare = qs('btnWinShare');
+    const wClose = qs('btnWinClose');
+    const shareFb = qs('winShareFeedback');
+    const wGameInfo = qs('winGameInfoBadge');
+    const wGameBox = qs('winGameBox');
+
+    if (shareFb) shareFb.textContent = '';
+    if (wShare) {
+      wShare.style.display = '';
+      wShare.textContent = isEs ? '🔗 Compartir sitio' : '🔗 Share site';
+    }
+    if (wGameBox) wGameBox.style.display = '';
+
+    const entry = getRegistryEntry(active);
+    if (wGameInfo) {
+      wGameInfo.style.display = 'inline-flex';
+      wGameInfo.textContent = opts.gameBadgeText || (entry ? `${entry.icon} ${entry.id.toUpperCase()}` : active.toUpperCase());
+    }
+
+    if (wCard) wCard.classList.toggle('super-genius', isZeroAssist);
+    if (wEmojis) {
+      wEmojis.style.display = '';
+      wEmojis.textContent = isZeroAssist ? '👑 🏆 🎆 🎉 🧠' : '🎆 💣 🎉 🏆 🎇';
+    }
+    if (wBadge) {
+      wBadge.style.display = celebrate ? '' : 'none';
+      if (isZeroAssist) {
+        wBadge.textContent = isEs ? '👑 0 ASISTENCIAS · MENTE BRILLANTE 🧠' : '👑 0 ASSISTS · BRILLIANT MIND 🧠';
+      } else {
+        wBadge.textContent = isEs
+          ? `🧭 ${assistCount} ${assistCount === 1 ? 'ASISTENCIA' : 'ASISTENCIAS'}`
+          : `🧭 ${assistCount} ${assistCount === 1 ? 'ASSIST' : 'ASSISTS'}`;
+      }
+    }
+    if (wEffort) {
+      wEffort.style.display = celebrate ? '' : 'none';
+      wEffort.textContent = isZeroAssist
+        ? (isEs ? '¡Lo resolviste completamente sin ayudas! Extraordinario.' : 'Solved completely without assists! Extraordinary.')
+        : (isEs ? '¡Excelente trabajo completando el reto!' : 'Great job completing the challenge!');
+    }
+    if (wTitle) {
+      wTitle.textContent = celebrate
+        ? (tr.winTitle || (isEs ? '¡Has completado con éxito el juego!' : 'You have successfully completed the game!'))
+        : (isEs ? '🎉 Solución mostrada' : '🎉 Solution shown');
+    }
+    if (wSub) {
+      const elapsedSec = App.core.timer ? App.core.timer.getElapsedSeconds() : 0;
+      const h = Math.floor((elapsedSec % 86400) / 3600);
+      const m = Math.floor((elapsedSec % 3600) / 60);
+      const s = elapsedSec % 60;
+      const pad = n => String(n).padStart(2, '0');
+      const movesStr = (tr.winMovesText && tr.winMovesText(movesCount))
+        || (isEs ? `Completado en ${movesCount} movimientos` : `Completed in ${movesCount} moves`);
+      wSub.textContent = opts.subtitle || `${movesStr} · ⏱ ${pad(h)}:${pad(m)}:${pad(s)}`;
+    }
+    if (wAgain) wAgain.textContent = tr.winPlayAgain || (isEs ? '♻ Jugar de nuevo' : '♻ Play Again');
+    if (wClose) wClose.textContent = tr.winClose || (isEs ? 'Cerrar' : 'Close');
+
+    populateSharedSetupSelects(false);
+    syncWinModalOptions();
+    winModal.classList.add('open');
+
+    if (App.core.fireworks) {
+      if (celebrate) App.core.fireworks.startCelebration({ isZeroAssist });
+      else App.core.fireworks.stopCelebration();
+    }
+  }
+
+  function bindGlobalModalEvents() {
+    const winModal = qs('winModal');
+    const helpModal = qs('helpModal');
+    const solDoneModal = qs('solDoneModal');
+
+    qs('btnWinClose')?.addEventListener('click', closeWinCelebration);
+    winModal?.addEventListener('click', (e) => {
+      if (e.target === winModal) closeWinCelebration();
+    });
+
+    qs('btnWinShare')?.addEventListener('click', async () => {
+      const fb = qs('winShareFeedback');
+      const shareUrl = 'https://jorgecardona.github.io/portfolio/';
+      const shareTitle = document.title || 'Rubik Matrix 4×4';
+      const shareText = `${shareTitle} — ${(qs('winSub')?.textContent || '')}`;
+      const isEs = getLang() === 'es';
+      try {
+        if (navigator.share) {
+          await navigator.share({ title: shareTitle, text: shareText, url: shareUrl });
+          if (fb) fb.textContent = isEs ? '✅ ¡Enlace compartido!' : '✅ Shared!';
+          return;
+        }
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        if (fb) fb.textContent = isEs ? `✅ Copiado: ${shareUrl}` : `✅ Copied: ${shareUrl}`;
+      } catch (_) {
+        if (fb) fb.textContent = shareUrl;
+      }
+    });
+
+    qs('btnWinPlayAgain')?.addEventListener('click', () => {
+      if (App.core.router && typeof App.core.router.handleWinPlayAgain === 'function') {
+        App.core.router.handleWinPlayAgain();
+      } else {
+        closeWinCelebration();
+      }
+    });
+
+    qs('winGameSelect')?.addEventListener('change', syncWinModalOptions);
+    qs('winModeSelect')?.addEventListener('change', () => {
+      const wGameSel = qs('winGameSelect');
+      const wModeSel = qs('winModeSelect');
+      const wThemeBox = qs('winThemeBox');
+      if (!wGameSel || !wModeSel || !wThemeBox) return;
+      const eff = wGameSel.value === 'random' ? App.state.activeGame : wGameSel.value;
+      if (eff === 'rubik') {
+        const isClassic = (wModeSel.value !== 'matrix4' && wModeSel.value !== 'random');
+        wThemeBox.style.display = isClassic ? 'none' : '';
+      }
+    });
+    qs('winLangSelect')?.addEventListener('change', (e) => {
+      const next = e.target.value || 'en';
+      const mainLang = qs('langSelect');
+      if (mainLang) mainLang.value = next;
+      if (App.core.i18n) {
+        App.core.i18n.setLang(next);
+        App.core.i18n.applyLanguage();
+      }
+      syncWinModalOptions();
+    });
+
+    qs('btnHelp')?.addEventListener('click', openHelpModal);
+    qs('btnCloseHelp')?.addEventListener('click', closeHelpModal);
+    qs('btnOkHelp')?.addEventListener('click', closeHelpModal);
+    helpModal?.addEventListener('click', (e) => {
+      if (e.target === helpModal) closeHelpModal();
+    });
+
+    qs('btnSolDoneOk')?.addEventListener('click', closeSolDoneModal);
+    solDoneModal?.addEventListener('click', (e) => {
+      if (e.target === solDoneModal) closeSolDoneModal();
+    });
+  }
+
+  App.core.modals = {
+    clearScrambleToast,
+    showScrambleGoToast,
+    showStepExplanationToast,
+    showMotivatingSolutionToast,
+    closeSolDoneModal,
+    openHelpModal,
+    closeHelpModal,
+    openNewGameSetupPopup,
+    openWelcomeSetupModal,
+    openWinCelebration,
+    closeWinCelebration,
+    syncWinModalOptions,
+    bindGlobalModalEvents,
+    getLastWinPayload: () => lastWinPayload
+  };
+})(window.GamesApp);

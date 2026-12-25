@@ -1,0 +1,111 @@
+/* ============================================================================
+   GamesApp — Scalable Game Registry (Single Source of Truth)
+   To add a new game:
+   1. Create games/modules/<id>/ (styles.css, template.js, index.js, ...)
+   2. Load its <script defer> tags in games/index.html
+   3. Add ONE entry to App.registry below.
+   ============================================================================ */
+((App) => {
+  'use strict';
+
+  App.registry = [
+    {
+      id: 'rubik',
+      icon: '🧊',
+      labelKey: 'rubik',
+      defaultMode: 'matrix4',
+      modes: ['random', 'matrix4', 'classic2', 'classic3', 'classic4'],
+      supportsSaveCode: true,
+      styleHref: './modules/rubik/styles.css',
+      topbarControls: [
+        'gameModeSelect',
+        'btnToggleViews',
+        'btnToggleSideCubes',
+        'btnToggleRubikSliceGuides',
+        'btnToggleTileCounts',
+        'btnToggleControls',
+        'btnUndo',
+        'btnToggleRubikSolutionPause'
+      ],
+      validationPills: ['valColors', 'valFruits', 'valRings']
+    },
+    {
+      id: 'sudoku',
+      icon: '🧩',
+      labelKey: 'sudoku',
+      defaultMode: '3',
+      modes: ['random', '2', '3', '4', '5'],
+      supportsSaveCode: true,
+      styleHref: './modules/sudoku/styles.css',
+      topbarControls: [
+        'sudokuModeSelect',
+        'btnSudokuRadar',
+        'btnToggleTileCounts',
+        'btnSudokuUndo'
+      ],
+      validationPills: [
+        'valSudokuRegions',
+        'valSudokuConflicts',
+        'valSudokuRemaining',
+        'valSudokuHelpPlays'
+      ]
+    },
+    {
+      id: 'sliding',
+      icon: '🔢',
+      labelKey: 'sliding',
+      defaultMode: '4',
+      modes: ['random', '2', '3', '4', '5', '6', '7'],
+      supportsSaveCode: false,
+      styleHref: './modules/sliding/styles.css',
+      topbarControls: [
+        'slidingModeSelect',
+        'btnSlidingGuide',
+        'btnSlidingNumbers',
+        'btnSlidingArrows',
+        'btnSlidingUndo'
+      ],
+      validationPills: ['valSlidingMoves', 'valSlidingCorrect']
+    },
+    {
+      id: 'solitaire',
+      icon: '♠',
+      labelKey: 'solitaire',
+      defaultMode: 'klondike',
+      modes: ['random', 'klondike', 'spider', 'freecell', 'tripeaks', 'pyramid'],
+      supportsSaveCode: false,
+      styleHref: './modules/solitaire/styles.css',
+      topbarControls: [
+        'solitaireModeSelect',
+        'btnSolitaireAuto',
+        'btnSolitaireUndo',
+        'btnToggleTileCounts'
+      ],
+      validationPills: ['valSolitaireMoves', 'valSolitairePasses']
+    },
+    {
+      id: 'poker',
+      icon: '🃏',
+      labelKey: 'poker',
+      defaultMode: 'texas-holdem',
+      modes: [
+        'random',
+        'texas-holdem',
+        'omaha',
+        'omaha-hilo',
+        'seven-card-stud',
+        'five-card-draw',
+        'razz',
+        'short-deck',
+        'badugi',
+        'horse',
+        'caribbean-stud',
+        'three-card-poker'
+      ],
+      supportsSaveCode: false,
+      styleHref: './modules/poker/styles.css',
+      topbarControls: ['pokerModeSelect', 'pokerChipsGroup', 'btnPokerRadar'],
+      validationPills: ['valPokerPot', 'valPokerChips']
+    }
+  ];
+})(window.GamesApp);

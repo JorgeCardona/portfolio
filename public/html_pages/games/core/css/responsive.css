@@ -1,0 +1,196 @@
+/* ============================================================================
+   GamesApp — Core Shared Responsive CSS (<=900px & <=640px)
+   Extracted verbatim from public/html_pages/rubik_matrix.html (100% fidelity)
+   Game-specific responsive rules live in modules/<game>/styles.css
+   ============================================================================ */
+
+@media (max-width: 900px) {
+  html {
+    height: auto;
+    min-height: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+  body {
+    height: auto;
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow-y: visible;
+    overflow-x: hidden;
+  }
+  .topbar {
+    padding: 6px 8px;
+    gap: 6px;
+    justify-content: center;
+  }
+  .title-box {
+    font-size: 13px;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .actions {
+    gap: 6px;
+    justify-content: center;
+  }
+  button {
+    padding: 5px 9px;
+    font-size: 11.5px;
+  }
+  .theme-group, .lang-group, .scramble-group {
+    flex-wrap: wrap;
+  }
+  .timer-bar {
+    padding: 5px 10px;
+    gap: 7px;
+    font-size: 11.5px;
+  }
+  .validation-bar {
+    padding: 4px 8px;
+    gap: 6px;
+    font-size: 11px;
+  }
+  .val-pill {
+    padding: 2px 8px;
+  }
+  .ctrl-group {
+    flex-wrap: wrap;
+    padding: 5px 6px;
+    gap: 4px;
+  }
+  .ctrl-label {
+    width: 100%;
+    text-align: center;
+    margin-right: 0;
+    margin-bottom: 2px;
+    white-space: normal;
+  }
+  .dpad-cross {
+    grid-template-columns: repeat(3, 36px);
+    grid-template-rows: repeat(3, 36px);
+    gap: 3px;
+    padding: 5px;
+  }
+}
+
+@media (max-width: 640px) {
+  html {
+    height: auto;
+    min-height: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+  body {
+    height: auto;
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow-y: visible;
+    overflow-x: hidden;
+  }
+  .topbar {
+    padding: 6px 8px;
+    gap: 6px;
+  }
+  .title-box {
+    width: 100%;
+    justify-content: space-between;
+    font-size: 12.5px;
+    gap: 6px;
+  }
+  .theme-group, .lang-group, .scramble-group {
+    padding: 2px 5px;
+    gap: 4px;
+  }
+  .theme-label, .lang-label {
+    display: none;
+  }
+  .theme-select, .lang-select, .scramble-select {
+    font-size: 11px;
+    padding: 3px 5px;
+    max-width: 132px;
+  }
+  button {
+    padding: 4px 7px;
+    font-size: 11px;
+    border-radius: 6px;
+  }
+  .timer-bar {
+    padding: 4px 6px;
+    gap: 5px;
+  }
+  #melodyVarSelect, #musicVolume {
+    display: none;
+  }
+  #musicTrackSelect {
+    max-width: 125px;
+  }
+  .timer-status {
+    display: none;
+  }
+  .portfolio-link-btn {
+    padding: 3px 8px;
+    font-size: 11px;
+  }
+  .validation-bar {
+    padding: 4px 6px;
+    gap: 4px;
+    font-size: 10.5px;
+  }
+  .val-turn-previews {
+    display: none;
+  }
+  .ctrl-group {
+    padding: 4px 4px;
+    gap: 3px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .ctrl-label {
+    font-size: 9.5px;
+    margin-bottom: 1px;
+  }
+  .dpad-cross {
+    grid-template-columns: repeat(3, 31px);
+    grid-template-rows: repeat(3, 31px);
+    gap: 3px;
+    padding: 4px;
+    border-radius: 12px;
+  }
+  .dpad-center::after {
+    width: 10px;
+    height: 10px;
+  }
+  .view-btn, .slice-btn {
+    padding: 0;
+    font-size: 14px;
+  }
+  .undo-btn {
+    padding: 4px 6px;
+    font-size: 10.5px;
+    text-align: center;
+  }
+  .sel-badge {
+    font-size: 10px;
+    padding: 2px 5px;
+    text-align: center;
+    word-break: break-word;
+  }
+  .win-modal, .help-modal {
+    padding: 16px 14px;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+  .win-actions {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .win-opt-box {
+    min-width: 130px;
+    flex: 1 1 44%;
+  }
+  .scramble-toast {
+    width: 90%;
+    font-size: 15px;
+    padding: 10px 16px;
+  }
+}

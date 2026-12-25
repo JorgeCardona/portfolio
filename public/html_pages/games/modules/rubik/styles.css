@@ -1,0 +1,706 @@
+/* ============================================================================
+   GamesApp — Rubik Module Styles (Extracted verbatim, 100% fidelity)
+   Includes: Topbar button colors, Views panel (zoom 3.24 desktop / 2.15 mobile),
+   3-cube stage, bottombar, #btnToggleControls, and Rubik responsive rules.
+   ============================================================================ */
+
+  /* COLORES EXACTOS DE BOTONES EN MODO RUBIK CUBE (FILA 2 Y FILA 3, SIN TOCAR SUDOKU NI FILA 1) */
+  body:not(:has(#sudokuStageArea.active)) #btnScramble {
+    background: #8E44AD !important;
+    border-color: #8E44AD !important;
+    color: #FFFFFF !important;
+  }
+  body:not(:has(#sudokuStageArea.active)) #btnPauseGame {
+    background: #0984E3 !important;
+    border-color: #0984E3 !important;
+    color: #FFFFFF !important;
+  }
+  body:not(:has(#sudokuStageArea.active)) #btnReset {
+    background: #C0392B !important;
+    border-color: #C0392B !important;
+    color: #FFFFFF !important;
+  }
+  body:not(:has(#sudokuStageArea.active)) #btnAssist {
+    background: #0097A7 !important;
+    border-color: #0097A7 !important;
+    color: #FFFFFF !important;
+  }
+  body:not(:has(#sudokuStageArea.active)) #btnToggleViews {
+    background: #556B2F !important;
+    border-color: #556B2F !important;
+    color: #FFFFFF !important;
+  }
+  body:not(:has(#sudokuStageArea.active)) #btnToggleSideCubes {
+    background: #2C3E99 !important;
+    border-color: #2C3E99 !important;
+    color: #FFFFFF !important;
+  }
+  body:not(:has(#sudokuStageArea.active)) #btnMusic {
+    background: #7B1FA2 !important;
+    border-color: #7B1FA2 !important;
+    color: #FFFFFF !important;
+  }
+
+  /* PANEL DE 6 VISTAS (ESCRITORIO: 1 FILA ORIGINAL [IZQ 3] [6 CARAS] [DER 3]) */
+  .views-panel {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    justify-content: center;
+    align-items: flex-end;
+    gap: 10px;
+    padding: 8px 12px;
+    background: linear-gradient(180deg, #191f30 0%, #121623 100%);
+    border-bottom: 1px solid rgba(129, 140, 248, 0.24);
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    flex-shrink: 0;
+    overflow: visible;
+    position: relative;
+    z-index: 99999;
+  }
+  .views-panel.hidden { display: none; }
+  #viewsLeftCluster { order: 1; }
+  #viewsFacesCluster { order: 2; }
+  #viewsRightCluster { order: 3; }
+  .face-card {
+    background: linear-gradient(180deg, #272e45 0%, #1c2133 100%);
+    border: 1.5px solid rgba(148, 163, 184, 0.26);
+    border-radius: 10px;
+    padding: 5px 6px;
+    cursor: pointer;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(2, 6, 23, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    transition: border-color 0.16s, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background 0.16s, box-shadow 0.18s;
+    position: relative;
+    z-index: 1;
+  }
+  .face-card:hover {
+    background: #14192b;
+    border-color: #38bdf8;
+    transform: translateY(2px) scale(3.24);
+    transform-origin: center top;
+    z-index: 999999;
+    box-shadow: 0 24px 48px rgba(2, 6, 23, 0.9), 0 0 26px rgba(56, 189, 248, 0.55);
+  }
+  .center-mode-card:hover {
+    background: #14192b;
+    border-color: #38bdf8;
+    transform: translateY(2px) scale(3.24);
+    transform-origin: center top;
+    z-index: 999999;
+    box-shadow: 0 24px 48px rgba(2, 6, 23, 0.9), 0 0 26px rgba(56, 189, 248, 0.55);
+  }
+  .face-card.active-top {
+    border-color: #38bdf8;
+    background: #1e293b;
+    box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
+  }
+  .face-card-label {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #cbd5e1;
+    white-space: nowrap;
+  }
+  .face-unique-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1px 7px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 800;
+    line-height: 1.25;
+    letter-spacing: 0.2px;
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    color: #fcd34d;
+    white-space: nowrap;
+  }
+  .face-unique-badge.full-unique {
+    background: rgba(16, 185, 129, 0.22);
+    border-color: rgba(52, 211, 153, 0.7);
+    color: #6ee7b7;
+  }
+
+  .face-card.active-top .face-card-label {
+    color: #7dd3fc;
+  }
+  .mini-grid {
+    --grid-n: 4;
+    display: grid;
+    grid-template-columns: repeat(var(--grid-n), calc(76px / var(--grid-n)));
+    grid-template-rows: repeat(var(--grid-n), calc(76px / var(--grid-n)));
+    gap: 1.5px;
+    background: #11131a;
+    padding: 2px;
+    border-radius: 5px;
+  }
+  .mini-cell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12.5px;
+    border-radius: 2px;
+    line-height: 1;
+  }
+  .views-cluster {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .views-cluster-row {
+    display: inline-flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 7px;
+  }
+  .dir-radio-group {
+    display: inline-flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: rgba(30, 36, 56, 0.92);
+    border: 1px solid rgba(129, 140, 248, 0.32);
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #cbd5e1;
+    white-space: nowrap;
+  }
+  .dir-radio-group label {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .dir-radio-group input[type="radio"] {
+    accent-color: #38bdf8;
+    cursor: pointer;
+  }
+  .center-mode-card {
+    background: linear-gradient(180deg, #272e45 0%, #1c2133 100%);
+    border: 1.5px solid rgba(148, 163, 184, 0.28);
+    border-radius: 10px;
+    padding: 5px 6px;
+    cursor: pointer;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(2, 6, 23, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    transition: border-color 0.16s, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background 0.16s, box-shadow 0.18s;
+    position: relative;
+    z-index: 1;
+  }
+  .center-mode-card.active-mode {
+    border-color: #38bdf8;
+    background: #1e293b;
+    box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
+  }
+  .center-mode-card.opposite-mode {
+    border-style: dashed;
+    border-color: rgba(251, 191, 36, 0.55);
+  }
+  .center-mode-label {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #cbd5e1;
+    white-space: nowrap;
+  }
+  .center-mode-card.active-mode .center-mode-label {
+    color: #7dd3fc;
+  }
+  .center-preview-canvas {
+    width: 92px;
+    height: 92px;
+    display: block;
+    border-radius: 7px;
+    background: radial-gradient(circle at 50% 50%, #ffffff 0%, #e0f2fe 58%, #e0e7ff 100%);
+    border: 1px solid rgba(129, 140, 248, 0.35);
+    box-shadow: inset 0 1px 4px rgba(15, 23, 42, 0.14);
+  }
+
+  /* ZONA CENTRAL + BARRA DE CONTROLES (100% PANTALLA EN ESCRITORIO SIN SCROLL) */
+  .play-area {
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  /* ESCRITORIO: 3 CUBOS EN FILA HORIZONTAL (IZQUIERDA - CENTRO - DERECHA) Y BARRA DE CONTROLES ABAJO */
+  .stage {
+    flex: 1 1 0;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-rows: minmax(0, 1fr) auto;
+    align-items: stretch;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    position: relative;
+    z-index: 15;
+    background:
+      radial-gradient(circle at 50% 48%, rgba(255, 255, 255, 0.98) 0%, rgba(224, 242, 254, 0.58) 42%, rgba(224, 231, 255, 0.62) 76%, rgba(199, 210, 254, 0.55) 100%),
+      radial-gradient(circle at 15% 20%, rgba(125, 211, 252, 0.22), transparent 45%),
+      radial-gradient(circle at 85% 80%, rgba(196, 181, 253, 0.22), transparent 45%);
+  }
+  .stage::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+      radial-gradient(rgba(79, 70, 229, 0.13) 1.15px, transparent 1.15px);
+    background-size: 24px 24px;
+    mask-image: radial-gradient(circle at 50% 50%, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0.95) 85%);
+  }
+  .cube-pane {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .pane-side {
+    width: 27vw;
+    max-width: 400px;
+    min-width: 200px;
+    height: 100%;
+    min-height: 0;
+    background:
+      radial-gradient(circle at 50% 54%, rgba(255, 255, 255, 0.92) 0%, rgba(238, 242, 255, 0.68) 62%, rgba(199, 210, 254, 0.42) 100%);
+    box-shadow: inset 0 0 42px rgba(99, 102, 241, 0.08);
+  }
+  #paneLeft {
+    grid-column: 1;
+    grid-row: 1;
+    border-right: 1px solid rgba(99, 102, 241, 0.22);
+    border-bottom: none;
+  }
+  #paneRight {
+    grid-column: 3;
+    grid-row: 1;
+    border-left: 1px solid rgba(99, 102, 241, 0.22);
+    border-top: none;
+  }
+  .pane-side.hidden {
+    display: none;
+  }
+  .pane-legend {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: linear-gradient(180deg, rgba(28, 34, 52, 0.94), rgba(18, 22, 35, 0.96));
+    color: #f8fafc;
+    border: 1px solid rgba(129, 140, 248, 0.35);
+    border-radius: 10px;
+    padding: 6px 13px;
+    text-align: center;
+    pointer-events: none;
+    z-index: 10;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(8px);
+    max-width: 92%;
+  }
+  .pane-legend-title {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #f1f5f9;
+    line-height: 1.25;
+  }
+  .pane-legend-sub {
+    font-size: 10.5px;
+    font-weight: 500;
+    color: #cbd5e1;
+    line-height: 1.25;
+    margin-top: 2px;
+  }
+  .pane-center {
+    grid-column: 2;
+    grid-row: 1;
+    height: 100%;
+    min-height: 0;
+    background:
+      radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.98) 0%, rgba(240, 249, 255, 0.72) 52%, rgba(224, 231, 255, 0.36) 100%);
+    box-shadow: inset 0 0 64px rgba(79, 70, 229, 0.09);
+  }
+  canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  /* ESCRITORIO: BARRA DE CONTROLES CLARA Y BONITA ABAJO (HORIZONTAL COMPACTA SIN SCROLL) */
+  .bottombar {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 6px 14px;
+    margin: 0;
+    width: 100%;
+    height: auto;
+    background: linear-gradient(180deg, #eef2ff 0%, #e0e7ff 50%, #dbeafe 100%);
+    border-top: 1px solid rgba(99, 102, 241, 0.28);
+    border-left: none;
+    border-bottom: none;
+    border-radius: 0;
+    box-shadow: 0 -6px 20px rgba(79, 70, 229, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    flex-shrink: 0;
+    z-index: 20;
+    overflow: visible;
+  }
+
+  #cvCenter, #cvLeft, #cvRight { cursor: pointer; touch-action: none; }
+
+.bottombar.hidden-controls {
+  display: none !important;
+}
+body[data-game="rubik"] #btnToggleControls,
+body:not(:has(#sudokuStageArea.active)) #btnToggleControls {
+  background: #0F766E !important;
+  border-color: #14B8A6 !important;
+  color: #FFFFFF !important;
+}
+body[data-game="rubik"] #btnToggleControls.is-off,
+body:not(:has(#sudokuStageArea.active)) #btnToggleControls.is-off {
+  background: #475569 !important;
+  border-color: #64748B !important;
+  color: #CBD5E1 !important;
+}
+
+/* RESPONSIVE TABLET & MOBILE (<= 900px) — VIEWS 2 FILAS CON ZOOM 2.15 + CUBOS ARRIBA/ABAJO */
+@media (max-width: 900px) {
+    /* EN MÓVIL: VIEWS EN 2 FILAS CON ZOOM COMPLETO SOBRE EL RESTO */
+    .views-panel {
+      flex-direction: row;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: flex-end;
+      overflow: visible;
+      padding: 6px 6px;
+      gap: 6px 10px;
+      z-index: 99999;
+    }
+    .face-card:hover,
+    .center-mode-card:hover {
+      transform: translateY(2px) scale(2.15);
+      transform-origin: center top;
+      z-index: 999999;
+    }
+    #viewsLeftCluster { order: 1; }
+    #viewsRightCluster { order: 2; }
+    #viewsFacesCluster {
+      order: 3;
+      width: 100%;
+      padding-top: 6px;
+      border-top: 1px solid rgba(148, 163, 184, 0.16);
+    }
+    .views-cluster-row {
+      gap: 5px;
+    }
+    .face-card, .center-mode-card {
+      padding: 4px 5px;
+      gap: 3px;
+    }
+    .mini-grid {
+      grid-template-columns: repeat(var(--grid-n), calc(60px / var(--grid-n)));
+      grid-template-rows: repeat(var(--grid-n), calc(60px / var(--grid-n)));
+      gap: 1px;
+    }
+    .mini-cell {
+      font-size: 10px;
+    }
+    .center-preview-canvas {
+      width: 68px;
+      height: 68px;
+    }
+    .face-card-label, .center-mode-label {
+      font-size: 9.5px;
+    }
+    .play-area {
+      flex: 1 0 auto;
+      height: auto;
+      overflow: visible;
+    }
+    /* EN MÓVIL: CUBOS DE AYUDA ARRIBA Y ABAJO + BARRA DE CONTROLES PARALELA A LA DERECHA DEL CUBO PRINCIPAL */
+    .stage {
+      flex: 1 0 auto;
+      height: auto;
+      overflow: visible;
+      grid-template-columns: minmax(0, 1fr) 176px;
+      grid-template-rows: auto minmax(380px, 1fr) auto;
+      align-items: center;
+    }
+    #paneLeft {
+      grid-column: 1 / -1;
+      grid-row: 1;
+      width: 100%;
+      max-width: none;
+      min-width: 0;
+      height: 200px;
+      min-height: 200px;
+      border-right: none;
+      border-bottom: 1px solid rgba(99, 102, 241, 0.22);
+    }
+    .pane-center {
+      grid-column: 1;
+      grid-row: 2;
+      min-height: 380px;
+    }
+    #paneRight {
+      grid-column: 1 / -1;
+      grid-row: 3;
+      width: 100%;
+      max-width: none;
+      min-width: 0;
+      height: 200px;
+      min-height: 200px;
+      border-left: none;
+      border-top: 1px solid rgba(99, 102, 241, 0.22);
+    }
+    .bottombar {
+      grid-column: 2;
+      grid-row: 2;
+      align-self: center;
+      flex-direction: column;
+      flex-wrap: nowrap;
+      align-items: stretch;
+      width: 176px;
+      padding: 8px 6px;
+      margin: 8px 0;
+      gap: 7px;
+      border-left: 1px solid rgba(99, 102, 241, 0.28);
+      border-top: 1px solid rgba(99, 102, 241, 0.28);
+      border-bottom: 1px solid rgba(99, 102, 241, 0.28);
+      border-radius: 14px 0 0 14px;
+      box-shadow: -4px 4px 16px rgba(79, 70, 229, 0.12);
+    }
+    .ctrl-group {
+      flex-wrap: wrap;
+}
+
+/* RESPONSIVE MOBILE (<= 640px) — CUBOS Y BARRA DE CONTROLES RUBIK */
+@media (max-width: 640px) {
+    .views-panel {
+      padding: 5px 4px;
+      gap: 5px 6px;
+    }
+    .views-cluster-row {
+      gap: 4px;
+    }
+    .face-card, .center-mode-card {
+      padding: 3px 3px;
+      border-radius: 7px;
+      gap: 2px;
+    }
+    .mini-grid {
+      grid-template-columns: repeat(var(--grid-n), calc(46px / var(--grid-n)));
+      grid-template-rows: repeat(var(--grid-n), calc(46px / var(--grid-n)));
+      gap: 1px;
+      padding: 1.5px;
+    }
+    .mini-cell {
+      font-size: 8px;
+    }
+    .center-preview-canvas {
+      width: 50px;
+      height: 50px;
+    }
+    .face-card-label, .center-mode-label {
+      font-size: 8.5px;
+      max-width: 56px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .dir-radio-group {
+      font-size: 9.5px;
+      padding: 1px 7px;
+      gap: 6px;
+    }
+    .val-turn-previews {
+      display: none;
+    }
+    .play-area {
+      flex: 1 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      background:
+        radial-gradient(circle at 50% 48%, rgba(255, 255, 255, 0.98) 0%, rgba(224, 242, 254, 0.58) 42%, rgba(224, 231, 255, 0.62) 76%, rgba(199, 210, 254, 0.55) 100%);
+    }
+    .stage {
+      flex: 1 1 auto;
+      height: auto;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 132px;
+      grid-template-rows: auto minmax(320px, 1fr) auto;
+      align-items: center;
+      min-height: 320px;
+    }
+    #paneLeft {
+      grid-column: 1 / -1;
+      grid-row: 1;
+      height: 165px;
+      min-height: 165px;
+    }
+    .pane-center {
+      grid-column: 1;
+      grid-row: 2;
+      height: 100%;
+      min-height: 320px;
+    }
+    .bottombar {
+      grid-column: 2;
+      grid-row: 2;
+      width: 132px;
+      height: auto;
+      padding: 8px 5px;
+      gap: 6px;
+    }
+    #paneRight {
+      grid-column: 1 / -1;
+      grid-row: 3;
+      height: 165px;
+      min-height: 165px;
+    }
+    .pane-legend {
+      top: 4px;
+      padding: 3px 8px;
+    }
+    .pane-legend-sub {
+      display: none;
+    }
+    .stage {
+      margin-bottom: 10px;
+    }
+    .bottombar {
+      gap: 6px;
+    }
+  }
+}
+
+/* ============================================================================
+   Dynamic Rubik Controls Position:
+   - Desktop (>900px) + Helpers OFF: canvas (flex:1) on left + controls (240px) on right
+   - Desktop (>900px) + Helpers ON:  3 cubes in row + controls below in horizontal row
+   - Mobile  (<=900px):               controls always below
+   ============================================================================ */
+@media (min-width: 901px) {
+  #rubikPlayArea .stage.rubik-layout--helpers-off,
+  #rubikPlayArea .stage.helpers-off {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: stretch !important;
+    justify-content: center !important;
+    gap: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+  }
+  #rubikPlayArea .stage.rubik-layout--helpers-off .pane-center,
+  #rubikPlayArea .stage.helpers-off .pane-center {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    width: auto !important;
+    height: 100% !important;
+  }
+  #rubikPlayArea .stage.rubik-layout--helpers-off .bottombar,
+  #rubikPlayArea .stage.helpers-off .bottombar {
+    flex: 0 0 240px !important;
+    width: 240px !important;
+    height: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    flex-wrap: nowrap !important;
+    justify-content: center !important;
+    align-items: center !important;
+    gap: 18px !important;
+    padding: 16px 14px !important;
+    border-top: none !important;
+    border-left: 1px solid rgba(99, 102, 241, 0.28) !important;
+    box-shadow: -6px 0 20px rgba(79, 70, 229, 0.08), inset 1px 0 0 rgba(255, 255, 255, 0.85) !important;
+    overflow-y: auto !important;
+  }
+  #rubikPlayArea .stage.rubik-layout--helpers-off .bottombar .ctrl-group,
+  #rubikPlayArea .stage.helpers-off .bottombar .ctrl-group {
+    flex-direction: column !important;
+    align-items: center !important;
+    text-align: center !important;
+    width: 100% !important;
+    gap: 6px !important;
+  }
+  #rubikPlayArea .stage.rubik-layout--helpers-on {
+    display: grid !important;
+    grid-template-columns: auto minmax(0, 1fr) auto !important;
+    grid-template-rows: minmax(0, 1fr) auto !important;
+  }
+  #rubikPlayArea .stage.rubik-layout--helpers-on .bottombar {
+    grid-column: 1 / -1 !important;
+    grid-row: 2 !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    width: 100% !important;
+    height: auto !important;
+    border-left: none !important;
+    border-top: 1px solid rgba(99, 102, 241, 0.28) !important;
+  }
+}
+
+
+/* ============================================================================
+   Mobile (<=900px): Rubik Always Stacks Cube Above Controls (Helpers ON/OFF)
+   ============================================================================ */
+@media (max-width: 900px) {
+  #rubikPlayArea .stage,
+  #rubikPlayArea .stage.helpers-off,
+  #rubikPlayArea .stage.rubik-layout--helpers-off,
+  #rubikPlayArea .stage.rubik-layout--helpers-on {
+    display: flex !important;
+    flex-direction: column !important;
+    flex-wrap: nowrap !important;
+    overflow-x: hidden !important;
+    max-width: 100vw !important;
+  }
+  #rubikPlayArea .pane-center {
+    flex: 1 1 0 !important;
+    width: 100% !important;
+    min-height: 240px !important;
+  }
+  #rubikPlayArea .bottombar {
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    border-left: none !important;
+    border-top: 1px solid rgba(99, 102, 241, 0.28) !important;
+  }
+}

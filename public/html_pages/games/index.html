@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rubik Matrix 4×4</title>
+<link rel="stylesheet" href="./core/css/base.css">
+<link rel="stylesheet" href="./core/css/modals.css">
+<link rel="stylesheet" href="./core/css/responsive.css">
+<!-- Hojas CSS por juego (precargadas y aisladas por router.js vía link.disabled) -->
+<link rel="stylesheet" data-game-css="rubik" href="./modules/rubik/styles.css">
+<link rel="stylesheet" data-game-css="sudoku" href="./modules/sudoku/styles.css" disabled>
+<link rel="stylesheet" data-game-css="sliding" href="./modules/sliding/styles.css" disabled>
+<link rel="stylesheet" data-game-css="solitaire" href="./modules/solitaire/styles.css" disabled>
+<link rel="stylesheet" data-game-css="poker" href="./modules/poker/styles.css" disabled>
+</head>
+<body data-game="rubik">
+
+<div class="topbar" id="appTopbar">
+  <div class="topbar-row">
+    <div class="topbar-left">
+      <span id="appTitle">🧊 Rubik Matrix 4×4</span>
+      <button type="button" class="primary" id="btnNewSessionTop" title="Open initial session setup modal" style="padding:5px 10px;font-size:12px;white-space:nowrap;">✨ New Session</button>
+      <div class="theme-group" id="gameSelectGroup" style="display:none;">
+        <span class="theme-label" id="gameSelectLabel">Game:</span>
+        <select class="theme-select" id="gameSelect" title="Select Game">
+          <option value="random" selected>❓ Random</option>
+          <option value="rubik">🧊 Rubik Cube</option>
+          <option value="sudoku">🧩 Sudoku</option>
+          <option value="sliding">🔢 Sliding Puzzle</option>
+          <option value="solitaire">♠ Solitaire</option>
+          <option value="poker">🃏 Poker</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="topbar-center">
+      <span class="timer-readout topbar-timer" id="timerReadout" title="Make your first move to start the clock">
+        <canvas id="clockIcon" width="24" height="24"></canvas>
+        <span id="timerDays">0d</span>
+        <span>·</span>
+        <span id="timerHMS">00:00:00</span>
+      </span>
+      <span class="timer-status topbar-timer-status" id="timerStatus">⏸ Press New Game to start</span>
+      <div class="validation-bar topbar-val-bar" id="validationBar">
+        <span class="val-pill warn" id="valColors">🎨 Color</span>
+        <span class="val-pill warn" id="valFruits">🍓 Fruits</span>
+        <span class="val-pill warn" id="valRings">🔄 Rings</span>
+        <span class="val-pill ok" id="valSudokuRegions" style="display: none;">🎨 9 Rubik Regions</span>
+        <span class="val-pill warn" id="valSudokuConflicts" style="display: none;">📡 Radar OFF (Observation mode)</span>
+        <span class="val-pill warn" id="valSudokuRemaining" style="display: none;">🔢 Remaining: 0</span>
+        <span class="val-pill ok" id="valSudokuHelpPlays" style="display: none;">🛡️ Assisted moves: 0</span>
+        <span class="val-pill ok" id="valSlidingMoves" style="display: none;">👣 Moves: 0</span>
+        <span class="val-pill warn" id="valSlidingCorrect" style="display: none;">🧩 0 / 0</span>
+        <span class="val-pill ok" id="valSolitaireMoves" style="display: none;">👣 Moves: 0</span>
+        <span class="val-pill warn" id="valSolitairePasses" style="display: none;">🔄 Passes: ∞</span>
+        <span class="val-pill ok" id="valPokerPot" style="display: none;">💰 Pot: 0</span>
+        <span class="val-pill warn" id="valPokerChips" style="display: none;">🪙 Chips: 1000</span>
+        <span class="val-pill warn" id="valDone" style="display: none;">⏳ In progress</span>
+      </div>
+    </div>
+
+    <div class="topbar-right actions">
+      <!-- Popover 1: Game Options -->
+      <div class="menu-dropdown" data-menu="gameOpts">
+        <button type="button" class="menu-trigger" id="btnMenuGameOpts" aria-haspopup="true" aria-expanded="false" aria-controls="menuGameOpts">⚙️ Game Options ▾</button>
+        <div class="menu-panel" id="menuGameOpts" role="menu">
+          <div class="menu-grid-btns">
+            <button class="primary" id="btnNewSession" title="Open initial session setup modal">✨ New Session</button>
+            <button class="success" id="btnStart">🎮 New Game</button>
+            <button class="assist-btn" id="btnPauseGame">⏸ Pause Game</button>
+            <button type="button" id="btnResetGame" style="background: linear-gradient(135deg, #f97316 0%, #c2410c 100%); border-color: #fb923c; color: #ffffff; box-shadow: 0 3px 12px rgba(234, 88, 12, 0.35);" title="Reset current game to its initial state">↺ Reset Game</button>
+            <button type="button" id="btnSaveCode" style="background: linear-gradient(135deg, #db2777 0%, #9d174d 100%); border-color: #f472b6; color: #ffffff; box-shadow: 0 3px 12px rgba(219, 39, 119, 0.35);" title="Save current game checkpoint"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px;"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>Save Game</button>
+            <button type="button" id="btnLoadCode" style="background: linear-gradient(135deg, #d97706 0%, #92400e 100%); border-color: #fbbf24; color: #ffffff; box-shadow: 0 3px 12px rgba(217, 119, 6, 0.35);" title="Load a saved game checkpoint"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:-2px;margin-right:4px;"><path d="M6 4h12a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4zm2 4v3H5v2h3v3h2v-3h3v-2h-3V8H8zm9.5 1.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm-2 3.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/></svg>Load Game</button>
+            <button type="button" id="btnRandomGame" title="Start a completely random game in the current screen">❓ Random Game</button>
+            <button class="primary" id="btnScramble">🔀 Scramble</button>
+            <button type="button" id="btnSolitaireAuto" style="display:none;background:linear-gradient(135deg,#0d9488 0%,#0f766e 100%);border-color:#2dd4bf;color:#ffffff;">⚡ Auto</button>
+          </div>
+          <div class="menu-sep"></div>
+          <div class="menu-fields">
+            <div class="theme-group" id="gameModeGroup">
+              <span class="theme-label" id="gameModeLabel">Mode:</span>
+              <select class="theme-select" id="gameModeSelect" title="Select game mode">
+                <option value="random" selected>❓ Random</option>
+                <option value="matrix4">🧩 Rubik Matrix 4×4</option>
+                <option value="classic2">🧊 Classic Rubik 2×2</option>
+                <option value="classic3">🧊 Classic Rubik 3×3</option>
+                <option value="classic4">🧊 Classic Rubik 4×4</option>
+              </select>
+              <select class="theme-select" id="sudokuModeSelect" title="Select Sudoku grid size" style="display: none;">
+                <option value="random" selected>❓ Random</option>
+                <option value="2">Sudoku 2×2 (4×4)</option>
+                <option value="3">Sudoku 3×3 (9×9)</option>
+                <option value="4">Sudoku 4×4 (16×16)</option>
+                <option value="5">Sudoku 5×5 (25×25)</option>
+              </select>
+              <select class="theme-select" id="slidingModeSelect" title="Select Sliding Puzzle size" style="display: none;">
+                <option value="random" selected>❓ Random</option>
+                <option value="2">3-Puzzle · 2×2</option>
+                <option value="3">8-Puzzle · 3×3</option>
+                <option value="4">15-Puzzle · 4×4</option>
+                <option value="5">24-Puzzle · 5×5</option>
+                <option value="6">35-Puzzle · 6×6</option>
+                <option value="7">48-Puzzle · 7×7</option>
+              </select>
+              <select class="theme-select" id="solitaireModeSelect" title="Select Solitaire mode" style="display: none;">
+                <option value="random" selected>❓ Random</option>
+                <option value="klondike">♠ Klondike</option>
+                <option value="spider">🕷 Spider</option>
+                <option value="freecell">🃏 FreeCell</option>
+                <option value="tripeaks">⛰ TriPeaks</option>
+                <option value="pyramid">🔺 Pyramid</option>
+              </select>
+              <select class="theme-select" id="pokerModeSelect" title="Select Poker variant" style="display: none;">
+                <option value="random" selected>❓ Random</option>
+                <option value="texas-holdem">♠ Texas Hold'em</option>
+                <option value="omaha">♦ Omaha</option>
+                <option value="omaha-hilo">♦ Omaha Hi-Lo</option>
+                <option value="seven-card-stud">♣ 7-Card Stud</option>
+                <option value="five-card-draw">♥ 5-Card Draw</option>
+                <option value="razz">↓ Razz (Lowball)</option>
+                <option value="short-deck">6+ Short Deck</option>
+                <option value="badugi">🌈 Badugi</option>
+                <option value="horse">🐎 H.O.R.S.E.</option>
+                <option value="caribbean-stud">🏝 Caribbean Stud</option>
+                <option value="three-card-poker">③ Three Card Poker</option>
+              </select>
+            </div>
+            <div class="theme-group" id="pokerChipsGroup" style="display: none;">
+              <span class="theme-label" id="pokerChipsLabel">Starting Chips:</span>
+              <select class="theme-select" id="pokerStartingChipsSelect" title="Starting chips">
+                <option value="1000">1000</option>
+                <option value="2000">2000</option>
+                <option value="5000" selected>5000</option>
+                <option value="10000">10000</option>
+                <option value="20000">20000</option>
+              </select>
+            </div>
+            <div class="theme-group" id="themeGroup">
+              <span class="theme-label" id="themeLabel">Theme:</span>
+              <select class="theme-select" id="themeSelect" title="Select the 16-item theme set or choose Random">
+                <option value="random" selected>❓ Random</option>
+                <option value="frutas">🍓 Fruits</option>
+                <option value="tecnologia">🎮 Technology</option>
+                <option value="animales">🐶 Animals</option>
+                <option value="personajes">🦸‍♂️ Characters</option>
+                <option value="navidad">🎄 Christmas</option>
+                <option value="halloween">🎃 Halloween</option>
+                <option value="numeros">🔢 Numbers (1 to 16)</option>
+                <option value="romanos">🏛️ Roman Numerals (I to XVI)</option>
+                <option value="matematicos">∑ Math Symbols</option>
+                <option value="griego">Ω Greek Alphabet</option>
+              </select>
+              <button id="btnRandomTheme" style="padding: 3px 7px; font-size: 12px;" title="Pick another random theme">❓</button>
+            </div>
+            <div class="scramble-group">
+              <span class="difficulty-label" id="difficultyLabel">Difficulty:</span>
+              <select class="scramble-select" id="scrambleCount" title="Difficulty level">
+                <option value="random" selected>❓ Random</option>
+                <option value="10">1</option>
+                <option value="15">2</option>
+                <option value="20">3</option>
+                <option value="25">4</option>
+                <option value="30">5</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Popover 2: Hints -->
+      <div class="menu-dropdown" data-menu="hints">
+        <button type="button" class="menu-trigger" id="btnMenuHints" aria-haspopup="true" aria-expanded="false" aria-controls="menuHints">💡 Hints ▾</button>
+        <div class="menu-panel" id="menuHints" role="menu">
+          <div class="menu-grid-btns">
+            <button class="success" id="btnReset">💡 Show Solution</button>
+            <button class="assist-btn" id="btnAssist" disabled>🧭 Assist</button>
+            <button id="btnToggleViews">👁 Views</button>
+            <button id="btnToggleSideCubes" id-tip="side">🧊 Helpers Cubes</button>
+            <button type="button" id="btnToggleRubikSliceGuides" aria-pressed="false">📐 Slice Guides: OFF</button>
+            <button type="button" id="btnToggleTileCounts" style="display: none;" aria-pressed="false">🔢 Tile Counts: OFF</button>
+            <button type="button" class="undo-btn" id="btnUndo" disabled>↩ Undo</button>
+            <button class="assist-btn" id="btnSudokuRadar" style="display: none;">📡 Radar: OFF</button>
+            <button type="button" class="assist-btn" id="btnPokerRadar" style="display: none;" aria-pressed="false">📡 Radar: OFF</button>
+            <button type="button" class="undo-btn" id="btnSudokuUndo" style="display: none;" disabled>↩ Undo</button>
+            <button type="button" class="assist-btn" id="btnSlidingGuide" style="display:none;">🖼️ Image: OFF</button>
+            <button type="button" id="btnSlidingNumbers" style="display:none;background:linear-gradient(135deg,#047857 0%,#065f46 100%);border-color:#34d399;color:#ffffff;box-shadow:0 3px 12px rgba(5,150,105,0.35);">🔢 Numbers: OFF</button>
+            <button type="button" id="btnSlidingArrows" style="display:none;background:linear-gradient(135deg,#6d28d9 0%,#4c1d95 100%);border-color:#a78bfa;color:#ffffff;box-shadow:0 3px 12px rgba(109,40,217,0.35);">➤ Arrows: OFF</button>
+            <button type="button" class="undo-btn" id="btnSlidingUndo" style="display:none;" disabled>↩ Undo</button>
+            <button type="button" class="undo-btn" id="btnSolitaireUndo" style="display:none;" disabled>↩ Undo</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Popover 3: Settings -->
+      <div class="menu-dropdown" data-menu="settings">
+        <button type="button" class="menu-trigger" id="btnMenuSettings" aria-haspopup="true" aria-expanded="false" aria-controls="menuSettings">🔧 Settings ▾</button>
+        <div class="menu-panel" id="menuSettings" role="menu">
+          <div class="menu-fields">
+            <div class="theme-group menu-music-stack" id="musicGroup" style="padding: 6px 8px; gap: 6px;">
+              <div style="display:flex;align-items:center;gap:6px;width:100%;justify-content:space-between;">
+                <button id="btnMusic" style="padding: 4px 10px; font-size: 12px;" title="Toggle music">🎵 Music: ON</button>
+                <button id="btnRandomMusic" style="padding: 4px 8px; font-size: 12px;" title="Pick another random song">❓</button>
+              </div>
+              <select class="theme-select" id="musicTrackSelect" style="font-size: 11.5px; padding: 4px 6px; width:100%;" title="Select music track or Random">
+                <option value="random" selected>❓ Random</option>
+                <option value="0">🎬 1 · Piano & Strings (Video 1)</option>
+                <option value="1">☀️ 2 · That Special Day (Warm Piano)</option>
+                <option value="2">🎶 3 · Puzzle Bounce</option>
+                <option value="3">🎹 4 · Crystal Matrix</option>
+                <option value="4">✨ 5 · Retro Chill</option>
+                <option value="5">🎼 6 · Für Elise (Beethoven)</option>
+                <option value="6">🎼 7 · Moonlight Sonata (Beethoven)</option>
+                <option value="7">🎼 8 · Ode to Joy (Beethoven)</option>
+                <option value="8">🎼 9 · Piano Sonata K.545 (Mozart)</option>
+                <option value="9">🎼 10 · Eine kleine Nachtmusik (Mozart)</option>
+                <option value="10">🎼 11 · Turkish March (Mozart)</option>
+                <option value="11">🎼 12 · Spring - Four Seasons (Vivaldi)</option>
+                <option value="12">🎼 13 · Canon in D (Pachelbel)</option>
+                <option value="13">🎼 14 · Minuet in G (Bach)</option>
+                <option value="14">🎼 15 · Clair de Lune (Debussy)</option>
+              </select>
+              <select class="theme-select" id="melodyVarSelect" style="font-size: 11.5px; padding: 4px 6px; width:100%;" title="Choose which melody or arrangement to play">
+                <option value="all" selected>🎼 Full Cycle (65s+)</option>
+                <option value="random">❓ Random</option>
+                <option value="melA">🎹 Melody A (Piano)</option>
+                <option value="melB">🎻 Melody B (Theme / Strings)</option>
+                <option value="arpeggio">✨ Arpeggio / Backing</option>
+                <option value="bass">🥁 Bass / Pulse</option>
+              </select>
+              <div style="display:flex;align-items:center;gap:8px;width:100%;">
+                <span class="theme-label" style="font-size:11px;">Vol</span>
+                <input type="range" id="musicVolume" min="0" max="100" value="45" style="flex:1; cursor: pointer;" title="Volume">
+              </div>
+            </div>
+            <div class="lang-group" style="width:100%;justify-content:space-between;">
+              <span class="lang-label" id="langLabel">🌐 Language:</span>
+              <select class="lang-select" id="langSelect" title="Select interface language">
+                <option value="en" selected>🇬🇧 English</option>
+                <option value="es">🇪🇸 Español</option>
+                <option value="de">🇩🇪 Deutsch</option>
+                <option value="it">🇮🇹 Italiano</option>
+                <option value="zh">🇨🇳 中文 (简体)</option>
+                <option value="fr">🇫🇷 Français</option>
+                <option value="pt">🇵🇹 Português</option>
+                <option value="ar">🇸🇦 العربية</option>
+                <option value="ru">🇷🇺 Русский</option>
+                <option value="ja">🇯🇵 日本語</option>
+                <option value="ko">🇰🇷 한국어</option>
+                <option value="hi">🇮🇳 हिन्दी</option>
+                <option value="bn">🇧🇩 বাংলা</option>
+                <option value="tr">🇹🇷 Türkçe</option>
+                <option value="vi">🇻🇳 Tiếng Việt</option>
+                <option value="nl">🇳🇱 Nederlands</option>
+                <option value="pl">🇵🇱 Polski</option>
+                <option value="sv">🇸🇪 Svenska</option>
+                <option value="fa">🇮🇷 فارسی</option>
+                <option value="th">🇹🇭 ไทย</option>
+                <option value="id">🇮🇩 Bahasa Indonesia</option>
+                <option value="uk">🇺🇦 Українська</option>
+                <option value="el">🇬🇷 Ελληνικά</option>
+                <option value="he">🇮🇱 עברית</option>
+                <option value="tl">🇵🇭 Tagalog</option>
+              </select>
+            </div>
+          </div>
+          <div class="menu-sep"></div>
+          <div class="menu-grid-btns">
+            <button type="button" id="btnToggleControls" title="Show/Hide cube controls panel">🎛️ Controls: ON</button>
+            <button class="help-btn" id="btnHelp" title="How to play" style="width:auto;padding:5px 10px;font-size:12px;">? Help</button>
+          </div>
+        </div>
+      </div>
+
+      <button class="help-btn" id="btnFullscreen" title="Toggle Full Screen">⛶</button>
+    </div>
+  </div>
+</div>
+
+<!-- Barra dedicada de controles de solución (Rubik, Sudoku y Sliding) -->
+<div class="solution-controls-bar" id="solutionControlsBar" style="display: none;">
+  <button type="button" id="btnToggleRubikSolutionPause" class="sol-pause-btn">⏸ Pause Solution</button>
+  <div class="theme-group" id="solutionOptsGroup" style="display: inline-flex; padding: 2px 8px; gap: 8px;">
+    <label style="display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:#e2e8f0;cursor:pointer;">
+      <input type="checkbox" id="chkShowSolutionComments" checked style="accent-color:#38bdf8;cursor:pointer;">
+      <span id="lblShowSolutionComments">💬 Show Comments</span>
+    </label>
+    <span class="theme-label" id="lblSolutionSpeed">Speed:</span>
+    <select class="theme-select" id="selSolutionSpeed" title="Solution speed (1 = 1s/move, 9 = 5s/move)">
+      <option value="1">1 (1s)</option>
+      <option value="2">2 (1.5s)</option>
+      <option value="3">3 (2s)</option>
+      <option value="4">4 (2.5s)</option>
+      <option value="5" selected>5 (3s)</option>
+      <option value="6">6 (3.5s)</option>
+      <option value="7">7 (4s)</option>
+      <option value="8">8 (4.5s)</option>
+      <option value="9">9 (5s)</option>
+    </select>
+  </div>
+</div>
+
+<div class="scramble-toast" id="scrambleToast" aria-live="polite"></div>
+<canvas id="fireworksCanvas"></canvas>
+<div class="win-modal-backdrop" id="winModal">
+  <div class="win-modal" id="winModalCard">
+    <div class="win-emojis" id="winEmojis">🎆 💣 🎉 🏆 🎇</div>
+    <div id="winGameInfoBadge" style="display: none; margin: 0 auto 10px; padding: 5px 14px; border-radius: 999px; background: rgba(56, 189, 248, 0.16); border: 1px solid rgba(125, 211, 252, 0.5); color: #bae6fd; font-size: 12.5px; font-weight: 800; letter-spacing: 0.4px; pointer-events: none; user-select: none;"></div>
+    <div class="win-genius-badge" id="winGeniusBadge">👑 0 ASISTENCIAS · MENTE BRILLANTE 🧠</div>
+    <div class="win-title" id="winTitle">You have successfully completed the game!</div>
+    <div class="win-effort-msg" id="winEffortMsg"></div>
+    <div class="win-sub" id="winSub"></div>
+    <div class="win-options">
+      <div class="win-opt-box" id="winGameBox">
+        <span class="win-opt-label" id="winGameLabel">Game</span>
+        <select class="win-opt-select" id="winGameSelect">
+          <option value="random" selected>❓ Random</option>
+          <option value="rubik">🧊 Rubik Cube</option>
+          <option value="sudoku">🧩 Sudoku</option>
+        <option value="sliding">🔢 Sliding Puzzle</option>
+        </select>
+      </div>
+      <div class="win-opt-box" id="winModeBox">
+        <span class="win-opt-label" id="winModeLabel">Mode</span>
+        <select class="win-opt-select" id="winModeSelect"></select>
+      </div>
+      <div class="win-opt-box" id="winThemeBox">
+        <span class="win-opt-label" id="winThemeLabel">Theme</span>
+        <select class="win-opt-select" id="winThemeSelect"></select>
+      </div>
+      <div class="win-opt-box" id="winScrambleBox">
+        <span class="win-opt-label" id="winScrambleLabel">Difficulty</span>
+        <select class="win-opt-select" id="winScrambleSelect"></select>
+      </div>
+      <div class="win-opt-box" id="winMusicBox">
+        <span class="win-opt-label" id="winMusicLabel">🎵 Music</span>
+        <select class="win-opt-select" id="winMusicSelect"></select>
+      </div>
+      <div class="win-opt-box" id="winMelodyBox">
+        <span class="win-opt-label" id="winMelodyLabel">🎼 Melody</span>
+        <select class="win-opt-select" id="winMelodySelect"></select>
+      </div>
+      <div class="win-opt-box" id="winLangBox">
+        <span class="win-opt-label" id="winLangLabel">🌐 Language:</span>
+        <select class="win-opt-select" id="winLangSelect"></select>
+      </div>
+    </div>
+    <div class="win-actions">
+      <button class="success" id="btnWinPlayAgain">♻</button>
+      <button class="share-site-btn" id="btnWinShare">🔗 Share site</button>
+      <button class="primary" id="btnWinClose">OK</button>
+    </div>
+    <div class="share-feedback" id="winShareFeedback"></div>
+  </div>
+</div>
+
+<div class="help-modal-backdrop" id="helpModal">
+  <div class="help-modal">
+    <div class="help-modal-header">
+      <div class="help-modal-title" id="helpTitle">How to play</div>
+      <button id="btnCloseHelp" style="padding: 3px 8px; font-size: 12px;">✕</button>
+    </div>
+    <div class="help-modal-body" id="helpBody"></div>
+    <div class="help-modal-footer">
+      <button class="primary" id="btnOkHelp">OK</button>
+    </div>
+  </div>
+</div>
+
+<div class="assist-modal-backdrop" id="assistModal" role="dialog" aria-modal="true" aria-labelledby="assistModalTitle">
+  <div class="assist-modal">
+    <div class="assist-modal-icon">🧭</div>
+    <div class="assist-modal-title" id="assistModalTitle">¿Mostrar movimiento?</div>
+    <div class="assist-modal-sub" id="assistModalSub">Se destacará únicamente la fila o columna del siguiente paso óptimo.</div>
+    <div class="assist-modal-actions">
+      <button type="button" class="assist-choice-btn assist-choice-yes is-focused" id="btnAssistYes">Sí</button>
+      <button type="button" class="assist-choice-btn assist-choice-no" id="btnAssistNo">No</button>
+    </div>
+  </div>
+</div>
+
+<div class="assist-modal-backdrop" id="solDoneModal" role="dialog" aria-modal="true" aria-labelledby="solDoneModalTitle">
+  <div class="assist-modal" style="max-width: 380px;">
+    <div class="assist-modal-icon">🎉</div>
+    <div class="assist-modal-title" id="solDoneModalTitle">✅ Solution completed!</div>
+    <div class="assist-modal-sub" id="solDoneModalSub">Hope this example helps on your next game. You’ve got this!</div>
+    <div class="assist-modal-actions">
+      <button type="button" class="assist-choice-btn assist-choice-yes is-focused" id="btnSolDoneOk">OK</button>
+    </div>
+  </div>
+</div>
+
+<div class="assist-modal-backdrop" id="saveCodeModal" role="dialog" aria-modal="true" aria-labelledby="saveCodeModalTitle">
+  <div class="assist-modal" style="max-width: 480px;">
+    <div class="assist-modal-icon" style="background:linear-gradient(135deg,rgba(219,39,119,0.28),rgba(157,23,77,0.35));border-color:rgba(244,114,182,0.55);">💾</div>
+    <div class="assist-modal-title" id="saveCodeModalTitle">Save Game</div>
+    <div class="assist-modal-sub" id="saveCodeModalSub">Copy this code or save a .rbk file to restore your exact game later.</div>
+    <textarea id="saveCodeOutput" readonly rows="5" style="width:100%;background:#0f172a;color:#e2e8f0;border:1.5px solid #334155;border-radius:10px;padding:10px;font-family:monospace;font-size:11.5px;resize:none;margin-bottom:10px;word-break:break-all;outline:none;"></textarea>
+    <div id="saveCodeCopyFeedback" style="min-height:18px;font-size:12.5px;font-weight:700;color:#6ee7b7;margin-bottom:10px;"></div>
+    <div class="assist-modal-actions" style="flex-wrap:wrap;">
+      <button type="button" class="assist-choice-btn assist-choice-yes is-focused" id="btnCopySaveCode">Copy Code</button>
+      <button type="button" class="assist-choice-btn" id="btnDownloadSaveTxt" style="background:linear-gradient(135deg,#db2777 0%,#9d174d 100%);border:1.5px solid #f472b6;color:#ffffff;">⬇ Save Game File</button>
+      <button type="button" class="assist-choice-btn assist-choice-no" id="btnCloseSaveCode">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="assist-modal-backdrop" id="loadCodeModal" role="dialog" aria-modal="true" aria-labelledby="loadCodeModalTitle">
+  <div class="assist-modal" style="max-width: 480px;">
+    <div class="assist-modal-icon" style="background:linear-gradient(135deg,rgba(217,119,6,0.28),rgba(146,64,14,0.35));border-color:rgba(251,191,36,0.55);">🕹️</div>
+    <div class="assist-modal-title" id="loadCodeModalTitle">Load Game</div>
+    <div class="assist-modal-sub" id="loadCodeModalSub">Paste your saved code below or load a .rbk save file to resume.</div>
+    <textarea id="loadCodeInput" rows="5" placeholder="Paste saved code here..." style="width:100%;background:#0f172a;color:#e2e8f0;border:1.5px solid #334155;border-radius:10px;padding:10px;font-family:monospace;font-size:11.5px;resize:none;margin-bottom:10px;word-break:break-all;outline:none;"></textarea>
+    <input type="file" id="loadCodeFileInput" accept=".rbk,.txt" style="display:none;">
+    <div id="loadCodeError" style="min-height:18px;font-size:12.5px;font-weight:700;color:#fda4af;margin-bottom:10px;"></div>
+    <div class="assist-modal-actions" style="flex-wrap:wrap;">
+      <button type="button" class="assist-choice-btn assist-choice-yes is-focused" id="btnConfirmLoadCode">Load Game</button>
+      <button type="button" class="assist-choice-btn" id="btnUploadSaveTxt" style="background:linear-gradient(135deg,#d97706 0%,#92400e 100%);border:1.5px solid #fbbf24;color:#ffffff;">⬆ Load Game File</button>
+      <button type="button" class="assist-choice-btn assist-choice-no" id="btnCancelLoadCode">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="timer-bar" id="timerBar" style="display: none;" aria-hidden="true"></div>
+
+<!-- Hosts de montaje para cada módulo de juego (Pasos 3–6) -->
+<div id="game-views-host"></div>
+<div id="game-stage-host"></div>
+<div id="game-modals-host"></div>
+
+<!-- Core JS (carga clásica compatible con file:// y Android WebView) -->
+<script defer src="./core/js/namespace.js"></script>
+<script defer src="./core/js/storage.js"></script>
+<script defer src="./core/js/i18n.js"></script>
+<script defer src="./core/js/themes.js"></script>
+<script defer src="./core/js/audio.js"></script>
+<script defer src="./core/js/timer.js"></script>
+<script defer src="./core/js/fireworks.js"></script>
+<script defer src="./core/js/modals.js"></script>
+<script defer src="./core/js/save-load.js"></script>
+<script defer src="./core/js/router.js"></script>
+<script defer src="./registry.js"></script>
+
+<!-- Paso 4: Módulo Rubik -->
+<script defer src="./modules/rubik/template.js"></script>
+<script defer src="./modules/rubik/math3d.js"></script>
+<script defer src="./modules/rubik/solver.js"></script>
+<script defer src="./modules/rubik/engine.js"></script>
+<script defer src="./modules/rubik/renderer.js"></script>
+<script defer src="./modules/rubik/index.js"></script>
+
+<!-- Paso 5: Módulo Sudoku -->
+<script defer src="./modules/sudoku/template.js"></script>
+<script defer src="./modules/sudoku/generator.js"></script>
+<script defer src="./modules/sudoku/solver.js"></script>
+<script defer src="./modules/sudoku/renderer.js"></script>
+<script defer src="./modules/sudoku/index.js"></script>
+
+<!-- Paso 6: Módulo Sliding Puzzle -->
+<script defer src="./modules/sliding/template.js"></script>
+<script defer src="./modules/sliding/themes-svg.js"></script>
+<script defer src="./modules/sliding/engine.js"></script>
+<script defer src="./modules/sliding/renderer.js"></script>
+<script defer src="./modules/sliding/index.js"></script>
+
+<!-- Módulo Solitaire (5 Modos) -->
+<script defer src="./modules/solitaire/template.js"></script>
+<script defer src="./modules/solitaire/solvable-deals.js"></script>
+<script defer src="./modules/solitaire/renderer.js"></script>
+<script defer src="./modules/solitaire/index.js"></script>
+
+<!-- Módulo Poker (11 Modos) -->
+<script defer src="./modules/poker/evaluator.js"></script>
+<script defer src="./modules/poker/ai.js"></script>
+<script defer src="./modules/poker/engine.js"></script>
+<script defer src="./modules/poker/renderer.js"></script>
+<script defer src="./modules/poker/index.js"></script>
+
+<script defer src="./core/js/bootstrap.js"></script>
+</body>
+</html>
