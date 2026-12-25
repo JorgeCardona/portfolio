@@ -57,17 +57,8 @@
     stageEl.classList.toggle('pk-assist-active', Boolean(S.assistData));
     stageEl.classList.toggle('pk-radar-active', Boolean(radarAdvice));
 
-    // Stats strip
-    const horseTag = S.mode === 'horse' ? ` · H.O.R.S.E. (${(S.horseIdx % 5) + 1}/5)` : '';
-    const statsHtml = `
-      <div class="pk-stats-bar">
-        <span class="pk-chip-pill">${isEs ? 'Variante' : 'Variant'}: <strong>${variantLabel}${horseTag}</strong></span>
-        <span class="pk-chip-pill">🪙 ${isEs ? 'Fichas' : 'Chips'}: <strong>${hero.chips}</strong></span>
-        <span class="pk-chip-pill">💰 ${isEs ? 'Bote' : 'Pot'}: <strong>${S.pot}</strong></span>
-        ${S.isHouseGame ? `<span class="pk-chip-pill">🎯 ${isEs ? 'Meta' : 'Goal'}: <strong>${S.targetChips || S.startingChips * 2}</strong></span>` : ''}
-        <span class="pk-chip-pill"># <strong>${S.handNum}</strong></span>
-      </div>
-    `;
+    // Duplicate middle stats bar removed — Pot, Chips & Game #X live in .topbar
+    const statsHtml = '';
 
     // Assist / Demo banner (with visual strength meter when Assist advice is active)
     const bannerMsg = ui.bannerMsg || (S.assistData ? (isEs ? S.assistData.msgEs : S.assistData.msgEn) : '');
@@ -99,8 +90,49 @@
       </div>
     ` : '';
 
-    // Opponents or Dealer row
-    let topRowHtml = '';
+    function renderOpponentSeat(p, posKey) {
+      const isOut = Boolean(p.eliminated);
+      const isTurn = (!isOut && S.phase === 'betting' && S.activeSeat === p.id);
+      const isWin = S.winnerIds.includes(p.id);
+      const cls = ['pk-seat', `pk-seat-${posKey}`];
+      if (isTurn) cls.push('active-turn');
+      if (isWin) {
+        cls.push('winner');
+        if (S.winnerIds.length > 1) cls.push('win-tie');
+        else if (p.id === 1) cls.push('win-luna');
+        else if (p.id === 2) cls.push('win-max');
+        else if (p.id === 3) cls.push('win-iris');
+      }
+      if (p.folded || isOut) cls.push('folded');
+      if (isOut) cls.push('eliminated');
+      const isSide = (posKey === 'left' || posKey === 'right');
+      const cardsHtml = isOut
+        ? `<div class="pk-out-tag">${isEs ? '❌ ELIMINADO' : '❌ OUT'}</div>`
+        : p.hole.map(c => {
+            const cHtml = renderCardHtml(c, S.activeTheme, { forceHidden: !c.faceUp });
+            return isSide ? `<div class="pk-card-rot-slot">${cHtml}</div>` : cHtml;
+          }).join('');
+      const evalTxt = isOut
+        ? `<span class="pk-seat-badge pk-out-badge">OUT</span>`
+        : ((S.phase === 'showdown' && !p.folded && p.evalHigh)
+          ? `<span class="pk-seat-badge">${isEs ? p.evalHigh.nameEs : p.evalHigh.nameEn}</span>`
+          : (p.lastAction ? `<span class="pk-seat-badge">${p.lastAction}</span>` : ''));
+      const nCardsAttr = isSide ? ` style="--n-cards:${Math.max(1, p.hole.length)};"` : '';
+      return `
+        <div class="pk-seat-slot pk-slot-${posKey}">
+          <div class="${cls.join(' ')}"${nCardsAttr}>
+            <div class="pk-seat-head">
+              <span>${isEs ? p.nameEs : p.nameEn} · 🪙${p.chips}</span>
+              ${evalTxt}
+            </div>
+            <div class="pk-cards-row">${cardsHtml}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    // Opponents or Dealer row (Square table: Luna left, Max top, Iris right)
+    let seatsHtml = '';
     if (S.isHouseGame) {
       const dealerTitle = isEs ? '🎩 Banca (Dealer)' : '🎩 Dealer';
       const qualTxt = S.activeVariant === 'three-card-poker'
@@ -110,59 +142,60 @@
       const payTxt = S.activeVariant === 'caribbean-stud'
         ? (isEs ? 'Pagos: Real 100:1 · Esc.Color 50:1 · Póker 20:1 · Full 7:1 · Color 5:1 · Esc. 4:1' : 'Payouts: Royal 100:1 · SF 50:1 · 4K 20:1 · FH 7:1 · Flush 5:1 · Str 4:1')
         : (isEs ? 'Pagos: Esc.Color 5:1 · Trío 4:1 · Esc. 1:1' : 'Payouts: SF 5:1 · Trips 4:1 · Str 1:1');
-      topRowHtml = `
-        <div class="pk-dealer-row">
-          <div class="pk-seat ${S.phase === 'showdown' && !S.winnerIds.includes(0) ? 'winner' : ''}">
-            <div class="pk-seat-head">
-              <span>${dealerTitle}</span>
-              <span class="pk-seat-badge">${qualTxt}</span>
+      seatsHtml = `
+        <div class="pk-seat-slot pk-slot-top">
+          <div class="pk-dealer-wrap">
+            <div class="pk-seat ${S.phase === 'showdown' && !S.winnerIds.includes(0) ? 'winner' : ''}">
+              <div class="pk-seat-head">
+                <span>${dealerTitle}</span>
+                <span class="pk-seat-badge">${qualTxt}</span>
+              </div>
+              <div class="pk-cards-row">${dCards}</div>
             </div>
-            <div class="pk-cards-row">${dCards}</div>
+            <div class="pk-payout-box">${payTxt}</div>
           </div>
         </div>
-        <div style="display:flex;justify-content:center;"><div class="pk-payout-box">${payTxt}</div></div>
       `;
     } else {
-      const oppSeats = S.players.slice(1).map(p => {
-        const isOut = Boolean(p.eliminated);
-        const isTurn = (!isOut && S.phase === 'betting' && S.activeSeat === p.id);
-        const isWin = S.winnerIds.includes(p.id);
-        const cls = ['pk-seat'];
-        if (isTurn) cls.push('active-turn');
-        if (isWin) cls.push('winner');
-        if (p.folded || isOut) cls.push('folded');
-        if (isOut) cls.push('eliminated');
-        const cardsHtml = isOut
-          ? `<div class="pk-out-tag">${isEs ? '❌ ELIMINADO' : '❌ OUT'}</div>`
-          : p.hole.map(c => renderCardHtml(c, S.activeTheme, { mini: true, forceHidden: !c.faceUp })).join('');
-        const evalTxt = isOut
-          ? `<span class="pk-seat-badge pk-out-badge">${isEs ? 'OUT' : 'OUT'}</span>`
-          : ((S.phase === 'showdown' && !p.folded && p.evalHigh)
-            ? `<span class="pk-seat-badge">${isEs ? p.evalHigh.nameEs : p.evalHigh.nameEn}</span>`
-            : (p.lastAction ? `<span class="pk-seat-badge">${p.lastAction}</span>` : ''));
-        return `
-          <div class="${cls.join(' ')}">
-            <div class="pk-seat-head">
-              <span>${isEs ? p.nameEs : p.nameEn} · 🪙${p.chips}</span>
-              ${evalTxt}
-            </div>
-            <div class="pk-cards-row">${cardsHtml}</div>
-          </div>
-        `;
-      }).join('');
-      topRowHtml = `<div class="pk-opponents-row">${oppSeats}</div>`;
+      const luna = S.players[1];
+      const max  = S.players[2];
+      const iris = S.players[3];
+      seatsHtml = `
+        ${renderOpponentSeat(max, 'top')}
+        ${renderOpponentSeat(luna, 'left')}
+        ${renderOpponentSeat(iris, 'right')}
+      `;
     }
 
     // Center community board & pot
+    const playersWithChips = S.players.filter(p => !p.eliminated && p.chips > 0).length;
+    const isGameOverState = Boolean(S.bankrupt || S.sessionWon || (!S.isHouseGame && playersWithChips <= 1));
     const boardCardsHtml = S.board.map(c => renderCardHtml(c, S.activeTheme)).join('');
-    const winnerBannerHtml = (S.phase === 'showdown' && (S.winnerSummaryEn || S.winnerSummaryEs))
-      ? `<div class="pk-winner-banner">🏆 ${isEs ? S.winnerSummaryEs : S.winnerSummaryEn}</div>`
+    let winColorCls = 'win-you';
+    if (S.bankrupt) winColorCls = 'win-max';
+    else if (S.sessionWon) winColorCls = 'win-you';
+    else if (S.winnerIds.length > 1) winColorCls = 'win-tie';
+    else if (S.winnerIds[0] === 0) winColorCls = 'win-you';
+    else if (S.winnerIds[0] === 1) winColorCls = 'win-luna';
+    else if (S.winnerIds[0] === 2) winColorCls = 'win-max';
+    else if (S.winnerIds[0] === 3) winColorCls = 'win-iris';
+    else if (S.isHouseGame && S.phase === 'showdown' && !S.winnerIds.includes(0)) winColorCls = 'win-max';
+    const winnerBannerHtml = isGameOverState
+      ? `<div class="pk-winner-banner pk-gameover-banner ${winColorCls}">${S.bankrupt
+          ? (isEs ? '💸 Game Over — ¡Sin fichas!' : '💸 Game Over — Out of Chips!')
+          : (isEs ? '🏆 ¡Ganaste la partida!' : '🏆 You Win the Game!')}</div>`
+      : ((S.phase === 'showdown' && (S.winnerSummaryEn || S.winnerSummaryEs))
+        ? `<div class="pk-winner-banner ${winColorCls}">🏆 ${isEs ? S.winnerSummaryEs : S.winnerSummaryEn}</div>`
+        : '');
+    const latestLog = (S.phase !== 'showdown' && !isGameOverState && S.actionLog[0])
+      ? (isEs ? S.actionLog[0].es : S.actionLog[0].en)
       : '';
     const centerHtml = `
-      <div class="pk-center">
+      <div class="pk-center pk-slot-center">
         <div class="pk-pot-display">💰 ${isEs ? 'Bote' : 'Pot'}: ${S.pot}</div>
-        ${boardCardsHtml ? `<div class="pk-cards-row">${boardCardsHtml}</div>` : ''}
+        ${boardCardsHtml ? `<div class="pk-center-frame"><div class="pk-cards-row pk-board-row">${boardCardsHtml}</div></div>` : ''}
         ${winnerBannerHtml}
+        ${latestLog ? `<div class="pk-log">${latestLog}</div>` : ''}
       </div>
     `;
 
@@ -171,7 +204,10 @@
     const isHeroWin = S.winnerIds.includes(0);
     const heroCls = ['pk-seat', 'pk-hero-seat'];
     if (isHeroTurn) heroCls.push('active-turn');
-    if (isHeroWin) heroCls.push('winner');
+    if (isHeroWin) {
+      heroCls.push('winner');
+      heroCls.push(S.winnerIds.length > 1 ? 'win-tie' : 'win-you');
+    }
     if (hero.folded) heroCls.push('folded');
 
     const heroEvalTxt = (S.phase === 'showdown' && hero.evalHigh)
@@ -184,51 +220,38 @@
       highlighted: hintSet.has(c.id)
     })).join('');
 
-    const heroHtml = `
-      <div class="${heroCls.join(' ')}">
-        <div class="pk-seat-head">
-          <span>${isEs ? hero.nameEs : hero.nameEn} · 🪙${hero.chips}</span>
-          ${heroEvalTxt}
+    // Right-hand action column placed beside Hero's cards
+    let actionsHtml = '';
+    if (isGameOverState) {
+      actionsHtml = `
+        <div class="pk-hero-actions">
+          <button type="button" class="pk-action-btn pk-next" id="pkNewGameSideBtn">↻ ${isEs ? 'Nuevo juego' : 'New Game'}</button>
         </div>
-        <div class="pk-cards-row">${heroCardsHtml}</div>
-      </div>
-    `;
-
-    // Controls
-    let controlsHtml = '';
-    if (S.phase === 'showdown') {
-      controlsHtml = `
-        <div class="pk-controls">
-          <div class="pk-btn-row">
-            <button type="button" class="pk-action-btn pk-next" id="pkNextHandBtn">▶ ${isEs ? 'Siguiente mano' : 'Next Hand'}</button>
-            <label style="display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;cursor:pointer;">
-              <input type="checkbox" id="pkAutoAdvance" ${S.autoAdvance ? 'checked' : ''} style="accent-color:#10b981;">
-              <span>${isEs ? 'Avanzar auto' : 'Auto-advance'}</span>
-            </label>
-          </div>
+      `;
+    } else if (S.phase === 'showdown') {
+      actionsHtml = `
+        <div class="pk-hero-actions">
+          <button type="button" class="pk-action-btn pk-next" id="pkNextHandBtn">▶ ${isEs ? 'Siguiente mano' : 'Next Hand'}</button>
+          <label class="pk-auto-lbl">
+            <input type="checkbox" id="pkAutoAdvance" ${S.autoAdvance ? 'checked' : ''} style="accent-color:#10b981;">
+            <span>${isEs ? 'Avanzar auto' : 'Auto-advance'}</span>
+          </label>
         </div>
       `;
     } else if (S.phase === 'draw' && S.activeSeat === 0) {
       const selCount = S.selectedDiscards.size;
-      controlsHtml = `
-        <div class="pk-controls">
-          <div style="font-size:12px;font-weight:700;color:#fde047;">
-            ${isEs ? 'Toca las cartas que quieras cambiar y pulsa Cambiar:' : 'Tap cards to replace, then press Draw:'}
-          </div>
-          <div class="pk-btn-row">
-            <button type="button" class="pk-action-btn pk-call ${recAct === 'draw' ? 'pk-hint-action' : ''}" id="pkDrawBtn">🔄 ${isEs ? `Cambiar (${selCount})` : `Draw (${selCount})`}</button>
-            <button type="button" class="pk-action-btn pk-check ${recAct === 'standpat' ? 'pk-hint-action' : ''}" id="pkStandPatBtn">✋ ${isEs ? 'Servido' : 'Stand Pat'}</button>
-          </div>
+      actionsHtml = `
+        <div class="pk-hero-actions">
+          <button type="button" class="pk-action-btn pk-call ${recAct === 'draw' ? 'pk-hint-action' : ''}" id="pkDrawBtn">🔄 ${isEs ? `Cambiar (${selCount})` : `Draw (${selCount})`}</button>
+          <button type="button" class="pk-action-btn pk-check ${recAct === 'standpat' ? 'pk-hint-action' : ''}" id="pkStandPatBtn">✋ ${isEs ? 'Servido' : 'Stand Pat'}</button>
         </div>
       `;
     } else if (S.isHouseGame && S.phase === 'betting') {
       const raiseMult = S.activeVariant === 'three-card-poker' ? 1 : 2;
-      controlsHtml = `
-        <div class="pk-controls">
-          <div class="pk-btn-row">
-            <button type="button" class="pk-action-btn pk-fold ${recAct === 'fold' ? 'pk-hint-action' : ''}" id="pkFoldBtn">✕ ${isEs ? 'Retirarse' : 'Fold'}</button>
-            <button type="button" class="pk-action-btn pk-call ${recAct === 'play' ? 'pk-hint-action' : ''}" id="pkPlayBtn">▶ ${isEs ? `Jugar / Igualar (${raiseMult}× Ante)` : `Play / Call (${raiseMult}× Ante)`}</button>
-          </div>
+      actionsHtml = `
+        <div class="pk-hero-actions">
+          <button type="button" class="pk-action-btn pk-fold ${recAct === 'fold' ? 'pk-hint-action' : ''}" id="pkFoldBtn">✕ ${isEs ? 'Retirarse' : 'Fold'}</button>
+          <button type="button" class="pk-action-btn pk-call ${recAct === 'play' ? 'pk-hint-action' : ''}" id="pkPlayBtn">▶ ${isEs ? `Jugar (${raiseMult}×)` : `Play (${raiseMult}×)`}</button>
         </div>
       `;
     } else if (S.phase === 'betting' && S.activeSeat === 0) {
@@ -236,46 +259,65 @@
       const minRaise = Math.min(hero.chips + hero.bet, Math.max(S.currentBet + S.bigBlind, S.bigBlind));
       const maxRaise = hero.chips + hero.bet;
       const curRaise = Math.min(maxRaise, Math.max(minRaise, ui.raiseTarget || minRaise));
-      controlsHtml = `
-        <div class="pk-controls">
-          <div class="pk-btn-row">
-            <button type="button" class="pk-action-btn pk-fold ${recAct === 'fold' ? 'pk-hint-action' : ''}" id="pkFoldBtn">✕ ${isEs ? 'Retirarse' : 'Fold'}</button>
-            ${toCall === 0
-              ? `<button type="button" class="pk-action-btn pk-check ${recAct === 'check' ? 'pk-hint-action' : ''}" id="pkCheckBtn">✓ ${isEs ? 'Pasar' : 'Check'}</button>`
-              : `<button type="button" class="pk-action-btn pk-call ${recAct === 'call' ? 'pk-hint-action' : ''}" id="pkCallBtn">＝ ${isEs ? `Igualar ${toCall}` : `Call ${toCall}`}</button>`}
-            <button type="button" class="pk-action-btn pk-raise ${recAct === 'raise' ? 'pk-hint-action' : ''}" id="pkRaiseBtn">⬆ ${isEs ? `Subir ${curRaise}` : `Raise ${curRaise}`}</button>
+      const canRaise = hero.chips > toCall;
+      const optionsPopoverHtml = (ui.optionsOpen && canRaise) ? `
+        <div class="pk-options-popover" id="pkOptionsPopover" role="dialog">
+          <div class="pk-opts-live-val" id="pkOptionsLiveVal">${isEs ? 'Subir' : 'Raise'}: <strong>${curRaise}</strong></div>
+          <div class="pk-options-grid">
+            <button type="button" class="pk-quick" data-pk-q="min">Min</button>
+            <button type="button" class="pk-quick" data-pk-q="half">½ Pot</button>
+            <button type="button" class="pk-quick" data-pk-q="pot">Pot</button>
+            <button type="button" class="pk-quick" data-pk-q="allin">All-In</button>
           </div>
-          ${hero.chips > toCall ? `
-            <div class="pk-btn-row">
-              <button type="button" class="pk-quick" data-pk-q="min">Min</button>
-              <button type="button" class="pk-quick" data-pk-q="half">½ Pot</button>
-              <button type="button" class="pk-quick" data-pk-q="pot">Pot</button>
-              <button type="button" class="pk-quick" data-pk-q="allin">All-In</button>
-              <button type="button" class="pk-quick" id="pkCustomRaiseBtn">⌨ ${isEs ? 'Personalizado' : 'Custom'}</button>
-              <input type="range" class="pk-raise-slider" id="pkRaiseSlider" min="${minRaise}" max="${maxRaise}" step="10" value="${curRaise}">
-            </div>
+          <input type="range" class="pk-raise-slider" id="pkRaiseSlider" min="${minRaise}" max="${maxRaise}" step="10" value="${curRaise}">
+          <button type="button" class="pk-quick pk-custom-opt-btn" id="pkCustomRaiseBtn">⌨ ${isEs ? 'Personalizado' : 'Custom'}</button>
+        </div>
+      ` : '';
+      actionsHtml = `
+        <div class="pk-hero-actions">
+          ${optionsPopoverHtml}
+          ${toCall === 0
+            ? `<button type="button" class="pk-action-btn pk-check ${recAct === 'check' ? 'pk-hint-action' : ''}" id="pkCheckBtn">✓ ${isEs ? 'Pasar' : 'Check'}</button>`
+            : `<button type="button" class="pk-action-btn pk-call ${recAct === 'call' ? 'pk-hint-action' : ''}" id="pkCallBtn">＝ ${isEs ? `Igualar ${toCall}` : `Call ${toCall}`}</button>`}
+          <button type="button" class="pk-action-btn pk-raise ${recAct === 'raise' ? 'pk-hint-action' : ''}" id="pkRaiseBtn">⬆ ${isEs ? `Subir ${curRaise}` : `Raise ${curRaise}`}</button>
+          <button type="button" class="pk-action-btn pk-fold ${recAct === 'fold' ? 'pk-hint-action' : ''}" id="pkFoldBtn">✕ ${isEs ? 'Retirarse' : 'Fold'}</button>
+          ${canRaise ? `
+            <button type="button" class="pk-action-btn pk-check pk-opts-trigger ${ui.optionsOpen ? 'active' : ''}" id="pkOptionsBtn" aria-expanded="${Boolean(ui.optionsOpen)}">⚙ ${isEs ? 'Opciones' : 'Options'}</button>
           ` : ''}
         </div>
       `;
     } else if (S.phase === 'runout') {
-      controlsHtml = `
-        <div class="pk-controls">
-          <div style="font-size:13px;font-weight:800;color:#fde047;">
-            ${isEs ? '🔥 ¡All-In! Repartiendo cartas restantes…' : '🔥 All-In! Dealing remaining cards…'}
-          </div>
+      actionsHtml = `
+        <div class="pk-hero-actions">
+          <div class="pk-wait-pill">${isEs ? '🔥 ¡All-In! Repartiendo…' : '🔥 All-In! Dealing…'}</div>
         </div>
       `;
     } else {
-      controlsHtml = `
-        <div class="pk-controls">
-          <div style="font-size:12.5px;font-weight:700;opacity:0.9;">
-            ${isEs ? '⏳ Esperando turno de los bots…' : '⏳ Waiting for bots…'}
-          </div>
+      actionsHtml = `
+        <div class="pk-hero-actions">
+          <div class="pk-wait-pill">${isEs ? '⏳ Esperando bots…' : '⏳ Waiting for bots…'}</div>
         </div>
       `;
     }
 
-    const latestLog = S.actionLog[0] ? (isEs ? S.actionLog[0].es : S.actionLog[0].en) : '';
+    const heroHtml = `
+      <div class="pk-seat-slot pk-slot-bottom">
+        ${radarHtml}
+        <div class="pk-hero-row">
+          <div class="${heroCls.join(' ')}">
+            <div class="pk-seat-head">
+              <span>${isEs ? hero.nameEs : hero.nameEn} · 🪙${hero.chips}${S.isHouseGame ? ` · 🎯${S.targetChips || S.startingChips * 2}` : ''}</span>
+              ${heroEvalTxt}
+            </div>
+            <div class="pk-cards-row">${heroCardsHtml}</div>
+            ${(S.phase === 'draw' && S.activeSeat === 0) ? `<div style="font-size:11.5px;font-weight:700;color:#fde047;">${isEs ? 'Toca las cartas a cambiar' : 'Tap cards to replace'}</div>` : ''}
+          </div>
+          ${actionsHtml}
+        </div>
+      </div>
+    `;
+
+    const controlsHtml = '';
 
     const bankruptModalHtml = S.bankrupt ? `
       <div class="pk-bankrupt-backdrop" id="pkBankruptModal">
@@ -286,7 +328,7 @@
             ? `Te quedaste sin fichas tras <strong>${S.handNum}</strong> mano(s).`
             : `You ran out of chips after <strong>${S.handNum}</strong> hand(s).`}</p>
           <div class="pk-btn-row">
-            <button type="button" class="pk-action-btn pk-next" id="pkPlayAgainBtn">↺ ${isEs ? 'Jugar de nuevo' : 'Play Again'}</button>
+            <button type="button" class="pk-action-btn pk-next" id="pkModalPlayAgainBtn">↺ ${isEs ? 'Jugar de nuevo' : 'Play Again'}</button>
             <button type="button" class="pk-action-btn pk-call" id="pkNewSessionBtn">✨ ${isEs ? 'Nueva sesión' : 'New Session'}</button>
           </div>
         </div>
@@ -325,15 +367,11 @@
     ` : '';
 
     stageEl.innerHTML = `
-      ${statsHtml}
       ${bannerHtml}
-      <div class="pk-table">
-        ${topRowHtml}
+      <div class="pk-table ${S.isHouseGame ? 'pk-table-house' : 'pk-table-square'}">
+        ${seatsHtml}
         ${centerHtml}
-        ${radarHtml}
         ${heroHtml}
-        ${controlsHtml}
-        ${latestLog ? `<div class="pk-log" style="margin:0 auto;">${latestLog}</div>` : ''}
       </div>
       ${bankruptModalHtml}
       ${numpadModalHtml}

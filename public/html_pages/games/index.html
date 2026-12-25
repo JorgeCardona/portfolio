@@ -55,7 +55,8 @@
         <span class="val-pill ok" id="valSolitaireMoves" style="display: none;">👣 Moves: 0</span>
         <span class="val-pill warn" id="valSolitairePasses" style="display: none;">🔄 Passes: ∞</span>
         <span class="val-pill ok" id="valPokerPot" style="display: none;">💰 Pot: 0</span>
-        <span class="val-pill warn" id="valPokerChips" style="display: none;">🪙 Chips: 1000</span>
+        <span class="val-pill warn" id="valPokerChips" style="display: none;">🪙 Chips: 5000</span>
+        <span class="val-pill ok" id="valPokerHand" style="display: none;"># Game #1</span>
         <span class="val-pill warn" id="valDone" style="display: none;">⏳ In progress</span>
       </div>
     </div>
@@ -124,6 +125,7 @@
                 <option value="horse">🐎 H.O.R.S.E.</option>
                 <option value="caribbean-stud">🏝 Caribbean Stud</option>
                 <option value="three-card-poker">③ Three Card Poker</option>
+                <option value="blackjack">🂡 21 (Blackjack)</option>
               </select>
             </div>
             <div class="theme-group" id="pokerChipsGroup" style="display: none;">
@@ -219,6 +221,21 @@
                 <option value="12">🎼 13 · Canon in D (Pachelbel)</option>
                 <option value="13">🎼 14 · Minuet in G (Bach)</option>
                 <option value="14">🎼 15 · Clair de Lune (Debussy)</option>
+                <option value="15">🎰 16 · Velvet Casino Swing</option>
+                <option value="16">🌅 17 · Bossa Nova Sunset</option>
+                <option value="17">🎷 18 · Midnight Blues Club</option>
+                <option value="18">🌆 19 · Neon Cyberpunk Drive</option>
+                <option value="19">🍀 20 · Celtic Emerald Reel</option>
+                <option value="20">☕ 21 · Lo-Fi Rainy Cafe</option>
+                <option value="21">💃 22 · Tango Nuevo Buenos Aires</option>
+                <option value="22">🌴 23 · Tropical Marimba Island</option>
+                <option value="23">🏔 24 · Nordic Fjord Horizon</option>
+                <option value="24">🎸 25 · Flamenco Breeze</option>
+                <option value="25">🏜 26 · Desert Caravan Mirage</option>
+                <option value="26">⭐ 27 · Waltz of the Stars</option>
+                <option value="27">💚 28 · Emerald Lounge Chill</option>
+                <option value="28">🕰 29 · Baroque Clockwork Fugue</option>
+                <option value="29">🌙 30 · High Roller Nocturne</option>
               </select>
               <select class="theme-select" id="melodyVarSelect" style="font-size: 11.5px; padding: 4px 6px; width:100%;" title="Choose which melody or arrangement to play">
                 <option value="all" selected>🎼 Full Cycle (65s+)</option>
@@ -469,11 +486,12 @@
 <script defer src="./modules/solitaire/renderer.js"></script>
 <script defer src="./modules/solitaire/index.js"></script>
 
-<!-- Módulo Poker (11 Modos) -->
+<!-- Módulo Poker (11 Modos + Blackjack 21) -->
 <script defer src="./modules/poker/evaluator.js"></script>
 <script defer src="./modules/poker/ai.js"></script>
 <script defer src="./modules/poker/engine.js"></script>
 <script defer src="./modules/poker/renderer.js"></script>
+<script defer src="./modules/poker/blackjack.js"></script>
 <script defer src="./modules/poker/index.js"></script>
 
 <script defer src="./core/js/bootstrap.js"></script>

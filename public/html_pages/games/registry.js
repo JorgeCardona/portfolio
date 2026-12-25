@@ -100,12 +100,13 @@
         'badugi',
         'horse',
         'caribbean-stud',
-        'three-card-poker'
+        'three-card-poker',
+        'blackjack'
       ],
       supportsSaveCode: false,
       styleHref: './modules/poker/styles.css',
       topbarControls: ['pokerModeSelect', 'pokerChipsGroup', 'btnPokerRadar'],
-      validationPills: ['valPokerPot', 'valPokerChips']
+      validationPills: ['valPokerPot', 'valPokerChips', 'valPokerHand']
     }
   ];
 })(window.GamesApp);

@@ -31,10 +31,12 @@
     let demoPaused = false;
     let activeDemoStep = null;
     let firstRandomUsed = false;
+    let bjState = null;
 
     const ui = {
       bannerMsg: '',
       raiseTarget: 40,
+      optionsOpen: false,
       numpadOpen: false,
       numpadValue: 0,
       numpadWarn: ''
@@ -131,14 +133,33 @@
     function syncValidationPills() {
       const pPot = qs('valPokerPot');
       const pChips = qs('valPokerChips');
+      const pHand = qs('valPokerHand');
       if (pPot) pPot.textContent = `💰 ${isEs() ? 'Bote' : 'Pot'}: ${S.pot}`;
       if (pChips) pChips.textContent = `🪙 ${isEs() ? 'Fichas' : 'Chips'}: ${S.players[0].chips}`;
+      if (pHand) pHand.textContent = `# ${isEs() ? 'Juego' : 'Game'} #${S.handNum || 1}`;
       const bUndo = qs('btnPokerUndo');
       if (bUndo) bUndo.disabled = true;
     }
 
     function render() {
       if (!stageEl) return;
+      if (S.mode === 'blackjack' && pkNS.blackjack) {
+        if (!bjState) bjState = pkNS.blackjack.createState(S.startingChips);
+        pkNS.blackjack.render(stageEl, bjState, S.activeTheme, {
+          onUpdate: () => render(),
+          onRestart: () => {
+            bjState = pkNS.blackjack.createState(S.startingChips);
+            render();
+          },
+          onNewSession: () => {
+            if (App.core.modals && typeof App.core.modals.openWelcomeSetupModal === 'function') {
+              App.core.modals.openWelcomeSetupModal();
+            }
+          }
+        });
+        syncHeaderTitle();
+        return;
+      }
       R.renderStage(stageEl, S, ui);
       bindStageClicks();
       syncHeaderTitle();
@@ -147,13 +168,21 @@
 
     function checkSessionEnd() {
       if (demoRunning) return false;
-      if (S.bankrupt) {
+      const liveWithChips = S.players.filter(p => !p.eliminated && p.chips > 0).length;
+      if (!S.isHouseGame && liveWithChips <= 1 && !S.bankrupt) {
+        if (S.players[0].chips > 0) S.sessionWon = true;
+        else S.bankrupt = true;
+      }
+      if (S.bankrupt || S.sessionWon) {
+        S.autoAdvance = false;
         clearTimers();
+      }
+      if (S.bankrupt) {
         render();
         return true;
       }
       if (S.sessionWon) {
-        clearTimers();
+        render();
         if (App.core.timer) App.core.timer.completeTimerIfRunning();
         if (App.core.audio) {
           App.core.audio.stopBgMusicOnWin();
@@ -354,6 +383,10 @@
       if (App.core.timer) App.core.timer.resetTimer();
 
       beginNextHand();
+      if (S.mode === 'blackjack' && pkNS.blackjack) {
+        bjState = pkNS.blackjack.createState(S.startingChips);
+        render();
+      }
       if (App.state.activeGame === 'poker' && App.core.modals && typeof App.core.modals.showScrambleGoToast === 'function') {
         App.core.modals.showScrambleGoToast();
       }
@@ -492,16 +525,32 @@
         E.reloadChips(S);
         render();
       });
-      stageEl.querySelector('#pkPlayAgainBtn')?.addEventListener('click', () => {
+      const restartFullGame = () => {
+        S.bankrupt = false;
+        S.sessionWon = false;
+        S.autoAdvance = false;
+        clearTimers();
         startNew({ mode: S.mode, theme: S.themeMode, difficulty: S.difficulty, startingChips: S.startingChips });
-      });
+      };
+      stageEl.querySelector('#pkModalPlayAgainBtn')?.addEventListener('click', restartFullGame);
+      stageEl.querySelector('#pkNewGameSideBtn')?.addEventListener('click', restartFullGame);
+      stageEl.querySelector('#pkPlayAgainBtn')?.addEventListener('click', restartFullGame);
       stageEl.querySelector('#pkNewSessionBtn')?.addEventListener('click', () => {
         if (App.core.modals && typeof App.core.modals.openWelcomeSetupModal === 'function') {
           App.core.modals.openWelcomeSetupModal();
         }
       });
+      stageEl.querySelector('#pkOptionsBtn')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        ui.optionsOpen = !ui.optionsOpen;
+        render();
+      });
+      stageEl.querySelector('#pkOptionsPopover')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+      });
       stageEl.querySelector('#pkFoldBtn')?.addEventListener('click', () => {
         if (demoRunning) return;
+        ui.optionsOpen = false;
         ui.bannerMsg = '';
         safeStartTimer();
         E.applyPlayerAction(S, 0, 'fold', 0);
@@ -509,6 +558,7 @@
       });
       stageEl.querySelector('#pkCheckBtn')?.addEventListener('click', () => {
         if (demoRunning) return;
+        ui.optionsOpen = false;
         ui.bannerMsg = '';
         safeStartTimer();
         E.applyPlayerAction(S, 0, 'check', 0);
@@ -516,6 +566,7 @@
       });
       stageEl.querySelector('#pkCallBtn')?.addEventListener('click', () => {
         if (demoRunning) return;
+        ui.optionsOpen = false;
         ui.bannerMsg = '';
         safeStartTimer();
         E.applyPlayerAction(S, 0, 'call', 0);
@@ -523,6 +574,7 @@
       });
       stageEl.querySelector('#pkPlayBtn')?.addEventListener('click', () => {
         if (demoRunning) return;
+        ui.optionsOpen = false;
         ui.bannerMsg = '';
         safeStartTimer();
         E.applyPlayerAction(S, 0, 'play', 0);
@@ -530,6 +582,7 @@
       });
       stageEl.querySelector('#pkRaiseBtn')?.addEventListener('click', () => {
         if (demoRunning) return;
+        ui.optionsOpen = false;
         ui.bannerMsg = '';
         safeStartTimer();
         E.applyPlayerAction(S, 0, 'raise', ui.raiseTarget);
@@ -539,6 +592,8 @@
         ui.raiseTarget = parseInt(e.target.value, 10) || ui.raiseTarget;
         const rb = stageEl.querySelector('#pkRaiseBtn');
         if (rb) rb.textContent = `⬆ ${isEs() ? `Subir ${ui.raiseTarget}` : `Raise ${ui.raiseTarget}`}`;
+        const lv = stageEl.querySelector('#pkOptionsLiveVal');
+        if (lv) lv.innerHTML = `${isEs() ? 'Subir' : 'Raise'}: <strong>${ui.raiseTarget}</strong>`;
       });
       stageEl.querySelectorAll('[data-pk-q]').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -555,6 +610,7 @@
       stageEl.querySelector('#pkCustomRaiseBtn')?.addEventListener('click', () => {
         const minR = Math.min(hero.chips + hero.bet, Math.max(S.currentBet + S.bigBlind, S.bigBlind));
         const maxR = hero.chips + hero.bet;
+        ui.optionsOpen = false;
         ui.numpadValue = Math.min(maxR, Math.max(minR, ui.raiseTarget || minR));
         ui.numpadWarn = '';
         ui.numpadOpen = true;
@@ -699,12 +755,19 @@
       document.addEventListener('fullscreenchange', () => {
         if (App.state.activeGame === 'poker') render();
       }, { signal });
+      document.addEventListener('click', () => {
+        if (App.state.activeGame === 'poker' && ui.optionsOpen) {
+          ui.optionsOpen = false;
+          render();
+        }
+      }, { signal });
       document.addEventListener('keydown', (e) => {
         if (App.state.activeGame !== 'poker') return;
         const tag = (e.target && e.target.tagName) || '';
         if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
         if (e.key.toLowerCase() === 'h') { e.preventDefault(); requestAssist(); }
         else if (e.key === 'Escape' && ui.numpadOpen) { ui.numpadOpen = false; ui.numpadWarn = ''; render(); }
+        else if (e.key === 'Escape' && ui.optionsOpen) { ui.optionsOpen = false; render(); }
         else if (e.key === 'Escape' && S.assistData) { S.assistData = null; ui.bannerMsg = ''; render(); }
       }, { signal });
     }
@@ -721,6 +784,9 @@
     function unmount() {
       stopDemo();
       clearTimers();
+      if (bjState && pkNS.blackjack && typeof pkNS.blackjack.clearBjTimer === 'function') {
+        pkNS.blackjack.clearBjTimer(bjState);
+      }
       clearBodyThemeClasses();
       const yesBtn = qs('btnAssistYes');
       const noBtn = qs('btnAssistNo');

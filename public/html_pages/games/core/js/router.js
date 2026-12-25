@@ -236,7 +236,7 @@
       'valSudokuRegions', 'valSudokuConflicts', 'valSudokuRemaining', 'valSudokuHelpPlays',
       'valSlidingMoves', 'valSlidingCorrect',
       'valSolitaireMoves', 'valSolitairePasses',
-      'valPokerPot', 'valPokerChips'
+      'valPokerPot', 'valPokerChips', 'valPokerHand'
     ];
     const allowedPills = new Set((entry && entry.validationPills) || []);
     allValidationPillIds.forEach(id => {

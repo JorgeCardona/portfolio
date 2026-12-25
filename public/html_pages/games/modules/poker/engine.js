@@ -24,24 +24,26 @@
     'badugi',
     'horse',
     'caribbean-stud',
-    'three-card-poker'
+    'three-card-poker',
+    'blackjack'
   ];
 
   const HORSE_ORDER = ['texas-holdem', 'omaha-hilo', 'razz', 'seven-card-stud', 'stud-hilo'];
 
   const MODE_LABELS = {
-    'texas-holdem':     { en: '♠ Texas Hold\'em',    es: '♠ Texas Hold\'em' },
-    'omaha':            { en: '♦ Omaha',             es: '♦ Omaha' },
-    'omaha-hilo':       { en: '♦ Omaha Hi-Lo',       es: '♦ Omaha Hi-Lo' },
-    'seven-card-stud':  { en: '♣ 7-Card Stud',       es: '♣ Stud de 7 Cartas' },
-    'five-card-draw':   { en: '♥ 5-Card Draw',       es: '♥ 5-Card Draw' },
-    'razz':             { en: '↓ Razz (Lowball)',    es: '↓ Razz (Lowball)' },
-    'short-deck':       { en: '6+ Short Deck',       es: '6+ Baraja Corta' },
-    'badugi':           { en: '🌈 Badugi',           es: '🌈 Badugi' },
-    'horse':            { en: '🐎 H.O.R.S.E.',       es: '🐎 H.O.R.S.E.' },
-    'caribbean-stud':   { en: '🏝 Caribbean Stud',    es: '🏝 Póker Caribeño' },
-    'three-card-poker': { en: '③ Three Card Poker',  es: '③ Póker 3 Cartas' },
-    'stud-hilo':        { en: '♣ Stud Hi-Lo',        es: '♣ Stud Hi-Lo' }
+    'texas-holdem':     { en: '♠ Poker - Texas Hold\'em',    es: '♠ Poker - Texas Hold\'em' },
+    'omaha':            { en: '♦ Poker - Omaha',             es: '♦ Poker - Omaha' },
+    'omaha-hilo':       { en: '♦ Poker - Omaha Hi-Lo',       es: '♦ Poker - Omaha Hi-Lo' },
+    'seven-card-stud':  { en: '♣ Poker - Seven-Card Stud',   es: '♣ Poker - Seven-Card Stud' },
+    'five-card-draw':   { en: '♥ Poker - Five-Card Draw',    es: '♥ Poker - Five-Card Draw' },
+    'razz':             { en: '♠ Poker - Razz',              es: '♠ Poker - Razz' },
+    'short-deck':       { en: '♦ Poker - Short Deck (6+)',   es: '♦ Poker - Baraja Corta (6+)' },
+    'badugi':           { en: '♣ Poker - Badugi',            es: '♣ Poker - Badugi' },
+    'horse':            { en: '♥ Poker - H.O.R.S.E.',        es: '♥ Poker - H.O.R.S.E.' },
+    'caribbean-stud':   { en: '♠ Poker - Caribbean Stud',    es: '♠ Poker - Póker Caribeño' },
+    'three-card-poker': { en: '♦ Poker - Three Card Poker',  es: '♦ Poker - Póker 3 Cartas' },
+    'blackjack':        { en: '🂡 21 (Blackjack)',            es: '🂡 21 (Blackjack)' },
+    'stud-hilo':        { en: '♣ Poker - Stud Hi-Lo',        es: '♣ Poker - Stud Hi-Lo' }
   };
 
   let nextCardId = 1;
@@ -104,10 +106,10 @@
       assistData: null,
       actionLog: [],
       players: [
-        { id: 0, nameEn: 'You', nameEs: 'Tú', isBot: false, chips: 5000, bet: 0, totalBet: 0, hole: [], folded: false, allIn: false, eliminated: false, lastAction: '', evalHigh: null, evalLow: null },
-        { id: 1, nameEn: 'Bot Luna', nameEs: 'Bot Luna', isBot: true, chips: 5000, bet: 0, totalBet: 0, hole: [], folded: false, allIn: false, eliminated: false, lastAction: '', evalHigh: null, evalLow: null },
-        { id: 2, nameEn: 'Bot Max', nameEs: 'Bot Max', isBot: true, chips: 5000, bet: 0, totalBet: 0, hole: [], folded: false, allIn: false, eliminated: false, lastAction: '', evalHigh: null, evalLow: null },
-        { id: 3, nameEn: 'Bot Iris', nameEs: 'Bot Iris', isBot: true, chips: 5000, bet: 0, totalBet: 0, hole: [], folded: false, allIn: false, eliminated: false, lastAction: '', evalHigh: null, evalLow: null }
+        { id: 0, nameEn: '🧑 You',  nameEs: '🧑 Tú',   isBot: false, chips: 5000, bet: 0, totalBet: 0, hole: [], folded: false, allIn: false, eliminated: false, lastAction: '', evalHigh: null, evalLow: null },
+        { id: 1, nameEn: '👩 Luna', nameEs: '👩 Luna', isBot: true,  chips: 5000, bet: 0, totalBet: 0, hole: [], folded: false, allIn: false, eliminated: false, lastAction: '', evalHigh: null, evalLow: null },
+        { id: 2, nameEn: '👨 Max',  nameEs: '👨 Max',  isBot: true,  chips: 5000, bet: 0, totalBet: 0, hole: [], folded: false, allIn: false, eliminated: false, lastAction: '', evalHigh: null, evalLow: null },
+        { id: 3, nameEn: '👩 Iris', nameEs: '👩 Iris', isBot: true,  chips: 5000, bet: 0, totalBet: 0, hole: [], folded: false, allIn: false, eliminated: false, lastAction: '', evalHigh: null, evalLow: null }
       ]
     };
   }
