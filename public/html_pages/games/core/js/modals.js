@@ -182,6 +182,14 @@
           ? 'random'
           : ((slInst && slInst.getThemeMode && slInst.getThemeMode()) || 'random');
       }
+    } else if (effectiveGame === 'nanograms') {
+      const ngSel = qs('nanogramsModeSelect');
+      if (wModeBox) wModeBox.style.display = '';
+      if (ngSel && wModeSel) {
+        wModeSel.innerHTML = ngSel.innerHTML;
+        wModeSel.value = App.state.isWelcomeModalOpen ? 'random' : (ngSel.value || '5');
+      }
+      if (wThemeBox) wThemeBox.style.display = 'none';
     } else if (effectiveGame === 'sudoku') {
       if (wModeBox) wModeBox.style.display = '';
       if (sudokuModeSel) {
@@ -324,7 +332,7 @@
     App.state.isWelcomeModalOpen = true;
     const isEs = getLang() === 'es';
     const active = App.state.activeGame || 'rubik';
-    const resolvedGame = forceGame || (['rubik', 'sudoku', 'sliding', 'solitaire', 'poker'].includes(active) ? active : 'rubik');
+    const resolvedGame = forceGame || (['rubik', 'sudoku', 'sliding', 'solitaire', 'poker', 'nanograms'].includes(active) ? active : 'rubik');
 
     resetSelectorsToRandomForSetup(resolvedGame);
 
@@ -351,19 +359,20 @@
     const isSl = resolvedGame === 'sliding';
     const isSol = resolvedGame === 'solitaire';
     const isPk = resolvedGame === 'poker';
+    const isNg = resolvedGame === 'nanograms';
     if (wEmojis) {
       wEmojis.style.display = '';
-      wEmojis.textContent = isSdk ? '🧩 ✨ 🎮' : (isSl ? '🔢 ✨ 🎮' : (isSol ? '♠ ✨ 🎮' : (isPk ? '🃏 ✨ 🎮' : '🧊 ✨ 🎮')));
+      wEmojis.textContent = isSdk ? '🧩 ✨ 🎮' : (isSl ? '🔢 ✨ 🎮' : (isSol ? '♠ ✨ 🎮' : (isPk ? '🃏 ✨ 🎮' : (isNg ? '▦ ✨ 🎮' : '🧊 ✨ 🎮'))));
     }
     if (wTitle) {
       wTitle.textContent = isEs
-        ? (isSdk ? '🧩 Nuevo Juego Sudoku' : (isSl ? '🔢 Nuevo Juego Sliding' : (isSol ? '♠ Nuevo Solitario' : (isPk ? '🃏 Nuevo Póker' : '🧊 Nuevo Juego Rubik'))))
-        : (isSdk ? '🧩 New Sudoku Game' : (isSl ? '🔢 New Sliding Game' : (isSol ? '♠ New Solitaire Game' : (isPk ? '🃏 New Poker Game' : '🧊 New Rubik Game'))));
+        ? (isSdk ? '🧩 Nuevo Juego Sudoku' : (isSl ? '🔢 Nuevo Juego Sliding' : (isSol ? '♠ Nuevo Solitario' : (isPk ? '🃏 Nuevo Póker' : (isNg ? '▦ Nuevo Nanograms' : '🧊 Nuevo Juego Rubik')))))
+        : (isSdk ? '🧩 New Sudoku Game' : (isSl ? '🔢 New Sliding Game' : (isSol ? '♠ New Solitaire Game' : (isPk ? '🃏 New Poker Game' : (isNg ? '▦ New Nanograms Game' : '🧊 New Rubik Game')))));
     }
     if (wSub) {
       wSub.textContent = isEs
-        ? (isSdk ? 'Configura tu nueva partida de Sudoku.' : (isSl ? 'Configura tu nueva partida de Sliding Puzzle.' : (isSol ? 'Configura tu nueva partida de Solitario.' : (isPk ? 'Configura tu nueva partida de Póker.' : 'Configura tu nueva partida de Rubik.'))))
-        : (isSdk ? 'Configure your new Sudoku game.' : (isSl ? 'Configure your new Sliding Puzzle game.' : (isSol ? 'Configure your new Solitaire game.' : (isPk ? 'Configure your new Poker game.' : 'Configure your new Rubik game.'))));
+        ? (isSdk ? 'Configura tu nueva partida de Sudoku.' : (isSl ? 'Configura tu nueva partida de Sliding Puzzle.' : (isSol ? 'Configura tu nueva partida de Solitario.' : (isPk ? 'Configura tu nueva partida de Póker.' : (isNg ? 'Configura tu nuevo puzzle Nanograms.' : 'Configura tu nueva partida de Rubik.')))))
+        : (isSdk ? 'Configure your new Sudoku game.' : (isSl ? 'Configure your new Sliding Puzzle game.' : (isSol ? 'Configure your new Solitaire game.' : (isPk ? 'Configure your new Poker game.' : (isNg ? 'Configure your new Nanograms puzzle.' : 'Configure your new Rubik game.')))));
     }
     if (wAgain) wAgain.textContent = isEs ? '▶ Comenzar' : '▶ Start Game';
     if (wShare) wShare.style.display = 'none';

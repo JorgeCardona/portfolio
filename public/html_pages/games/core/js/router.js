@@ -17,7 +17,8 @@
     { game: 'sudoku',    mode: '3',            theme: 'numeros', difficulty: '20' }, // 2.ª: Sudoku 3x3 (9x9) · Numbers · Dificultad 3
     { game: 'sliding',   mode: '4',            theme: 'numbers', difficulty: '20' }, // 3.ª: Sliding 15-Puzzle (4x4) · Numbers
     { game: 'solitaire', mode: 'klondike',     theme: 'royal',   difficulty: '20' }, // 4.ª: Solitaire Klondike · Royal Fantasy
-    { game: 'poker',     mode: 'texas-holdem', theme: 'royal',   difficulty: '20', startingChips: 5000 }  // 5.ª: Poker Texas Hold'em · Royal Fantasy · 5000 chips
+    { game: 'poker',     mode: 'texas-holdem', theme: 'royal',   difficulty: '20', startingChips: 5000 }, // 5.ª: Poker Texas Hold'em · Royal Fantasy · 5000 chips
+    { game: 'nanograms', mode: '5',            theme: 'numeros', difficulty: '20' }                        // 6.ª: Nanograms Easy 5×5
   ];
   let sessionSeqIndex = 0;
   const playedRandomSignatures = new Set();
@@ -135,6 +136,7 @@
     if (step.game === 'poker' && qs('pokerStartingChipsSelect') && step.startingChips) {
       qs('pokerStartingChipsSelect').value = String(step.startingChips);
     }
+    if (step.game === 'nanograms' && qs('nanogramsModeSelect')) qs('nanogramsModeSelect').value = step.mode;
     const themeSel = qs('themeSelect');
     if (themeSel && step.theme) themeSel.value = step.theme;
   }
@@ -210,8 +212,8 @@
       'btnToggleViews', 'btnToggleSideCubes', 'btnToggleRubikSliceGuides', 'btnToggleTileCounts', 'btnToggleControls', 'btnUndo',
       'btnToggleRubikSolutionPause', 'btnSudokuRadar', 'btnPokerRadar', 'btnSudokuUndo',
       'btnSlidingGuide', 'btnSlidingNumbers', 'btnSlidingArrows', 'btnSlidingUndo',
-      'btnSolitaireAuto', 'btnSolitaireUndo',
-      'gameModeSelect', 'sudokuModeSelect', 'slidingModeSelect', 'solitaireModeSelect', 'pokerModeSelect', 'pokerChipsGroup'
+      'btnSolitaireAuto', 'btnSolitaireUndo', 'btnNanoUndo',
+      'gameModeSelect', 'sudokuModeSelect', 'slidingModeSelect', 'solitaireModeSelect', 'pokerModeSelect', 'pokerChipsGroup', 'nanogramsModeSelect'
     ];
     const allowedControls = new Set((entry && entry.topbarControls) || []);
     allGameControlIds.forEach(id => {
@@ -236,7 +238,8 @@
       'valSudokuRegions', 'valSudokuConflicts', 'valSudokuRemaining', 'valSudokuHelpPlays',
       'valSlidingMoves', 'valSlidingCorrect',
       'valSolitaireMoves', 'valSolitairePasses',
-      'valPokerPot', 'valPokerChips', 'valPokerHand'
+      'valPokerPot', 'valPokerChips', 'valPokerHand',
+      'valNanoRemaining', 'valNanoLives'
     ];
     const allowedPills = new Set((entry && entry.validationPills) || []);
     allValidationPillIds.forEach(id => {

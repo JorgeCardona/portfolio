@@ -13,6 +13,7 @@
 <link rel="stylesheet" data-game-css="sliding" href="./modules/sliding/styles.css" disabled>
 <link rel="stylesheet" data-game-css="solitaire" href="./modules/solitaire/styles.css" disabled>
 <link rel="stylesheet" data-game-css="poker" href="./modules/poker/styles.css" disabled>
+<link rel="stylesheet" data-game-css="nanograms" href="./modules/nanograms/styles.css" disabled>
 </head>
 <body data-game="rubik">
 
@@ -30,6 +31,7 @@
           <option value="sliding">🔢 Sliding Puzzle</option>
           <option value="solitaire">♠ Solitaire</option>
           <option value="poker">🃏 Poker</option>
+          <option value="nanograms">▦ Nanograms</option>
         </select>
       </div>
     </div>
@@ -57,6 +59,8 @@
         <span class="val-pill ok" id="valPokerPot" style="display: none;">💰 Pot: 0</span>
         <span class="val-pill warn" id="valPokerChips" style="display: none;">🪙 Chips: 5000</span>
         <span class="val-pill ok" id="valPokerHand" style="display: none;"># Game #1</span>
+        <span class="val-pill warn" id="valNanoRemaining" style="display: none;">⬛ Left: 0</span>
+        <span class="val-pill ok" id="valNanoLives" style="display: none;">❤️❤️❤️</span>
         <span class="val-pill warn" id="valDone" style="display: none;">⏳ In progress</span>
       </div>
     </div>
@@ -127,6 +131,12 @@
                 <option value="three-card-poker">③ Three Card Poker</option>
                 <option value="blackjack">🂡 21 (Blackjack)</option>
               </select>
+              <select class="theme-select" id="nanogramsModeSelect" title="Select Nanograms size" style="display: none;">
+                <option value="random">❓ Random</option>
+                <option value="5" selected>Easy (5×5)</option>
+                <option value="10">Medium (10×10)</option>
+                <option value="15">Hard (15×15)</option>
+              </select>
             </div>
             <div class="theme-group" id="pokerChipsGroup" style="display: none;">
               <span class="theme-label" id="pokerChipsLabel">Starting Chips:</span>
@@ -190,6 +200,7 @@
             <button type="button" id="btnSlidingArrows" style="display:none;background:linear-gradient(135deg,#6d28d9 0%,#4c1d95 100%);border-color:#a78bfa;color:#ffffff;box-shadow:0 3px 12px rgba(109,40,217,0.35);">➤ Arrows: OFF</button>
             <button type="button" class="undo-btn" id="btnSlidingUndo" style="display:none;" disabled>↩ Undo</button>
             <button type="button" class="undo-btn" id="btnSolitaireUndo" style="display:none;" disabled>↩ Undo</button>
+            <button type="button" class="undo-btn" id="btnNanoUndo" style="display:none;" disabled>↩ Undo</button>
           </div>
         </div>
       </div>
@@ -493,6 +504,12 @@
 <script defer src="./modules/poker/renderer.js"></script>
 <script defer src="./modules/poker/blackjack.js"></script>
 <script defer src="./modules/poker/index.js"></script>
+
+<!-- Módulo Nanograms (Picross: 5×5, 10×10, 15×15) -->
+<script defer src="./modules/nanograms/puzzles.js"></script>
+<script defer src="./modules/nanograms/state.js"></script>
+<script defer src="./modules/nanograms/renderer.js"></script>
+<script defer src="./modules/nanograms/index.js"></script>
 
 <script defer src="./core/js/bootstrap.js"></script>
 </body>

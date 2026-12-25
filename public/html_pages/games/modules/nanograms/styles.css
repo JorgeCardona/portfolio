@@ -1,0 +1,254 @@
+/* ============================================================================
+   GamesApp — Nanograms (Picross) Module Styles (Scoped to #nanogramsStageArea)
+   Supports 5×5, 10×10, and 15×15 with thick 5×5 guide lines.
+   ============================================================================ */
+#nanogramsStageArea {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  min-height: calc(100vh - 64px);
+  padding: 12px 10px 24px;
+  box-sizing: border-box;
+  background: radial-gradient(circle at 50% 20%, #1e293b 0%, #0f172a 68%, #020617 100%);
+  color: #f8fafc;
+  user-select: none;
+  -webkit-user-select: none;
+  overflow-x: auto;
+}
+
+#nanogramsStageArea .ng-hud {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+#nanogramsStageArea .ng-pill {
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 13px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+#nanogramsStageArea .ng-hearts { letter-spacing: 2px; font-size: 14px; }
+
+#nanogramsStageArea .ng-board-wrap {
+  background: rgba(15, 23, 42, 0.78);
+  border: 2px solid rgba(148, 163, 184, 0.32);
+  border-radius: 16px;
+  padding: 12px;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+  max-width: 100%;
+  overflow: auto;
+  box-sizing: border-box;
+}
+
+#nanogramsStageArea .ng-grid-table {
+  border-collapse: collapse;
+  touch-action: none;
+  margin: 0 auto;
+}
+
+#nanogramsStageArea .ng-corner {
+  background: transparent;
+}
+
+#nanogramsStageArea .ng-col-clue {
+  vertical-align: bottom;
+  text-align: center;
+  padding: 2px 1px 0;
+  font-size: var(--ng-clue-fs, 12px);
+  font-weight: 700;
+  color: #f8fafc;
+  line-height: 1.15;
+  transition: background 0.12s, color 0.12s;
+}
+#nanogramsStageArea .ng-col-clue-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  padding-bottom: 8px;
+}
+#nanogramsStageArea .ng-col-sep {
+  width: 12px;
+  height: 1px;
+  background: rgba(148, 163, 184, 0.35);
+  margin: 1px 0;
+  display: block;
+}
+#nanogramsStageArea .ng-row-clue {
+  text-align: right;
+  white-space: nowrap;
+  padding: 1px 0 1px 4px;
+  font-size: var(--ng-clue-fs, 12px);
+  font-weight: 700;
+  color: #f8fafc;
+  transition: background 0.12s, color 0.12s;
+}
+#nanogramsStageArea .ng-row-clue-inner {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  padding-right: 10px;
+  white-space: nowrap;
+}
+#nanogramsStageArea .ng-clue-num {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: inherit;
+}
+#nanogramsStageArea .ng-clue-sep {
+  color: rgba(148, 163, 184, 0.55);
+  font-weight: 400;
+  user-select: none;
+}
+#nanogramsStageArea .ng-col-clue.done,
+#nanogramsStageArea .ng-row-clue.done {
+  color: #4ade80;
+  opacity: 0.62;
+  text-decoration: line-through;
+}
+#nanogramsStageArea .ng-col-clue.hover,
+#nanogramsStageArea .ng-row-clue.hover {
+  background: rgba(56, 189, 248, 0.18);
+  color: #bae6fd;
+}
+
+#nanogramsStageArea .ng-cell {
+  width: var(--ng-cell-size, 36px);
+  height: var(--ng-cell-size, 36px);
+  background: #f8fafc;
+  border: 1px solid #94a3b8;
+  padding: 0;
+  text-align: center;
+  vertical-align: middle;
+  cursor: pointer;
+  font-size: calc(var(--ng-cell-size, 36px) * 0.56);
+  font-weight: 900;
+  color: #334155;
+  box-sizing: border-box;
+  transition: background 0.1s, transform 0.08s;
+}
+#nanogramsStageArea .ng-cell.hover-line {
+  background: #e0f2fe;
+}
+#nanogramsStageArea .ng-cell.filled {
+  background: #0f172a;
+  color: transparent;
+}
+#nanogramsStageArea .ng-cell.won-fill {
+  background: var(--ng-reveal-color, #22c55e) !important;
+  border-color: rgba(255, 255, 255, 0.25) !important;
+}
+#nanogramsStageArea .ng-cell.marked {
+  color: #475569;
+}
+#nanogramsStageArea .ng-cell.error {
+  background: #fee2e2;
+  color: #dc2626;
+}
+#nanogramsStageArea .ng-cell.shake {
+  animation: ngShake 0.28s ease;
+}
+@keyframes ngShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-3px); }
+  75% { transform: translateX(3px); }
+}
+
+/* Thick 5×5 guide lines */
+#nanogramsStageArea .ng-cell.thick-top    { border-top: 2.5px solid #020617; }
+#nanogramsStageArea .ng-cell.thick-left   { border-left: 2.5px solid #020617; }
+#nanogramsStageArea .ng-cell.thick-right  { border-right: 2.5px solid #020617; }
+#nanogramsStageArea .ng-cell.thick-bottom { border-bottom: 2.5px solid #020617; }
+
+/* Bottom tool toggle bar */
+#nanogramsStageArea .ng-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+#nanogramsStageArea .ng-tool-btn {
+  padding: 8px 16px;
+  border-radius: 10px;
+  border: 1.5px solid rgba(148, 163, 184, 0.4);
+  background: rgba(30, 41, 59, 0.9);
+  color: #f8fafc;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+#nanogramsStageArea .ng-tool-btn.active {
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  border-color: #60a5fa;
+  box-shadow: 0 0 14px rgba(59, 130, 246, 0.5);
+}
+
+/* Win / Lose overlay modal */
+#nanogramsStageArea .ng-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(2, 6, 23, 0.78);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 960;
+  padding: 16px;
+}
+#nanogramsStageArea .ng-modal-card {
+  background: linear-gradient(160deg, #1e293b 0%, #0f172a 100%);
+  border: 2px solid #22c55e;
+  border-radius: 20px;
+  padding: 24px 28px;
+  max-width: 380px;
+  width: 100%;
+  text-align: center;
+  color: #f8fafc;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: center;
+}
+#nanogramsStageArea .ng-modal-card.lose { border-color: #ef4444; }
+#nanogramsStageArea .ng-modal-card h3 { margin: 0; font-size: 24px; }
+#nanogramsStageArea .ng-modal-card p  { margin: 0; font-size: 14px; color: #e2e8f0; }
+#nanogramsStageArea .ng-modal-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+#nanogramsStageArea .ng-btn-green {
+  background: linear-gradient(135deg, #16a34a, #15803d);
+  border: 1.5px solid #22c55e;
+  color: #fff;
+  padding: 9px 18px;
+  border-radius: 10px;
+  font-weight: 800;
+  cursor: pointer;
+}
+#nanogramsStageArea .ng-btn-blue {
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  border: 1.5px solid #60a5fa;
+  color: #fff;
+  padding: 9px 18px;
+  border-radius: 10px;
+  font-weight: 800;
+  cursor: pointer;
+}

@@ -107,6 +107,17 @@
       styleHref: './modules/poker/styles.css',
       topbarControls: ['pokerModeSelect', 'pokerChipsGroup', 'btnPokerRadar'],
       validationPills: ['valPokerPot', 'valPokerChips', 'valPokerHand']
+    },
+    {
+      id: 'nanograms',
+      icon: '▦',
+      labelKey: 'nanograms',
+      defaultMode: '5',
+      modes: ['random', '5', '10', '15'],
+      supportsSaveCode: false,
+      styleHref: './modules/nanograms/styles.css',
+      topbarControls: ['nanogramsModeSelect', 'btnNanoUndo'],
+      validationPills: ['valNanoRemaining', 'valNanoLives']
     }
   ];
 })(window.GamesApp);
