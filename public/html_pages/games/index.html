@@ -14,6 +14,7 @@
 <link rel="stylesheet" data-game-css="solitaire" href="./modules/solitaire/styles.css" disabled>
 <link rel="stylesheet" data-game-css="poker" href="./modules/poker/styles.css" disabled>
 <link rel="stylesheet" data-game-css="nanograms" href="./modules/nanograms/styles.css" disabled>
+<link rel="stylesheet" data-game-css="tetris" href="./modules/tetris/styles.css" disabled>
 </head>
 <body data-game="rubik">
 
@@ -32,6 +33,7 @@
           <option value="solitaire">♠ Solitaire</option>
           <option value="poker">🃏 Poker</option>
           <option value="nanograms">▦ Nanograms</option>
+          <option value="tetris">🧱 Tetris</option>
         </select>
       </div>
     </div>
@@ -137,6 +139,37 @@
                 <option value="10">Medium (10×10)</option>
                 <option value="15">Hard (15×15)</option>
               </select>
+              <select class="theme-select" id="tetrisModeSelect" title="Select Tetris mode" style="display: none;">
+                <option value="supertetris" selected>✨ Ultra Tetris</option>
+                <option value="tetris">🧱 Tetris Clásico</option>
+                <option value="random">❓ Random</option>
+              </select>
+            </div>
+            <div class="theme-group" id="tetrisSizeGroup" style="display: none;">
+              <span class="theme-label" id="tetrisSizeLabel">Size:</span>
+              <select class="theme-select" id="tetrisDiffSelect" title="Board Size (Height × Width)">
+                <option value="random">❓ Random</option>
+                <option value="50x40" selected>50 × 40 (Colossal • ×1 pts)</option>
+                <option value="45x35">45 × 35 (Epic • ×2 pts)</option>
+                <option value="40x30">40 × 30 (Huge • ×3 pts)</option>
+                <option value="35x25">35 × 25 (Giant • ×4 pts)</option>
+                <option value="30x20">30 × 20 (Large • ×5 pts)</option>
+                <option value="25x15">25 × 15 (Wide • ×6 pts)</option>
+                <option value="20x10">20 × 10 (Classic • ×7 pts)</option>
+                <option value="15x10">15 × 10 (Compact • ×8 pts)</option>
+              </select>
+            </div>
+            <div class="theme-group" id="tetrisThemeGroup" style="display: none;">
+              <span class="theme-label" id="tetrisThemeLabel">Theme:</span>
+              <select class="theme-select" id="tetrisThemeSelect" title="Tetris visual theme">
+                <option value="random">❓ Random</option>
+                <option value="neon">🌌 Cyber Neon</option>
+                <option value="emerald" selected>🌲 Emerald Forest</option>
+                <option value="sunset">🌅 Retro Sunset</option>
+                <option value="ocean">🌊 Abyss Ocean</option>
+                <option value="sakura">🌸 Sakura Night</option>
+                <option value="arctic">❄️ Arctic Ice</option>
+              </select>
             </div>
             <div class="theme-group" id="pokerChipsGroup" style="display: none;">
               <span class="theme-label" id="pokerChipsLabel">Starting Chips:</span>
@@ -175,6 +208,15 @@
                 <option value="25">4</option>
                 <option value="30">5</option>
               </select>
+              <select class="scramble-select" id="tetrisRaritySelect" title="Difficulty (1 - 7)" style="display: none;">
+                <option value="1">1 - 0%</option>
+                <option value="2">2 - 5%</option>
+                <option value="3" selected>3 - 10%</option>
+                <option value="4">4 - 20%</option>
+                <option value="5">5 - 30%</option>
+                <option value="6">6 - 37%</option>
+                <option value="7">7 - 45%</option>
+              </select>
             </div>
           </div>
         </div>
@@ -201,6 +243,12 @@
             <button type="button" class="undo-btn" id="btnSlidingUndo" style="display:none;" disabled>↩ Undo</button>
             <button type="button" class="undo-btn" id="btnSolitaireUndo" style="display:none;" disabled>↩ Undo</button>
             <button type="button" class="undo-btn" id="btnNanoUndo" style="display:none;" disabled>↩ Undo</button>
+            <button type="button" id="btnTetrisAutoSuper" style="display:none;background:linear-gradient(135deg,#7e22ce 0%,#a855f7 100%);border-color:#d8b4fe;color:#ffffff;" title="Solves all levels up to 731">⚡ Solve Tetris</button>
+            <button type="button" class="assist-btn" id="btnTetrisExtraControls" style="display:none;" aria-pressed="false">⚡ Extra Controls: OFF</button>
+            <button type="button" class="assist-btn" id="btnTetrisNextHint" style="display:none;" aria-pressed="false">🔮 Next Pieces: OFF</button>
+            <button type="button" class="assist-btn" id="btnTetrisGhost" style="display:none;" aria-pressed="false">👻 Ghost Piece: OFF</button>
+            <button type="button" class="assist-btn" id="btnTetrisAidCredits" style="display:none;" aria-pressed="false">🪙 Auto Credits: OFF</button>
+            <button type="button" class="assist-btn" id="btnTetrisCodesHint" style="display:none;" aria-pressed="false">🔑 Codes: OFF</button>
           </div>
         </div>
       </div>
@@ -356,6 +404,20 @@
         <span class="win-opt-label" id="winThemeLabel">Theme</span>
         <select class="win-opt-select" id="winThemeSelect"></select>
       </div>
+      <div class="win-opt-box" id="winTetrisSizeBox" style="display: none;">
+        <span class="win-opt-label" id="winTetrisSizeLabel">Size</span>
+        <select class="win-opt-select" id="winTetrisSizeSelect">
+          <option value="random" selected>❓ Random</option>
+          <option value="50x40">50 × 40 (Colossal • ×1 pts)</option>
+          <option value="45x35">45 × 35 (Epic • ×2 pts)</option>
+          <option value="40x30">40 × 30 (Huge • ×3 pts)</option>
+          <option value="35x25">35 × 25 (Giant • ×4 pts)</option>
+          <option value="30x20">30 × 20 (Large • ×5 pts)</option>
+          <option value="25x15">25 × 15 (Wide • ×6 pts)</option>
+          <option value="20x10">20 × 10 (Classic • ×7 pts)</option>
+          <option value="15x10">15 × 10 (Compact • ×8 pts)</option>
+        </select>
+      </div>
       <div class="win-opt-box" id="winScrambleBox">
         <span class="win-opt-label" id="winScrambleLabel">Difficulty</span>
         <select class="win-opt-select" id="winScrambleSelect"></select>
@@ -510,6 +572,8 @@
 <script defer src="./modules/nanograms/state.js"></script>
 <script defer src="./modules/nanograms/renderer.js"></script>
 <script defer src="./modules/nanograms/index.js"></script>
+<!-- Módulo Tetris (Ultra Tetris & Clásico) -->
+<script defer src="./modules/tetris/index.js"></script>
 
 <script defer src="./core/js/bootstrap.js"></script>
 </body>

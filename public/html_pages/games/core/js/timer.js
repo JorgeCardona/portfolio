@@ -176,6 +176,23 @@
     }
   }
 
+  let timerDisplayInterval = null;
+
+  function ensureTimerInterval() {
+    if (timerDisplayInterval) return;
+    timerDisplayInterval = setInterval(() => {
+      if (!timerRunning || isGamePaused) return;
+      updateTimerDisplay();
+    }, 250);
+  }
+
+  function stopTimerInterval() {
+    if (timerDisplayInterval) {
+      clearInterval(timerDisplayInterval);
+      timerDisplayInterval = null;
+    }
+  }
+
   function startTimerNow() {
     if (timerFinished) {
       elapsedMs = 0;
@@ -188,7 +205,10 @@
       if (App.core.audio && typeof App.core.audio.startMusicOnGameplayStart === 'function') {
         App.core.audio.startMusicOnGameplayStart();
       }
+      ensureTimerInterval();
       updateTimerDisplay();
+    } else {
+      ensureTimerInterval();
     }
   }
 
@@ -204,6 +224,7 @@
     timerFinished = false;
     waitingForFirstPlayerMove = false;
     isGamePaused = false;
+    stopTimerInterval();
     elapsedMs = 0;
     lastTickPerf = null;
     updatePauseGameButtonLabel();
@@ -591,11 +612,14 @@
     }
     timerRunning = false;
     lastTickPerf = null;
+    stopTimerInterval();
     isGamePaused = true;
-    musicWasEnabledBeforePause = Boolean(App.core.audio && (App.core.audio.getBgMusicEnabled() || App.core.audio.isTimerRunning()));
-    if (App.core.audio) App.core.audio.setBgMusicEnabled(false);
-    if (App.core.audio) App.core.audio.clearMusicTimer();
-    updateMusicButtonLabel();
+    musicWasEnabledBeforePause = Boolean(
+      App.core.audio && (App.core.audio.getBgMusicEnabled() || App.core.audio.isTimerRunning() || App.state.bgMusicEnabled)
+    );
+    if (App.core.audio) {
+      App.core.audio.setBgMusic(false);
+    }
     updatePauseGameButtonLabel();
     updateTimerDisplay();
   }
@@ -607,11 +631,15 @@
     if (!timerFinished) {
       timerRunning = true;
       lastTickPerf = performance.now();
+      ensureTimerInterval();
     }
-    if (App.core.audio) App.core.audio.setBgMusicEnabled(true);
-    ensureAudioContext();
-    restartBgMusicLoop();
-    updateMusicButtonLabel();
+    if (App.core.audio) {
+      if (musicWasEnabledBeforePause) {
+        App.core.audio.setBgMusic(true);
+      } else {
+        App.core.audio.updateMusicButtonLabel();
+      }
+    }
     updatePauseGameButtonLabel();
     updateTimerDisplay();
   }
@@ -631,6 +659,7 @@
       }
       timerRunning = false;
       lastTickPerf = null;
+      stopTimerInterval();
       timerFinished = true;
       updateTimerDisplay();
     }

@@ -213,7 +213,8 @@
       'btnToggleRubikSolutionPause', 'btnSudokuRadar', 'btnPokerRadar', 'btnSudokuUndo',
       'btnSlidingGuide', 'btnSlidingNumbers', 'btnSlidingArrows', 'btnSlidingUndo',
       'btnSolitaireAuto', 'btnSolitaireUndo', 'btnNanoUndo',
-      'gameModeSelect', 'sudokuModeSelect', 'slidingModeSelect', 'solitaireModeSelect', 'pokerModeSelect', 'pokerChipsGroup', 'nanogramsModeSelect'
+      'btnTetrisAutoSuper', 'btnTetrisExtraControls', 'btnTetrisNextHint', 'btnTetrisGhost', 'btnTetrisAidCredits', 'btnTetrisCodesHint',
+      'gameModeSelect', 'sudokuModeSelect', 'slidingModeSelect', 'solitaireModeSelect', 'pokerModeSelect', 'pokerChipsGroup', 'nanogramsModeSelect', 'tetrisModeSelect', 'tetrisRaritySelect', 'tetrisSizeGroup', 'tetrisThemeGroup'
     ];
     const allowedControls = new Set((entry && entry.topbarControls) || []);
     allGameControlIds.forEach(id => {
@@ -231,6 +232,9 @@
     if (assistBtn) {
       assistBtn.classList.remove('active');
       assistBtn.setAttribute('aria-pressed', 'false');
+      if (entry && entry.id === 'tetris') {
+        assistBtn.disabled = false;
+      }
     }
 
     const allValidationPillIds = [
@@ -251,21 +255,42 @@
     // En el topbar con popovers, #btnStart y #scrambleCount permanecen en sus contenedores
     const btnScramble = qs('btnScramble');
     const scrambleGroup = document.querySelector('.scramble-group');
+    const scrambleCount = qs('scrambleCount');
+    const themeGroup = qs('themeGroup');
     const btnReset = qs('btnReset');
-    if (entry && entry.id === 'sudoku') {
+    if (entry && entry.id === 'tetris') {
       if (btnScramble) btnScramble.style.display = 'none';
       if (scrambleGroup) scrambleGroup.style.display = '';
+      if (scrambleCount) scrambleCount.style.display = 'none';
+      if (themeGroup) themeGroup.style.display = 'none';
+    } else if (entry && entry.id === 'sudoku') {
+      if (btnScramble) btnScramble.style.display = 'none';
+      if (scrambleGroup) scrambleGroup.style.display = '';
+      if (scrambleCount) scrambleCount.style.display = '';
+      if (themeGroup) themeGroup.style.display = '';
     } else if (entry && entry.id === 'sliding') {
       if (btnScramble) btnScramble.style.display = 'none';
       if (scrambleGroup) scrambleGroup.style.display = '';
+      if (scrambleCount) scrambleCount.style.display = '';
+      if (themeGroup) themeGroup.style.display = '';
     } else {
       if (btnScramble) btnScramble.style.display = '';
       if (scrambleGroup) scrambleGroup.style.display = '';
+      if (scrambleCount) scrambleCount.style.display = '';
+      if (themeGroup) themeGroup.style.display = '';
     }
 
     if (btnReset) {
       const isEs = (App.core.i18n ? App.core.i18n.getLang() : App.state.currentLang) === 'es';
       btnReset.textContent = isEs ? '💡 Mostrar Solución' : '💡 Show Solution';
+      btnReset.disabled = false;
+      if (entry && entry.id === 'tetris') {
+        btnReset.title = isEs ? 'Resuelve todos los niveles hasta el 731' : 'Solves all levels up to 731';
+        const dupAuto = qs('btnTetrisAutoSuper');
+        if (dupAuto) dupAuto.style.display = 'none';
+      } else {
+        btnReset.title = '';
+      }
     }
     if (App.core.timer) App.core.timer.enforceNewGameBesideNewSession();
   }
@@ -536,11 +561,19 @@
       while (sessionSeqIndex % order.length !== nextAfter) sessionSeqIndex++;
     }
 
+    const wTetrisSizeSel = qs('winTetrisSizeSelect');
     const manualStep = {
       game: targetGame,
-      mode: (wModeSel && wModeSel.value !== 'random') ? wModeSel.value : (fallbackCombo.mode || 'random'),
-      theme: (wThemeSel && wThemeSel.value !== 'random') ? wThemeSel.value : (fallbackCombo.theme || 'random'),
-      difficulty: (wScrSel && wScrSel.value !== 'random') ? wScrSel.value : (fallbackCombo.difficulty || '20')
+      mode: (targetGame === 'tetris' && wModeSel)
+        ? (wModeSel.value || 'random')
+        : ((wModeSel && wModeSel.value !== 'random') ? wModeSel.value : (fallbackCombo.mode || 'random')),
+      theme: (targetGame === 'tetris' && wThemeSel)
+        ? (wThemeSel.value || 'random')
+        : ((wThemeSel && wThemeSel.value !== 'random') ? wThemeSel.value : (fallbackCombo.theme || 'random')),
+      difficulty: (targetGame === 'tetris' && wScrSel)
+        ? (wScrSel.value || 'random')
+        : ((wScrSel && wScrSel.value !== 'random') ? wScrSel.value : (fallbackCombo.difficulty || '20')),
+      ...(targetGame === 'tetris' && wTetrisSizeSel ? { size: wTetrisSizeSel.value || 'random' } : {})
     };
     recordPlayedSignature(manualStep.game, manualStep.mode, manualStep.theme, manualStep.difficulty);
     App.state.initialSessionStarted = true;

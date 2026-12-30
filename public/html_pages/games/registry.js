@@ -118,6 +118,27 @@
       styleHref: './modules/nanograms/styles.css',
       topbarControls: ['nanogramsModeSelect', 'btnNanoUndo'],
       validationPills: ['valNanoRemaining', 'valNanoLives']
+    },
+    {
+      id: 'tetris',
+      icon: '🧱',
+      labelKey: 'tetris',
+      defaultMode: 'supertetris',
+      modes: ['supertetris', 'tetris'],
+      supportsSaveCode: true,
+      styleHref: './modules/tetris/styles.css',
+      topbarControls: [
+        'tetrisModeSelect',
+        'tetrisRaritySelect',
+        'tetrisSizeGroup',
+        'tetrisThemeGroup',
+        'btnTetrisExtraControls',
+        'btnTetrisNextHint',
+        'btnTetrisGhost',
+        'btnTetrisAidCredits',
+        'btnTetrisCodesHint'
+      ],
+      validationPills: []
     }
   ];
 })(window.GamesApp);

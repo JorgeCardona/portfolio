@@ -133,6 +133,11 @@
     if (wMusicBox) wMusicBox.style.display = '';
     if (wMelodyBox) wMelodyBox.style.display = '';
 
+    const wTetrisSizeBox = qs('winTetrisSizeBox');
+    const wTetrisSizeSel = qs('winTetrisSizeSelect');
+    const wTetrisSizeLbl = qs('winTetrisSizeLabel');
+    if (wTetrisSizeBox) wTetrisSizeBox.style.display = 'none';
+
     const activeGame = App.state.activeGame || 'rubik';
     const effectiveGame = (modalGame === 'random') ? activeGame : modalGame;
     const isEs = (getLang() === 'es');
@@ -190,6 +195,45 @@
         wModeSel.value = App.state.isWelcomeModalOpen ? 'random' : (ngSel.value || '5');
       }
       if (wThemeBox) wThemeBox.style.display = 'none';
+    } else if (effectiveGame === 'tetris') {
+      const tModeSel = qs('tetrisModeSelect');
+      const tDiffSel = qs('tetrisRaritySelect');
+      if (wModeBox) wModeBox.style.display = '';
+      if (tModeSel && wModeSel) {
+        wModeSel.innerHTML = tModeSel.innerHTML;
+        wModeSel.value = App.state.isWelcomeModalOpen ? 'random' : (tModeSel.value || 'random');
+      }
+      if (wThemeBox) wThemeBox.style.display = '';
+      if (wThemeSel) {
+        const tThemes = (App.games.tetris && App.games.tetris.TETRIS_THEMES) || {};
+        const themeEntries = Object.entries(tThemes);
+        const opts = [
+          `<option value="random">${isEs ? '❓ Al azar' : '❓ Random'}</option>`,
+          ...themeEntries.map(([k, v]) => `<option value="${k}">${v.label}</option>`)
+        ];
+        wThemeSel.innerHTML = opts.join('');
+        wThemeSel.dataset.isTetrisThemes = '1';
+        delete wThemeSel.dataset.isSlidingThemes;
+        delete wThemeSel.dataset.isSolitaireThemes;
+        const curThemeSel = qs('tetrisThemeSelect');
+        wThemeSel.value = App.state.isWelcomeModalOpen
+          ? 'random'
+          : ((curThemeSel && curThemeSel.value) || 'random');
+      }
+      if (wTetrisSizeBox) wTetrisSizeBox.style.display = '';
+      if (wTetrisSizeLbl) wTetrisSizeLbl.textContent = isEs ? 'Tamaño' : 'Size';
+      if (wTetrisSizeSel) {
+        const curSizeSel = qs('tetrisDiffSelect');
+        wTetrisSizeSel.value = App.state.isWelcomeModalOpen
+          ? 'random'
+          : ((curSizeSel && curSizeSel.value) || 'random');
+      }
+      const wScrSel = qs('winScrambleSelect');
+      if (wScrSel && tDiffSel) {
+        wScrSel.innerHTML = tDiffSel.innerHTML;
+        wScrSel.value = App.state.isWelcomeModalOpen ? 'random' : (tDiffSel.value || 'random');
+      }
+      return;
     } else if (effectiveGame === 'sudoku') {
       if (wModeBox) wModeBox.style.display = '';
       if (sudokuModeSel) {
@@ -332,7 +376,7 @@
     App.state.isWelcomeModalOpen = true;
     const isEs = getLang() === 'es';
     const active = App.state.activeGame || 'rubik';
-    const resolvedGame = forceGame || (['rubik', 'sudoku', 'sliding', 'solitaire', 'poker', 'nanograms'].includes(active) ? active : 'rubik');
+    const resolvedGame = forceGame || (['rubik', 'sudoku', 'sliding', 'solitaire', 'poker', 'nanograms', 'tetris'].includes(active) ? active : 'rubik');
 
     resetSelectorsToRandomForSetup(resolvedGame);
 
