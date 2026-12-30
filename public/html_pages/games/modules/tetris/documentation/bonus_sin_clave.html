@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bonus de Ultra Tetris — Sin Claves</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 26px 20px 44px;
+      background: radial-gradient(circle at 20% 0%, #064e3b 0%, #022c22 45%, #02140f 100%);
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      min-height: 100vh;
+    }
+    h1 { margin: 0 0 6px; text-align: center; font-size: 1.65rem; color: #fde047; }
+    .sub { text-align: center; color: #a7f3d0; font-size: 0.9rem; margin-bottom: 26px; }
+    .wrap { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+    section {
+      background: rgba(6, 26, 21, 0.9);
+      border: 1px solid rgba(52, 211, 153, 0.32);
+      border-radius: 16px;
+      padding: 16px 20px 18px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.42);
+    }
+    h2 { margin: 0 0 12px; font-size: 1.12rem; color: #4ade80; border-bottom: 1px solid rgba(52, 211, 153, 0.22); padding-bottom: 6px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid rgba(148, 163, 184, 0.16); text-align: left; }
+    th { color: #fde68a; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    tr:last-child td { border-bottom: none; }
+    .num { font-weight: 900; color: #fde047; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .pill { display: inline-block; padding: 2px 9px; border-radius: 999px; background: rgba(56, 189, 248, 0.18); border: 1px solid rgba(56, 189, 248, 0.45); color: #7dd3fc; font-size: 0.76rem; font-weight: 700; }
+    .note { margin-top: 10px; font-size: 0.82rem; color: #cbd5e1; line-height: 1.45; }
+    .wheel-seq { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.78rem; color: #fde68a; background: rgba(4, 18, 14, 0.85); padding: 6px 10px; border-radius: 8px; border: 1px solid rgba(253, 224, 71, 0.25); }
+  </style>
+</head>
+<body>
+  <h1>🪙 Bonus de Ultra Tetris — Modo Normal (Sin Claves)</h1>
+  <div class="sub">Todos los premios, hitos, ruletas, zonas y rachas disponibles sin activar ninguna clave secreta</div>
+
+  <div class="wrap">
+    <section>
+      <h2>1. Créditos y Puntos por Corte de Líneas</h2>
+      <table>
+        <thead>
+          <tr><th>Jugada</th><th>Líneas</th><th>Puntos base</th><th>Créditos base</th><th>Racha</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>🔹 Sencilla (Single)</td><td>1</td><td class="num">1</td><td class="num">0 🪙</td><td>No acumula</td></tr>
+          <tr><td>💚 Doble (Double)</td><td>2</td><td class="num">2</td><td class="num">0.5 🪙</td><td>Propia ×N</td></tr>
+          <tr><td>⭐ Triple</td><td>3</td><td class="num">5</td><td class="num">2 🪙</td><td>Propia ×N</td></tr>
+          <tr><td>🔥 Tetris</td><td>4</td><td class="num">10</td><td class="num">10 🪙</td><td>Propia ×N</td></tr>
+          <tr><td>🚀 Quíntuple (Penta)</td><td>5</td><td class="num">15</td><td class="num">25 🪙</td><td>Propia ×N</td></tr>
+          <tr><td>🌟 Hexaplex</td><td>6</td><td class="num">20</td><td class="num">100 🪙</td><td>Propia ×N</td></tr>
+          <tr><td>👑 Super Tetris</td><td>7</td><td class="num">30</td><td class="num">500 🪙</td><td>Propia ×N (+28 ★)</td></tr>
+          <tr><td>🪐 Mega Tetris</td><td>8</td><td class="num">45</td><td class="num">1,000 🪙</td><td>Propia ×N (+38 ★)</td></tr>
+          <tr><td>💎 Ultra Tetris</td><td>9+</td><td class="num">60</td><td class="num">2,000 🪙</td><td>Propia ×N (+48 ★)</td></tr>
+        </tbody>
+      </table>
+      <p class="note"><strong>Racha consecutiva (×N):</strong> repetir la misma categoría de corte seguida multiplica el premio base por <code>1, 2, 3, 4, 5...</code> sin límite. Si además hay un <strong>Credits Boost</strong> activo, multiplica el total ganado.</p>
+    </section>
+
+    <section>
+      <h2>2. Bonus por Zona (cada 10 niveles)</h2>
+      <table>
+        <thead>
+          <tr><th>Zona</th><th>Nivel</th><th>Créditos Bonus</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Zona 1</td><td>0 – 9</td><td class="num">0 🪙</td></tr>
+          <tr><td>Zona 2</td><td>10</td><td class="num">+50 🪙</td></tr>
+          <tr><td>Zona 3</td><td>20</td><td class="num">+100 🪙</td></tr>
+          <tr><td>Zona 4</td><td>30</td><td class="num">+150 🪙</td></tr>
+          <tr><td>Zona N</td><td>(N − 1) × 10</td><td class="num">+(N − 1) × 50 🪙</td></tr>
+        </tbody>
+      </table>
+      <p class="note">Cada zona paga una sola vez por partida (<code>tMaxZoneReached</code> evita duplicados).</p>
+    </section>
+
+    <section>
+      <h2>3. Hitos Fijos (Popup con pausa · × Dificultad)</h2>
+      <table>
+        <thead>
+          <tr><th>Métrica</th><th>Números especiales (y +1,000…)</th><th>1,227 (y 2,227…)</th><th>Multiplicador</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>💎 Score</td><td class="num">+200 🪙</td><td class="num">+500 🪙</td><td>× Dificultad (1–7)</td></tr>
+          <tr><td>🧩 Fichas</td><td class="num">+200 🪙</td><td class="num">+500 🪙</td><td>× Dificultad (1–7)</td></tr>
+          <tr><td>📏 Líneas</td><td class="num">+1,000 🪙</td><td class="num">+1,000 🪙</td><td>× Dificultad (1–7)</td></tr>
+          <tr><td>🏆 Nivel</td><td class="num">+1,000 🪙</td><td class="num">+1,000 🪙</td><td>× Dificultad (1–7)</td></tr>
+          <tr><td>🏆 Cada 5,000 piezas</td><td class="num" colspan="2">+5,000 · +10,000 · +15,000 · +20,000… 🪙</td><td>Progresivo</td></tr>
+        </tbody>
+      </table>
+      <p class="note"><strong>Números especiales:</strong> <span class="pill">213</span> <span class="pill">402</span> <span class="pill">407</span> <span class="pill">508</span> <span class="pill">516</span> <span class="pill">731</span> <span class="pill">830</span> <span class="pill">923</span> y sus repeticiones cada <strong>+1,000</strong> (<code>1213, 2213, 1402, 2402…</code>).</p>
+      <p class="note"><strong>Escalado por dificultad:</strong> en Nv.1 paga ×1, Nv.2 ×2, Nv.3 ×3… hasta Nv.7 ×7. Se disparan siempre aunque se crucen de largo y se acreditan únicamente al pulsar <strong>✅ Claim &amp; Continue</strong>.</p>
+    </section>
+
+    <section>
+      <h2>4. Ruleta de Líneas (16 gajos · 200 a 1,000 🪙, paso 50 sin 500)</h2>
+      <p class="note"><strong>Se activa en (1 vez por partida):</strong> <span class="pill">402</span> <span class="pill">508</span> <span class="pill">516</span> <span class="pill">830</span> <span class="pill">923</span> líneas.</p>
+      <div class="wheel-seq">[1000, 200, 900, 300, 800, 400, 700, 550, 650, 600, 750, 450, 850, 350, 950, 250]</div>
+      <p class="note">Gira rápido y se detiene exactamente cuando el jugador hace clic.</p>
+    </section>
+
+    <section>
+      <h2>5. Ruleta de Fichas (20 gajos · 50 a 1,000 🪙, paso 50 · 1/5 de Mega Ruleta)</h2>
+      <p class="note"><strong>Se activa automáticamente:</strong> cada <span class="pill">1,000 piezas</span> jugadas (1,000, 2,000, 3,000…).</p>
+      <div class="wheel-seq">[1000, 50, 900, 150, 800, 250, 700, 350, 600, 450, 550, 500, 650, 400, 750, 300, 850, 200, 950, 100]</div>
+      <p class="note">Al tocarla frena suavemente y se detiene sola al azar.</p>
+    </section>
+
+    <section>
+      <h2>6. Mega Ruleta (20 gajos · 250 a 5,000 🪙, paso 250)</h2>
+      <p class="note"><strong>Se activa al alcanzar (1 vez cada uno por partida):</strong></p>
+      <table>
+        <thead>
+          <tr><th>Logro</th><th>Cantidad requerida</th><th>Premio</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>💎 Ultra Tetris (9+L)</td><td class="num">5</td><td>Mega Ruleta (250–5,000 🪙)</td></tr>
+          <tr><td>🪐 Mega Tetris (8L)</td><td class="num">10</td><td>Mega Ruleta (250–5,000 🪙)</td></tr>
+          <tr><td>👑 Super Tetris (7L)</td><td class="num">15</td><td>Mega Ruleta (250–5,000 🪙)</td></tr>
+          <tr><td>🌟 Hexaplex (6L)</td><td class="num">20</td><td>Mega Ruleta (250–5,000 🪙)</td></tr>
+          <tr><td>🚀 Quíntuples (5L)</td><td class="num">30</td><td>Mega Ruleta (250–5,000 🪙)</td></tr>
+          <tr><td>🔥 Tetris (4L)</td><td class="num">50</td><td>Mega Ruleta (250–5,000 🪙)</td></tr>
+        </tbody>
+      </table>
+      <div class="wheel-seq" style="margin-top:10px;">[5000, 250, 4500, 750, 4000, 1250, 3500, 1750, 3000, 2250, 2750, 2500, 3250, 2000, 3750, 1500, 4250, 1000, 4750, 500]</div>
+      <p class="note">Al tocarla frena y se detiene sola al azar con foco dorado sobre el gajo ganador.</p>
+    </section>
+  </div>
+</body>
+</html>

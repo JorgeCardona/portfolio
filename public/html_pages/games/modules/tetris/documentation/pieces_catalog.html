@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Catálogo Visual — Todas las Figuras de Ultra Tetris</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 20px 40px;
+      background: radial-gradient(circle at 20% 0%, #064e3b 0%, #022c22 45%, #02140f 100%);
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      min-height: 100vh;
+    }
+    h1 {
+      margin: 0 0 6px;
+      text-align: center;
+      font-size: 1.65rem;
+      color: #fde047;
+      text-shadow: 0 0 18px rgba(250, 204, 21, 0.35);
+    }
+    .subtitle {
+      text-align: center;
+      color: #a7f3d0;
+      font-size: 0.9rem;
+      margin-bottom: 26px;
+    }
+    section {
+      max-width: 1180px;
+      margin: 0 auto 26px;
+      background: rgba(6, 26, 21, 0.88);
+      border: 1px solid rgba(52, 211, 153, 0.3);
+      border-radius: 16px;
+      padding: 16px 18px 20px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+    }
+    .sec-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(52, 211, 153, 0.2);
+    }
+    .sec-head h2 {
+      margin: 0;
+      font-size: 1.12rem;
+    }
+    .freq {
+      font-size: 0.78rem;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(253, 224, 71, 0.35);
+      color: #fde68a;
+      font-weight: 700;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+      gap: 12px;
+    }
+    .card {
+      background: rgba(4, 18, 14, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 12px;
+      padding: 12px 10px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 128px;
+    }
+    .card.highlight {
+      border-color: #e879f9;
+      box-shadow: 0 0 18px rgba(232, 121, 249, 0.35);
+    }
+    .shape-box {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 70px;
+    }
+    .piece-name {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-align: center;
+      color: #e2e8f0;
+      line-height: 1.25;
+    }
+    .piece-dim {
+      font-size: 0.65rem;
+      color: #94a3b8;
+      margin-top: 2px;
+      text-align: center;
+    }
+    .base h2 { color: #38bdf8; }
+    .basic h2 { color: #4ade80; }
+    .bars h2 { color: #fde047; }
+    .rare h2 { color: #fb923c; }
+    .complex h2 { color: #e879f9; }
+    .complex .freq { border-color: #e879f9; color: #f5d0fe; }
+  </style>
+</head>
+<body>
+  <h1>🧱 Catálogo Visual — 38 Figuras de Ultra Tetris</h1>
+  <div class="subtitle">7 Base · 12 Adicionadas Básicas · 7 Varas Especiales · 12 Raras — orden exacto del motor</div>
+  <div id="app"></div>
+
+  <script>
+    const GROUPS = [
+      {
+        cls: 'base',
+        title: '1. Base — 7 Clásicas de Tetris',
+        freq: 'Bolsa aleatoria (siempre activas)',
+        items: [
+          { name: 'I', color: '#38bdf8', shape: [[1,1,1,1]] },
+          { name: 'O', color: '#facc15', shape: [[1,1],[1,1]] },
+          { name: 'T', color: '#a855f7', shape: [[0,1,0],[1,1,1]] },
+          { name: 'L', color: '#f97316', shape: [[1,0,0],[1,1,1]] },
+          { name: 'J', color: '#3b82f6', shape: [[0,0,1],[1,1,1]] },
+          { name: 'S', color: '#22c55e', shape: [[0,1,1],[1,1,0]] },
+          { name: 'Z', color: '#ef4444', shape: [[1,1,0],[0,1,1]] }
+        ]
+      },
+      {
+        cls: 'basic',
+        title: '2. Adicionadas Básicas — 12 Piezas',
+        freq: 'Cada 60 / 50 / 40 / 30 / 20 / 15 / 10 fichas (Nv. 1–7)',
+        items: [
+          { name: '#1 · Escalera de 3 Puntos', color: '#e879f9', shape: [[0,0,1],[0,1,0],[1,0,0]] },
+          { name: '#2 · Escalera Normal', color: '#d946ef', shape: [[0,0,1],[0,1,1],[1,1,0]] },
+          { name: '#3 · La Cruz', color: '#facc15', shape: [[0,1,0],[1,1,1],[0,1,0]] },
+          { name: '#4 · La U Pequeña', color: '#e2e8f0', shape: [[1,0,1],[1,1,1]] },
+          { name: '#5 · La Cruz Hueca', color: '#2dd4bf', shape: [[0,1,0],[1,0,1],[0,1,0]] },
+          { name: '#6 · La U Completa', color: '#fb923c', highlight: true, shape: [[1,0,1],[1,0,1],[1,1,1]] },
+          { name: '#7 · Los Lados', color: '#60a5fa', shape: [[1,0,1],[1,0,1],[1,0,1]] },
+          { name: '#8 · Las 4 Esquinas', color: '#fb7185', shape: [[1,0,1],[0,0,0],[1,0,1]] },
+          { name: '#9 · Escalera Anterior', color: '#c026d3', shape: [[0,0,1,1],[0,1,1,0],[1,1,0,0]] },
+          { name: '#10 · La X de 5 Puntos', color: '#fb7185', shape: [[1,0,1],[0,1,0],[1,0,1]] },
+          { name: '#11 · Escalera Corta', color: '#fb7185', shape: [[0,0,1],[0,1,1],[1,1,1]] },
+          { name: '#12 · La Esquina', color: '#fb923c', highlight: true, shape: [[1,1],[1,0]] }
+        ]
+      },
+      {
+        cls: 'bars',
+        title: '3. Varas Especiales — 7 Piezas',
+        freq: 'Suprema: c/24–60 · Ultra: c/38–88 · Punto: c/48–84 · Fantasmas: c/110–38 (mín. 5 fichas entre varas)',
+        items: [
+          { name: 'La Vara Suprema (Super 7L)', color: '#f43f5e', shape: [[1,1,1,1,1,1,1]] },
+          { name: 'La Vara Ultra (Ultra 9L)', color: '#fde047', shape: [[1,1,1,1,1,1,1,1,1]] },
+          { name: 'El Punto (1×1)', color: '#22c55e', shape: [[1]] },
+          { name: 'Fantasma Pequeño (1×3)', color: '#c084fc', highlight: true, shape: [[1,0,1]] },
+          { name: 'Fantasma Mediano (1×5)', color: '#a855f7', shape: [[1,0,1,0,1]] },
+          { name: 'Fantasma Grande (1×7)', color: '#9333ea', highlight: true, shape: [[1,0,1,0,1,0,1]] },
+          { name: 'Fantasma Supremo (1×9)', color: '#8b5cf6', shape: [[1,0,1,0,1,0,1,0,1]] }
+        ]
+      },
+      {
+        cls: 'rare',
+        title: '4. Raras — 12 Piezas (en orden exacto)',
+        freq: 'Cada 120 / 100 / 80 / 60 / 45 / 35 / 25 fichas (Nv. 1–7)',
+        items: [
+          { name: '#1 · Diamante Sólido', color: '#a855f7', highlight: true, shape: [[0,0,1,0,0],[0,1,1,1,0],[1,1,1,1,1],[0,1,1,1,0],[0,0,1,0,0]] },
+          { name: '#2 · La Cruz Grande', color: '#eab308', shape: [[0,0,1,0,0],[0,0,1,0,0],[1,1,1,1,1],[0,0,1,0,0],[0,0,1,0,0]] },
+          { name: '#3 · La X de 9 Puntos', color: '#06b6d4', shape: [[1,0,0,0,1],[0,1,0,1,0],[0,0,1,0,0],[0,1,0,1,0],[1,0,0,0,1]] },
+          { name: '#4 · El Tridente', color: '#a3e635', shape: [[1,0,1,0,1],[1,1,1,1,1],[0,0,1,0,0],[0,0,1,0,0],[0,0,1,0,0]] },
+          { name: '#5 · Diamante con Núcleo', color: '#c084fc', highlight: true, shape: [[0,0,1,0,0],[0,1,1,1,0],[1,1,0,1,1],[0,1,1,1,0],[0,0,1,0,0]] },
+          { name: '#6 · Escalera de 5 Puntos', color: '#d946ef', shape: [[0,0,0,0,1],[0,0,0,1,0],[0,0,1,0,0],[0,1,0,0,0],[1,0,0,0,0]] },
+          { name: '#7 · El Anillo', color: '#22d3ee', shape: [[1,1,1],[1,0,1],[1,1,1]] },
+          { name: '#8 · La U Gigante (5×5)', color: '#f97316', highlight: true, shape: [[1,0,0,0,1],[1,0,0,0,1],[1,0,0,0,1],[1,0,0,0,1],[1,1,1,1,1]] },
+          { name: '#9 · Diamante Perforado / Cruz', color: '#e879f9', highlight: true, shape: [[0,0,1,0,0],[0,1,0,1,0],[1,0,1,0,1],[0,1,0,1,0],[0,0,1,0,0]] },
+          { name: '#10 · Escalera Completa', color: '#f43f5e', shape: [[0,0,0,1],[0,0,1,1],[0,1,1,1],[1,1,1,1]] },
+          { name: '#11 · El Anillo con Rombo', color: '#2dd4bf', shape: [[1,1,1,1,1],[1,0,1,0,1],[1,1,0,1,1],[1,0,1,0,1],[1,1,1,1,1]] },
+          { name: '#12 · El Tridente Doble', color: '#84cc16', highlight: true, shape: [[1,0,1,0,1],[1,1,1,1,1],[0,0,1,0,0],[1,1,1,1,1],[1,0,1,0,1]] }
+        ]
+      }
+    ];
+
+    const app = document.getElementById('app');
+    for (const g of GROUPS) {
+      const sec = document.createElement('section');
+      sec.className = g.cls;
+      sec.innerHTML = `<div class="sec-head"><h2>${g.title}</h2><span class="freq">${g.freq}</span></div><div class="grid"></div>`;
+      const grid = sec.querySelector('.grid');
+      for (const it of g.items) {
+        const rows = it.shape.length, cols = it.shape[0].length;
+        const maxDim = Math.max(rows, cols);
+        const cell = maxDim >= 9 ? 11 : (maxDim >= 7 ? 13 : (maxDim >= 5 ? 14 : 18));
+        const cv = document.createElement('canvas');
+        cv.width = cols * cell;
+        cv.height = rows * cell;
+        const ctx = cv.getContext('2d');
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            if (!it.shape[r][c]) continue;
+            const x = c * cell + 1, y = r * cell + 1, s = cell - 2;
+            ctx.fillStyle = it.color;
+            ctx.fillRect(x, y, s, s);
+            ctx.fillStyle = 'rgba(255,255,255,0.3)';
+            ctx.fillRect(x, y, s, Math.max(2, s * 0.25));
+            ctx.fillStyle = 'rgba(0,0,0,0.22)';
+            ctx.fillRect(x, y + s - Math.max(2, s * 0.2), s, Math.max(2, s * 0.2));
+          }
+        }
+        const card = document.createElement('div');
+        card.className = it.highlight ? 'card highlight' : 'card';
+        const box = document.createElement('div');
+        box.className = 'shape-box';
+        box.appendChild(cv);
+        const label = document.createElement('div');
+        label.innerHTML = `<div class="piece-name">${it.name}${it.highlight ? ' ⚠️' : ''}</div><div class="piece-dim">${rows}×${cols}</div>`;
+        card.appendChild(box);
+        card.appendChild(label);
+        grid.appendChild(card);
+      }
+      app.appendChild(sec);
+    }
+  </script>
+</body>
+</html>

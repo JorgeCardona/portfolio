@@ -1,0 +1,1268 @@
+/* ============================================================================
+   GamesApp — Tetris Module Styles (Scoped to #tetrisStageArea)
+   6 visual themes · Unified left panel (Next, Level/Score, Line Icons, Controls)
+   ============================================================================ */
+#tetrisStageArea {
+  --accent: #38bdf8;
+  --accent-2: #818cf8;
+  --border-color: rgba(148, 163, 184, 0.26);
+  --text-main: #f8fafc;
+  --text-muted: #94a3b8;
+  --panel-bg: rgba(15, 23, 42, 0.88);
+  --canvas-bg: #090d16;
+  --stage-bg: radial-gradient(circle at top, #131c2e 0%, #090d16 70%);
+  --grid-line: rgba(255, 255, 255, 0.055);
+  --card-bg: #0b111a;
+  --card-border: rgba(56, 189, 248, 0.24);
+  --canvas-glow: rgba(56, 189, 248, 0.28);
+  --btn-bg: #1e293b;
+  --btn-hover: #283548;
+  --drop-grad: linear-gradient(135deg, #0284c7, #38bdf8);
+  --drop-fg: #041c2c;
+  --stat-level: #fde047;
+  --stat-score: #34d399;
+  --stat-lines: #38bdf8;
+  width: 100%;
+  height: calc(100vh - 54px);
+  min-height: 520px;
+  display: flex;
+  flex-direction: column;
+  background: var(--stage-bg);
+  color: var(--text-main);
+  box-sizing: border-box;
+  overflow: hidden;
+  user-select: none;
+}
+
+/* ---- 6 visual themes ---- */
+#tetrisStageArea[data-theme="neon"] {
+  --accent: #38bdf8;
+  --accent-2: #a855f7;
+  --panel-bg: rgba(13, 21, 38, 0.88);
+  --canvas-bg: #080c16;
+  --stage-bg: radial-gradient(circle at 20% 0%, #172554 0%, #090d16 55%, #030712 100%);
+  --card-bg: rgba(9, 15, 28, 0.9);
+  --card-border: rgba(56, 189, 248, 0.26);
+  --canvas-glow: rgba(56, 189, 248, 0.34);
+  --drop-grad: linear-gradient(135deg, #0284c7, #38bdf8);
+  --drop-fg: #041c2c;
+}
+
+#tetrisStageArea[data-theme="emerald"] {
+  --accent: #34d399;
+  --accent-2: #a3e635;
+  --border-color: rgba(52, 211, 153, 0.28);
+  --panel-bg: rgba(6, 30, 22, 0.88);
+  --canvas-bg: #041712;
+  --stage-bg: radial-gradient(circle at 25% 0%, #064e3b 0%, #022c22 50%, #02140f 100%);
+  --grid-line: rgba(52, 211, 153, 0.08);
+  --card-bg: rgba(4, 24, 18, 0.9);
+  --card-border: rgba(52, 211, 153, 0.28);
+  --canvas-glow: rgba(16, 185, 129, 0.34);
+  --btn-bg: #0c3b2e;
+  --btn-hover: #115240;
+  --drop-grad: linear-gradient(135deg, #059669, #34d399);
+  --drop-fg: #022118;
+  --stat-level: #bef264;
+  --stat-score: #fde047;
+  --stat-lines: #5eead4;
+}
+
+#tetrisStageArea[data-theme="sunset"] {
+  --accent: #fb923c;
+  --accent-2: #f43f5e;
+  --border-color: rgba(251, 146, 60, 0.32);
+  --panel-bg: rgba(38, 13, 38, 0.88);
+  --canvas-bg: #17081a;
+  --stage-bg: radial-gradient(circle at 50% 0%, #7c2d12 0%, #4c1d45 45%, #18071c 100%);
+  --grid-line: rgba(251, 146, 60, 0.08);
+  --card-bg: rgba(28, 9, 30, 0.9);
+  --card-border: rgba(251, 146, 60, 0.28);
+  --canvas-glow: rgba(244, 63, 94, 0.34);
+  --btn-bg: #3b173c;
+  --btn-hover: #4e204f;
+  --drop-grad: linear-gradient(135deg, #ea580c, #f43f5e);
+  --drop-fg: #fff7ed;
+  --stat-level: #fde047;
+  --stat-score: #fb923c;
+  --stat-lines: #f472b6;
+}
+
+#tetrisStageArea[data-theme="ocean"] {
+  --accent: #22d3ee;
+  --accent-2: #3b82f6;
+  --border-color: rgba(34, 211, 238, 0.28);
+  --panel-bg: rgba(8, 30, 46, 0.88);
+  --canvas-bg: #041522;
+  --stage-bg: radial-gradient(circle at 75% 0%, #0e7490 0%, #0c2f48 48%, #03101a 100%);
+  --grid-line: rgba(34, 211, 238, 0.075);
+  --card-bg: rgba(5, 22, 36, 0.92);
+  --card-border: rgba(34, 211, 238, 0.26);
+  --canvas-glow: rgba(6, 182, 212, 0.36);
+  --btn-bg: #0e3854;
+  --btn-hover: #144d70;
+  --drop-grad: linear-gradient(135deg, #0891b2, #22d3ee);
+  --drop-fg: #031b26;
+  --stat-level: #67e8f9;
+  --stat-score: #4ade80;
+  --stat-lines: #93c5fd;
+}
+
+#tetrisStageArea[data-theme="sakura"] {
+  --accent: #f472b6;
+  --accent-2: #c084fc;
+  --border-color: rgba(244, 114, 182, 0.32);
+  --panel-bg: rgba(42, 16, 38, 0.88);
+  --canvas-bg: #1c0b1c;
+  --stage-bg: radial-gradient(circle at 20% 0%, #831843 0%, #3b1038 48%, #160718 100%);
+  --grid-line: rgba(244, 114, 182, 0.08);
+  --card-bg: rgba(31, 11, 30, 0.92);
+  --card-border: rgba(244, 114, 182, 0.28);
+  --canvas-glow: rgba(236, 72, 153, 0.36);
+  --btn-bg: #451a3f;
+  --btn-hover: #5a2252;
+  --drop-grad: linear-gradient(135deg, #db2777, #f472b6);
+  --drop-fg: #fff1f5;
+  --stat-level: #fde68a;
+  --stat-score: #f9a8d4;
+  --stat-lines: #d8b4fe;
+}
+
+#tetrisStageArea[data-theme="arctic"] {
+  --accent: #7dd3fc;
+  --accent-2: #e2e8f0;
+  --border-color: rgba(186, 230, 253, 0.32);
+  --panel-bg: rgba(15, 31, 49, 0.9);
+  --canvas-bg: #0b1626;
+  --stage-bg: radial-gradient(circle at 50% 0%, #335c81 0%, #152b42 48%, #09131f 100%);
+  --grid-line: rgba(186, 230, 253, 0.09);
+  --card-bg: rgba(10, 22, 36, 0.92);
+  --card-border: rgba(125, 211, 252, 0.3);
+  --canvas-glow: rgba(125, 211, 252, 0.38);
+  --btn-bg: #1c3552;
+  --btn-hover: #26486e;
+  --drop-grad: linear-gradient(135deg, #38bdf8, #bae6fd);
+  --drop-fg: #082032;
+  --stat-level: #e0f2fe;
+  --stat-score: #6ee7b7;
+  --stat-lines: #7dd3fc;
+}
+
+#tetrisStageArea .tetris-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: var(--stage-bg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: stretch;
+  gap: 6px;
+  padding: 6px 8px 8px;
+  box-sizing: border-box;
+  touch-action: none;
+}
+
+#tetrisStageArea .tetris-action-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  flex: 0 0 auto;
+}
+
+#tetrisStageArea .tetris-action-bar select,
+#tetrisStageArea .tetris-action-bar button {
+  background: var(--btn-bg);
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
+  border-radius: 7px;
+  padding: 5px 10px;
+  font-size: 0.77rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.1s ease;
+}
+
+#tetrisStageArea .tetris-action-bar select:hover,
+#tetrisStageArea .tetris-action-bar button:hover:not(:disabled) {
+  background: var(--btn-hover);
+}
+
+#tetrisStageArea .tetris-action-bar button.accent-warn {
+  background: rgba(245, 158, 11, 0.22);
+  border-color: rgba(245, 158, 11, 0.58);
+  color: #fde68a;
+}
+
+#tetrisStageArea .tetris-action-bar button.accent-super {
+  background: rgba(168, 85, 247, 0.26);
+  border-color: rgba(192, 132, 252, 0.65);
+  color: #f3e8ff;
+}
+
+#tetrisStageArea .tetris-action-bar button.accent-super.active {
+  background: #9333ea;
+  border-color: #d8b4fe;
+  color: #fff;
+}
+
+#tetrisStageArea .tetris-action-bar button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+#tetrisStageArea .tetris-canvas-box {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  width: 100%;
+  gap: 10px;
+  touch-action: none;
+}
+
+/* ---- Left Sidebar: 5 independent sections (ready for Hints toggles) ---- */
+#tetrisStageArea .tetris-next-panel {
+  width: 240px;
+  min-width: 215px;
+  height: 100%;
+  max-height: 100%;
+  background: transparent;
+  border: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 6px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  box-sizing: border-box;
+}
+
+#tetrisStageArea .tetris-section {
+  background: var(--panel-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  padding: 6px 7px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 0 0 auto;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
+  box-sizing: border-box;
+}
+
+#tetrisStageArea .tetris-section-next {
+  flex: 0 0 auto;
+}
+
+#tetrisStageArea .tetris-section-score {
+  flex: 0 0 auto;
+}
+
+#tetrisStageArea .tetris-section-markers {
+  flex: 0 0 auto;
+}
+
+#tetrisStageArea .tetris-section-basic {
+  flex: 1 1 auto;
+  min-height: 82px;
+}
+
+#tetrisStageArea .tetris-section-extra {
+  flex: 0 0 auto;
+  margin-top: 0;
+}
+
+#tetrisStageArea .tetris-section-title,
+#tetrisStageArea .tetris-next-panel h3 {
+  font-size: 0.6rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+  font-weight: 800;
+  text-align: center;
+  margin: 0;
+  line-height: 1.1;
+  opacity: 0.95;
+}
+
+#tetrisStageArea .tetris-section-extra {
+  margin-top: 0;
+}
+
+#tetrisStageArea .tetris-next-list {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+#tetrisStageArea .tetris-next-row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+}
+
+#tetrisStageArea .tetris-next-item {
+  width: 100%;
+  min-height: 52px;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 7px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 3px;
+  box-sizing: border-box;
+}
+
+#tetrisStageArea .tetris-next-item.is-next {
+  border-color: var(--accent);
+  box-shadow: 0 0 8px var(--canvas-glow);
+}
+
+#tetrisStageArea .tetris-next-item.is-next .next-idx {
+  color: var(--accent);
+  font-weight: 800;
+}
+
+#tetrisStageArea .tetris-next-item canvas {
+  display: block;
+  max-width: 100%;
+  max-height: 44px;
+  height: auto;
+}
+
+#tetrisStageArea .tetris-next-item .next-idx {
+  font-size: 0.56rem;
+  color: var(--text-muted);
+  font-weight: 700;
+  line-height: 1;
+  margin-bottom: 2px;
+}
+
+#tetrisStageArea .tetris-next-hidden {
+  grid-column: 1 / -1;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  text-align: center;
+  padding: 6px 2px;
+  background: var(--card-bg);
+  border: 1px dashed var(--card-border);
+  border-radius: 6px;
+}
+
+/* ---- Level / Score / Lines summary card ---- */
+#tetrisStageArea .tetris-score-card {
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.06), rgba(0, 0, 0, 0.18));
+  border: 1px solid var(--card-border);
+  border-radius: 8px;
+  padding: 5px 7px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+#tetrisStageArea .tetris-score-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+#tetrisStageArea .tetris-kpi {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+#tetrisStageArea .tetris-kpi.right {
+  align-items: flex-end;
+}
+
+#tetrisStageArea .tetris-kpi-label {
+  font-size: 0.55rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  font-weight: 700;
+  line-height: 1.05;
+}
+
+#tetrisStageArea .tetris-kpi-val {
+  font-size: 0.88rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+#tetrisStageArea .tetris-kpi-val.lvl { color: var(--stat-level); }
+#tetrisStageArea .tetris-kpi-val.pts { color: var(--stat-score); }
+#tetrisStageArea .tetris-kpi-val.lns { color: var(--stat-lines); font-size: 0.78rem; }
+
+#tetrisStageArea .tetris-kpi-divider {
+  height: 1px;
+  background: var(--border-color);
+  opacity: 0.65;
+}
+
+#tetrisStageArea .tetris-lines-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+#tetrisStageArea .tetris-pause-badge {
+  display: none;
+  align-self: center;
+  font-size: 0.62rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #fde68a;
+  background: rgba(245, 158, 11, 0.2);
+  border: 1px solid rgba(245, 158, 11, 0.5);
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+
+#tetrisStageArea .tetris-pause-badge.show {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* ---- Line-clear counters with distinct icons ---- */
+#tetrisStageArea .tetris-stats-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+#tetrisStageArea .tetris-stat-row {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  padding: 2.5px 6px;
+  border-radius: 6px;
+  background: var(--card-bg);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+#tetrisStageArea .tetris-stat-left {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#tetrisStageArea .tetris-stat-ico {
+  width: 15px;
+  text-align: center;
+  flex: 0 0 15px;
+  font-size: 0.74rem;
+  line-height: 1;
+}
+
+#tetrisStageArea .tetris-stat-val,
+#tetrisStageArea .tetris-summary-sub-cols {
+  width: 96px;
+  flex: 0 0 96px;
+  box-sizing: border-box;
+  padding: 0 5px;
+  display: inline-grid;
+  grid-template-columns: 1fr 10px 1fr;
+  align-items: center;
+  white-space: nowrap;
+}
+
+#tetrisStageArea .tetris-stat-val {
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-main);
+  font-size: 0.65rem;
+  line-height: 1.35;
+}
+
+#tetrisStageArea .tetris-stat-val .stat-real,
+#tetrisStageArea .tetris-summary-sub-cols .stat-real {
+  text-align: center;
+}
+
+#tetrisStageArea .tetris-stat-val .stat-sep,
+#tetrisStageArea .tetris-summary-sub-cols .stat-sep {
+  color: rgba(148, 163, 184, 0.65);
+  margin: 0;
+  font-weight: 600;
+  text-align: center;
+}
+
+#tetrisStageArea .tetris-stat-val .stat-assist,
+#tetrisStageArea .tetris-summary-sub-cols .stat-assist {
+  color: inherit;
+  opacity: 1;
+  font-weight: 900;
+  text-align: center;
+}
+
+#tetrisStageArea .tetris-summary-sub {
+  display: flex;
+  justify-content: flex-end;
+  font-size: 0.54rem;
+  color: var(--text-muted);
+  margin: -1px 0 2px;
+  padding: 0 7px 0 0;
+  letter-spacing: 0.01em;
+  font-weight: 700;
+}
+
+#tetrisStageArea .tetris-summary-sub-cols .stat-real,
+#tetrisStageArea .tetris-summary-sub-cols .stat-assist {
+  color: rgba(226, 232, 240, 0.85);
+  opacity: 1;
+  font-weight: 700;
+}
+
+#tetrisStageArea .tetris-stat-row.s1 .tetris-stat-val { color: #e2e8f0; }
+#tetrisStageArea .tetris-stat-row.s2 .tetris-stat-val { color: #4ade80; }
+#tetrisStageArea .tetris-stat-row.s3 .tetris-stat-val { color: #facc15; }
+#tetrisStageArea .tetris-stat-row.s4 .tetris-stat-val { color: #f97316; }
+#tetrisStageArea .tetris-stat-row.s5 .tetris-stat-val { color: #ef4444; }
+#tetrisStageArea .tetris-stat-row.s6 .tetris-stat-val { color: #a855f7; }
+#tetrisStageArea .tetris-stat-row.s7 .tetris-stat-val { color: #ec4899; }
+#tetrisStageArea .tetris-stat-row.s8 .tetris-stat-val { color: #2dd4bf; text-shadow: 0 0 8px rgba(45, 212, 191, 0.5); }
+#tetrisStageArea .tetris-stat-row.s9 .tetris-stat-val { color: #38bdf8; text-shadow: 0 0 8px rgba(56, 189, 248, 0.55); }
+
+/* ---- Left-panel controls with crisp SVG icons ---- */
+#tetrisStageArea .tetris-dpad-grid {
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: 1fr 1fr;
+  gap: 4px;
+  width: 100%;
+  min-height: 0;
+}
+
+#tetrisStageArea .tetris-dpad-grid .ctrl-btn.rot-btn {
+  grid-column: 2;
+  background: rgba(129, 140, 248, 0.18);
+  border-color: rgba(165, 180, 252, 0.45);
+  color: #e0e7ff;
+}
+
+#tetrisStageArea .tetris-dpad-grid .ctrl-btn.left-btn { grid-column: 1; grid-row: 2; }
+#tetrisStageArea .tetris-dpad-grid .ctrl-btn.down-btn { grid-column: 2; grid-row: 2; }
+#tetrisStageArea .tetris-dpad-grid .ctrl-btn.right-btn { grid-column: 3; grid-row: 2; }
+
+#tetrisStageArea .tetris-fast-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+  width: 100%;
+}
+
+#tetrisStageArea .ctrl-btn {
+  background: var(--btn-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 7px;
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 4px;
+  min-width: 0;
+  width: 100%;
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  transition: background 0.12s ease, transform 0.08s ease, box-shadow 0.12s ease;
+}
+
+#tetrisStageArea .ctrl-btn:hover {
+  background: var(--btn-hover);
+  box-shadow: 0 0 10px var(--canvas-glow);
+}
+
+#tetrisStageArea .ctrl-btn:active {
+  transform: scale(0.95);
+}
+
+#tetrisStageArea .ctrl-btn svg {
+  width: 22px;
+  height: 22px;
+  display: block;
+}
+
+#tetrisStageArea .tetris-dpad-grid .ctrl-btn svg {
+  width: clamp(30px, 50%, 50px);
+  height: clamp(30px, 50%, 50px);
+  stroke-width: 2.4;
+}
+
+#tetrisStageArea .ctrl-btn.fast-xl {
+  height: 42px;
+  padding: 0 4px;
+}
+
+#tetrisStageArea .ctrl-btn.fast-xl svg {
+  width: 34px;
+  height: 34px;
+  stroke-width: 2.4;
+}
+
+#tetrisStageArea .ctrl-btn.drop-xl {
+  background: var(--drop-grad);
+  color: var(--drop-fg);
+  border-color: transparent;
+  height: 44px;
+  padding: 0 6px;
+  font-weight: 900;
+  box-shadow: 0 4px 14px var(--canvas-glow);
+}
+
+#tetrisStageArea .ctrl-btn.drop-xl svg {
+  width: 34px;
+  height: 34px;
+  stroke-width: 2.5;
+}
+
+/* ---- Stage & Canvas ---- */
+#tetrisStageArea .tetris-stage-wrap {
+  position: relative;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+#tetrisStageArea #tetrisCanvas {
+  height: 100%;
+  max-height: 100%;
+  width: auto;
+  max-width: 100%;
+  background: var(--canvas-bg);
+  border: 2px solid var(--accent);
+  border-radius: 10px;
+  box-shadow: 0 0 28px var(--canvas-glow);
+  touch-action: none;
+  transition: transform 0.12s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+#tetrisStageArea #tetrisCanvas.shake {
+  animation: boardShake 0.28s ease-in-out;
+}
+
+@keyframes boardShake {
+  0%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(-4px, 2px); }
+  40% { transform: translate(4px, -2px); }
+  60% { transform: translate(-3px, 1px); }
+  80% { transform: translate(3px, -1px); }
+}
+
+/* Banner flotante de combos */
+#tetrisStageArea .combo-banner {
+  position: absolute;
+  top: 42%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0.7);
+  pointer-events: none;
+  z-index: 40;
+  text-align: center;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  padding: 8px 18px;
+  border-radius: 12px;
+  background: rgba(9, 13, 22, 0.88);
+  border: 2px solid currentColor;
+  box-shadow: 0 0 28px currentColor, 0 8px 24px rgba(0, 0, 0, 0.65);
+  text-shadow: 0 0 12px currentColor;
+  opacity: 0;
+  animation: comboPop 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+#tetrisStageArea .combo-banner .combo-sub {
+  display: block;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  opacity: 0.9;
+  margin-top: 2px;
+}
+
+@keyframes comboPop {
+  0%   { opacity: 0; transform: translate(-50%, -35%) scale(0.5); }
+  18%  { opacity: 1; transform: translate(-50%, -50%) scale(1.12); }
+  35%  { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  80%  { opacity: 1; transform: translate(-50%, -60%) scale(1.02); }
+  100% { opacity: 0; transform: translate(-50%, -78%) scale(0.9); }
+}
+
+/* Overlay de pausa */
+#tetrisStageArea .pause-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(9, 13, 22, 0.78);
+  backdrop-filter: blur(4px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  z-index: 45;
+  color: var(--text-main);
+  font-weight: 800;
+  font-size: 1.4rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border-radius: 10px;
+}
+
+#tetrisStageArea .pause-overlay.hidden,
+#tetrisStageArea .hidden {
+  display: none !important;
+}
+
+#tetrisStageArea .pause-overlay button.primary {
+  background: var(--drop-grad);
+  color: var(--drop-fg);
+  border: none;
+  border-radius: 8px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+@media (max-width: 600px) {
+  #tetrisStageArea .tetris-next-panel {
+    width: 128px;
+    min-width: 118px;
+    padding: 8px 4px;
+    gap: 4px;
+  }
+  #tetrisStageArea .tetris-stat-row {
+    font-size: 0.64rem;
+    padding: 2px 4px;
+  }
+  #tetrisStageArea .tetris-kpi-val {
+    font-size: 0.82rem;
+  }
+  #tetrisStageArea .ctrl-btn {
+    padding: 7px 2px;
+  }
+  #tetrisStageArea .ctrl-btn svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+/* ---- Right Sidebar: Credits Balance + Purchasable Skills Shop ---- */
+#tetrisStageArea .tetris-shop-panel {
+  width: 212px;
+  min-width: 186px;
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+#tetrisStageArea .tetris-coins-card {
+  background: linear-gradient(145deg, rgba(251, 191, 36, 0.16), var(--panel-bg));
+  border: 1.5px solid rgba(251, 191, 36, 0.5);
+  border-radius: 10px;
+  padding: 8px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+  flex: 0 0 auto;
+}
+
+#tetrisStageArea .tetris-coins-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+#tetrisStageArea .tetris-coins-inline {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+#tetrisStageArea .tetris-coins-label {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  font-weight: 800;
+}
+
+#tetrisStageArea .tetris-coins-val {
+  font-size: 1.08rem;
+  font-weight: 900;
+  color: #f59e0b;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+#tetrisStageArea .tetris-streak-pill {
+  font-size: 0.62rem;
+  font-weight: 800;
+  color: #fde68a;
+  background: rgba(245, 158, 11, 0.25);
+  border: 1px solid rgba(251, 191, 36, 0.5);
+  border-radius: 999px;
+  padding: 1px 6px;
+  display: none;
+}
+
+#tetrisStageArea .tetris-streak-pill.show {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+#tetrisStageArea .tetris-buffs-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+
+#tetrisStageArea .tetris-buff-badge {
+  font-size: 0.6rem;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.18);
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  color: var(--text-main);
+  white-space: nowrap;
+}
+
+#tetrisStageArea .tetris-shop-list-wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  background: var(--panel-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  padding: 7px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  overflow: hidden;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+}
+
+#tetrisStageArea .tetris-shop-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-right: 2px;
+}
+
+#tetrisStageArea .tetris-shop-list::-webkit-scrollbar {
+  width: 5px;
+}
+#tetrisStageArea .tetris-shop-list::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.35);
+  border-radius: 999px;
+}
+
+#tetrisStageArea .tetris-skill-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 5px 7px;
+  border-radius: 7px;
+  background: var(--card-bg);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  color: var(--text-main);
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: left;
+  transition: transform 0.08s ease, border-color 0.14s ease, background 0.14s ease, opacity 0.14s ease;
+}
+
+#tetrisStageArea .tetris-skill-btn.affordable {
+  border-color: rgba(251, 191, 36, 0.55);
+  box-shadow: 0 0 8px rgba(251, 191, 36, 0.16);
+}
+
+#tetrisStageArea .tetris-skill-btn.affordable:hover {
+  background: var(--btn-hover);
+  border-color: #fbbf24;
+  transform: translateX(-1px);
+}
+
+#tetrisStageArea .tetris-skill-btn.active-skill {
+  border-color: #38bdf8;
+  background: rgba(56, 189, 248, 0.22);
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.45);
+}
+
+#tetrisStageArea .tetris-skill-btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+#tetrisStageArea .tetris-skill-left {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#tetrisStageArea .tetris-skill-ico {
+  width: 17px;
+  text-align: center;
+  flex: 0 0 17px;
+  font-size: 0.85rem;
+}
+
+#tetrisStageArea .tetris-skill-cost {
+  font-size: 0.67rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.18);
+  color: #f59e0b;
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+
+#tetrisStageArea .tetris-skill-btn.affordable .tetris-skill-cost {
+  background: rgba(245, 158, 11, 0.28);
+  color: #fbbf24;
+}
+
+/* ---- Ultra-Compact Icon-Only Shop Grid (opens popup on click) ---- */
+#tetrisStageArea .tetris-shop-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+  align-content: start;
+}
+
+#tetrisStageArea .tetris-group-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 8px 4px;
+  border-radius: 9px;
+  background: var(--card-bg);
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  color: var(--text-main);
+  cursor: pointer;
+  transition: transform 0.08s ease, border-color 0.14s ease, background 0.14s ease, opacity 0.14s ease;
+}
+
+#tetrisStageArea .tetris-group-tile .tile-ico {
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
+#tetrisStageArea .tetris-group-tile .tile-cost {
+  font-size: 0.68rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  color: #f59e0b;
+  line-height: 1;
+}
+
+#tetrisStageArea .tetris-group-tile.affordable {
+  border-color: rgba(251, 191, 36, 0.62);
+  background: rgba(245, 158, 11, 0.14);
+  box-shadow: 0 0 8px rgba(251, 191, 36, 0.18);
+}
+
+#tetrisStageArea .tetris-group-tile.affordable:hover {
+  border-color: #fbbf24;
+  background: rgba(245, 158, 11, 0.26);
+  transform: translateY(-1px);
+}
+
+#tetrisStageArea .tetris-group-tile.affordable .tile-cost {
+  color: #fbbf24;
+}
+
+#tetrisStageArea .tetris-group-tile:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+#tetrisStageArea .tetris-aim-banner {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 42;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(9, 13, 22, 0.92);
+  border: 1.5px solid #38bdf8;
+  color: #f8fafc;
+  font-size: 0.76rem;
+  font-weight: 800;
+  white-space: nowrap;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+}
+
+#tetrisStageArea .tetris-aim-banner button {
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(251, 113, 133, 0.6);
+  background: rgba(244, 63, 94, 0.25);
+  color: #fecdd3;
+  font-size: 0.7rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+#tetrisStageArea .tetris-picker-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(9, 13, 22, 0.88);
+  backdrop-filter: blur(5px);
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 10px;
+  box-sizing: border-box;
+}
+
+#tetrisStageArea .tetris-picker-overlay h4 {
+  color: #fde68a;
+  font-size: 0.95rem;
+  text-align: center;
+  margin: 0;
+}
+
+#tetrisStageArea .tetris-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(54px, 1fr));
+  gap: 6px;
+  width: 100%;
+  max-height: 75%;
+  overflow-y: auto;
+  padding: 4px;
+}
+
+#tetrisStageArea .tetris-picker-item {
+  background: rgba(15, 23, 42, 0.95);
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  border-radius: 8px;
+  padding: 6px 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  min-height: 48px;
+}
+
+#tetrisStageArea .tetris-picker-item:hover {
+  border-color: #fbbf24;
+  background: rgba(251, 191, 36, 0.16);
+}
+
+#tetrisStageArea .tetris-picker-cancel {
+  padding: 6px 14px;
+  border-radius: 8px;
+  border: 1px solid rgba(251, 113, 133, 0.6);
+  background: rgba(244, 63, 94, 0.25);
+  color: #fecdd3;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+@media (max-width: 780px) {
+  #tetrisStageArea .tetris-shop-panel {
+    width: 146px;
+    min-width: 132px;
+  }
+  #tetrisStageArea .tetris-skill-btn {
+    font-size: 0.65rem;
+    padding: 4px 5px;
+  }
+}
+
+/* ---- Secret Codes Card (below Skills Shop, toggled via Hints -> Codes) ---- */
+#tetrisStageArea .tetris-codes-card {
+  background: var(--panel-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+  padding: 6px 7px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
+}
+
+#tetrisStageArea .tetris-code-item {
+  background: var(--card-bg);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 7px;
+  padding: 4px 5px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.62rem;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+#tetrisStageArea .tetris-code-item:not(.used):hover {
+  border-color: var(--accent);
+  background: rgba(56, 189, 248, 0.14);
+}
+
+#tetrisStageArea .tetris-code-item.used {
+  border-color: rgba(74, 222, 128, 0.55);
+  background: rgba(22, 101, 52, 0.18);
+}
+
+#tetrisStageArea .tetris-code-name {
+  font-weight: 800;
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+#tetrisStageArea .tetris-code-seq {
+  color: #fde68a;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  word-break: break-word;
+}
+
+/* ---- Credits Gain Animation (rolling counter + pulse + floating badge) ---- */
+#tetrisStageArea .tetris-coins-card.coins-pop {
+  border-color: #fde047;
+  box-shadow: 0 0 22px rgba(250, 204, 21, 0.72), inset 0 0 12px rgba(250, 204, 21, 0.22);
+  transform: scale(1.04);
+  transition: transform 0.22s ease, box-shadow 0.28s ease, border-color 0.22s ease;
+}
+
+.tt-coin-float {
+  position: fixed;
+  z-index: 9999;
+  pointer-events: none;
+  font-size: 1.05rem;
+  font-weight: 900;
+  color: #fde047;
+  text-shadow: 0 0 12px rgba(250, 204, 21, 0.9), 0 2px 6px rgba(0, 0, 0, 0.85);
+  white-space: nowrap;
+  animation: ttCoinFloat 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.tt-coin-fly {
+  position: fixed;
+  z-index: 9998;
+  pointer-events: none;
+  font-size: 1.15rem;
+  filter: drop-shadow(0 0 6px rgba(250, 204, 21, 0.9));
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.65s ease;
+}
+
+@keyframes ttCoinFloat {
+  0%   { opacity: 0; transform: translate(-50%, 0) scale(0.75); }
+  18%  { opacity: 1; transform: translate(-50%, -10px) scale(1.18); }
+  75%  { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -44px) scale(0.95); }
+}
+
+/* ---- Super Tetris Star Burst Celebration ---- */
+#tetrisStageArea .tetris-group-tile.auto-bought {
+  border-color: #fde047 !important;
+  background: rgba(250, 204, 21, 0.28) !important;
+  box-shadow: 0 0 18px rgba(250, 204, 21, 0.85) !important;
+  transform: scale(1.08);
+  transition: transform 0.18s ease, box-shadow 0.25s ease, background 0.25s ease;
+}
+#tetrisStageArea .tt-star-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 45;
+}
+
+#tetrisStageArea .tt-star-particle {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  font-size: 1.4rem;
+  line-height: 1;
+  filter: drop-shadow(0 0 8px rgba(250, 204, 21, 0.95));
+  will-change: transform, opacity;
+  animation: ttStarBurst var(--dur, 1.3s) cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes ttStarBurst {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.2) rotate(0deg);
+  }
+  15% {
+    opacity: 1;
+    transform: translate(calc(-50% + var(--tx, 0px) * 0.25), calc(-50% + var(--ty, 0px) * 0.25)) scale(1.25) rotate(calc(var(--rot, 180deg) * 0.25));
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--tx, 0px)), calc(-50% + var(--ty, 0px))) scale(0.35) rotate(var(--rot, 360deg));
+  }
+}
