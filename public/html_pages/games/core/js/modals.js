@@ -234,6 +234,48 @@
         wScrSel.value = App.state.isWelcomeModalOpen ? 'random' : (tDiffSel.value || 'random');
       }
       return;
+    } else if (effectiveGame === 'rummy') {
+      if (wModeBox) wModeBox.style.display = '';
+      if (wModeSel) {
+        wModeSel.innerHTML = [
+          `<option value="random">${isEs ? '❓ Al azar' : '❓ Random'}</option>`,
+          `<option value="rummy-classic">${isEs ? '🃏 Clásico' : '🃏 Classic'}</option>`,
+          `<option value="rummy-500">🃏 Rummy 500</option>`
+        ].join('');
+        const rmSel = qs('rummyModeSelect');
+        wModeSel.value = App.state.isWelcomeModalOpen ? 'random' : ((rmSel && rmSel.value) || 'random');
+      }
+      if (wThemeBox) wThemeBox.style.display = '';
+      if (wThemeSel) {
+        wThemeSel.innerHTML = [
+          `<option value="random">${isEs ? '❓ Al azar' : '❓ Random'}</option>`,
+          `<option value="alt">${isEs ? '🎨 Alterno (4 col.)' : '🎨 Alternate (4-color)'}</option>`,
+          `<option value="classic">${isEs ? '🃏 Clásico' : '🃏 Classic'}</option>`,
+          `<option value="royal">👑 Royal Fantasy</option>`,
+          `<option value="animals">${isEs ? '🐾 Animales' : '🐾 Animals'}</option>`,
+          `<option value="fruits">${isEs ? '🍓 Frutas' : '🍓 Fruits'}</option>`
+        ].join('');
+        delete wThemeSel.dataset.isTetrisThemes;
+        delete wThemeSel.dataset.isSlidingThemes;
+        wThemeSel.dataset.isRummyThemes = '1';
+        wThemeSel.value = App.state.isWelcomeModalOpen ? 'random' : 'alt';
+      }
+      const wScrSel = qs('winScrambleSelect');
+      if (wScrSel) {
+        wScrSel.innerHTML = [
+          `<option value="random">${isEs ? '❓ Al azar' : '❓ Random'}</option>`,
+          `<option value="1">${isEs ? '1 — Muy fácil' : '1 — Very Easy'}</option>`,
+          `<option value="2">${isEs ? '2 — Fácil' : '2 — Easy'}</option>`,
+          `<option value="3">${isEs ? '3 — Intermedio' : '3 — Medium'}</option>`,
+          `<option value="4">${isEs ? '4 — Difícil (2 IAs)' : '4 — Hard (2 AIs)'}</option>`,
+          `<option value="5">${isEs ? '5 — Extremo (3 IAs)' : '5 — Extreme (3 AIs)'}</option>`
+        ].join('');
+        wScrSel.value = App.state.isWelcomeModalOpen ? 'random' : '3';
+      }
+      return;
+    } else if (['domino', 'rayas', 'chess'].includes(effectiveGame)) {
+      if (wModeBox) wModeBox.style.display = 'none';
+      if (wThemeBox) wThemeBox.style.display = 'none';
     } else if (effectiveGame === 'sudoku') {
       if (wModeBox) wModeBox.style.display = '';
       if (sudokuModeSel) {
@@ -376,7 +418,7 @@
     App.state.isWelcomeModalOpen = true;
     const isEs = getLang() === 'es';
     const active = App.state.activeGame || 'rubik';
-    const resolvedGame = forceGame || (['rubik', 'sudoku', 'sliding', 'solitaire', 'poker', 'nanograms', 'tetris'].includes(active) ? active : 'rubik');
+    const resolvedGame = forceGame || (['rubik', 'sudoku', 'sliding', 'solitaire', 'poker', 'nanograms', 'rummy', 'tetris', 'domino', 'rayas', 'chess'].includes(active) ? active : 'rubik');
 
     resetSelectorsToRandomForSetup(resolvedGame);
 

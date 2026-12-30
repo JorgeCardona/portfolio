@@ -41,7 +41,8 @@
         'sudokuModeSelect',
         'btnSudokuRadar',
         'btnToggleTileCounts',
-        'btnSudokuUndo'
+        'btnSudokuUndo',
+        'btnSudokuControls'
       ],
       validationPills: [
         'valSudokuRegions',
@@ -56,14 +57,15 @@
       labelKey: 'sliding',
       defaultMode: '4',
       modes: ['random', '2', '3', '4', '5', '6', '7'],
-      supportsSaveCode: false,
+      supportsSaveCode: true,
       styleHref: './modules/sliding/styles.css',
       topbarControls: [
         'slidingModeSelect',
         'btnSlidingGuide',
         'btnSlidingNumbers',
         'btnSlidingArrows',
-        'btnSlidingUndo'
+        'btnSlidingUndo',
+        'btnSlidingControls'
       ],
       validationPills: ['valSlidingMoves', 'valSlidingCorrect']
     },
@@ -114,10 +116,21 @@
       labelKey: 'nanograms',
       defaultMode: '5',
       modes: ['random', '5', '10', '15'],
-      supportsSaveCode: false,
+      supportsSaveCode: true,
       styleHref: './modules/nanograms/styles.css',
       topbarControls: ['nanogramsModeSelect', 'btnNanoUndo'],
       validationPills: ['valNanoRemaining', 'valNanoLives']
+    },
+    {
+      id: 'rummy',
+      icon: '🃏',
+      labelKey: 'rummy',
+      defaultMode: 'rummy-classic',
+      modes: ['rummy-classic', 'rummy-500'],
+      supportsSaveCode: true,
+      styleHref: './modules/rummy/styles.css',
+      topbarControls: ['rummyModeSelect', 'rummyDiffSelect', 'btnRummyUndo', 'btnRummyHighlight', 'btnRummyControls'],
+      validationPills: []
     },
     {
       id: 'tetris',
@@ -136,8 +149,45 @@
         'btnTetrisNextHint',
         'btnTetrisGhost',
         'btnTetrisAidCredits',
-        'btnTetrisCodesHint'
+        'btnTetrisCodesHint',
+        'btnTetrisSfx',
+        'sfxVolumeGroup',
+        'btnTetrisLeftPanel',
+        'btnTetrisShopPanel'
       ],
+      validationPills: []
+    },
+    {
+      id: 'domino',
+      icon: '🁣',
+      labelKey: 'domino',
+      defaultMode: 'classic6',
+      modes: ['classic6', 'double9', 'tri5', 'tri6', 'tri7'],
+      supportsSaveCode: true,
+      styleHref: './modules/domino/styles.css',
+      topbarControls: [],
+      validationPills: []
+    },
+    {
+      id: 'rayas',
+      icon: '⭕',
+      labelKey: 'rayas',
+      defaultMode: '4',
+      modes: ['3', '4', '5'],
+      supportsSaveCode: true,
+      styleHref: './modules/rayas/styles.css',
+      topbarControls: [],
+      validationPills: []
+    },
+    {
+      id: 'chess',
+      icon: '♛',
+      labelKey: 'chess',
+      defaultMode: 'classic',
+      modes: ['classic'],
+      supportsSaveCode: true,
+      styleHref: './modules/chess/styles.css',
+      topbarControls: [],
       validationPills: []
     }
   ];

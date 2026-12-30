@@ -1,0 +1,810 @@
+/* ============================================================================
+   GamesApp — Rummy Module Styles (1:1 port of original Rummy Clásico / 500)
+   ============================================================================ */
+#rummyStageArea {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  overflow: hidden;
+  --rm-accent: #38bdf8;
+  --rm-border: rgba(148, 163, 184, 0.28);
+  --rm-panel-alt: #1e293b;
+  --rm-text: #f1f5f9;
+}
+
+#rummyStageArea .rumi-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  background: radial-gradient(circle at top, #1b3b2f 0%, #0b1c16 75%);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 8px 12px;
+  gap: 7px;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+#rummyStageArea .rumi-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+#rummyStageArea .rumi-topbar-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+#rummyStageArea .rumi-select,
+#rummyStageArea .rumi-top-btn {
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  background: rgba(15, 23, 42, 0.92);
+  color: #e2e8f0;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  border-radius: 8px;
+  padding: 5px 10px;
+  cursor: pointer;
+  outline: none;
+  transition: all 0.14s ease;
+}
+
+#rummyStageArea .rumi-select:hover,
+#rummyStageArea .rumi-top-btn:hover {
+  border-color: var(--rm-accent);
+  background: #1e293b;
+}
+
+#rummyStageArea .rumi-top-btn.primary {
+  background: linear-gradient(135deg, #0284c7, #38bdf8);
+  border-color: transparent;
+  color: #062134;
+}
+
+#rummyStageArea .rumi-top-btn.primary:hover {
+  background: linear-gradient(135deg, #0369a1, #0ea5e9);
+  color: #ffffff;
+}
+
+#rummyStageArea .rumi-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: rgba(15, 23, 42, 0.92);
+  border: 1px solid rgba(34, 197, 94, 0.35);
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #e2e8f0;
+}
+
+#rummyStageArea .rumi-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #22c55e;
+  box-shadow: 0 0 8px rgba(34, 197, 94, 0.85);
+}
+
+#rummyStageArea .rumi-status-dot.thinking {
+  background: #facc15;
+  box-shadow: 0 0 8px rgba(250, 204, 21, 0.85);
+}
+
+#rummyStageArea .rumi-status-dot.check {
+  background: #38bdf8;
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.85);
+}
+
+#rummyStageArea .rumi-ai-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+#rummyStageArea .rumi-ai-chip {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #e2e8f0;
+  background: rgba(15, 23, 42, 0.75);
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  border-radius: 999px;
+  padding: 3px 10px;
+}
+
+#rummyStageArea .rumi-ai-chip.active {
+  border-color: #38bdf8;
+  color: #7dd3fc;
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.35);
+}
+
+#rummyStageArea .rumi-bar {
+  background: rgba(15, 23, 42, 0.92);
+  border: 1px solid var(--rm-border);
+  border-radius: 10px;
+  padding: 6px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+#rummyStageArea .rumi-label {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--rm-accent);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+#rummyStageArea .rumi-hand {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  overflow: hidden;
+  padding: 6px 6px 4px;
+  min-height: 132px;
+  flex-wrap: nowrap;
+  width: 100%;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+#rummyStageArea .rumi-hand .rumi-card {
+  margin-left: var(--hand-overlap, 6px);
+}
+
+#rummyStageArea .rumi-hand .rumi-card:first-child {
+  margin-left: 0;
+}
+
+#rummyStageArea .rumi-table {
+  flex: 1 1 auto;
+  min-height: 0;
+  background: radial-gradient(circle at center, #14532d 0%, #052e16 100%);
+  border: 2px solid rgba(56, 189, 248, 0.28);
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+
+#rummyStageArea .rumi-piles {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+#rummyStageArea .rumi-pile-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+#rummyStageArea .rumi-pile-label {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #cbd5e1;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+#rummyStageArea .rumi-card {
+  width: 83px;
+  height: 122px;
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  border: 2.5px solid #cbd5e1;
+  border-radius: 10px;
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.48);
+  display: block;
+  font-weight: 900;
+  cursor: pointer;
+  user-select: none;
+  flex-shrink: 0;
+  transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+  position: relative;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+#rummyStageArea .rumi-card.back {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 101px;
+  height: 146px;
+  background: linear-gradient(135deg, #1d4ed8, #0f172a);
+  border-color: #60a5fa;
+  color: #bfdbfe;
+  font-size: 2rem;
+}
+
+#rummyStageArea .rumi-corner {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  line-height: 0.95;
+  z-index: 2;
+}
+
+#rummyStageArea .rumi-corner.top-left {
+  top: 3px;
+  left: 4px;
+}
+
+#rummyStageArea .rumi-corner.bottom-right {
+  bottom: 3px;
+  right: 4px;
+  transform: rotate(180deg);
+}
+
+#rummyStageArea .rumi-corner-rank {
+  font-size: 1.55rem;
+  font-weight: 900;
+  letter-spacing: -0.04em;
+}
+
+#rummyStageArea .rumi-corner-suit {
+  font-size: 1.35rem;
+}
+
+#rummyStageArea .rumi-center-pip {
+  position: absolute;
+  top: 26px;
+  bottom: 26px;
+  left: 4px;
+  right: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 3.1rem;
+  line-height: 1;
+  pointer-events: none;
+  z-index: 1;
+}
+
+#rummyStageArea .rumi-center-pip .emoji-center {
+  font-size: 2.55rem;
+  line-height: 1;
+}
+
+#rummyStageArea .rumi-card.small .rumi-center-pip .emoji-center {
+  font-size: 3.15rem;
+}
+
+#rummyStageArea .rumi-center-pip svg {
+  width: 88%;
+  height: 88%;
+  max-width: 72px;
+  max-height: 76px;
+  display: block;
+}
+
+#rummyStageArea .rumi-card.small .rumi-center-pip svg {
+  max-width: 86px;
+  max-height: 92px;
+}
+
+#rummyStageArea .rumi-wrap.rumi-theme-royal .rumi-card:not(.back) {
+  background: linear-gradient(180deg, #fffdf5 0%, #f5ebd6 100%);
+  border-color: #d4af37;
+}
+
+#rummyStageArea .rumi-wrap.rumi-theme-animals .rumi-card:not(.back) {
+  background: linear-gradient(180deg, #f8fafc 0%, #e0f2fe 100%);
+  border-color: #38bdf8;
+}
+
+#rummyStageArea .rumi-wrap.rumi-theme-fruits .rumi-card:not(.back) {
+  background: linear-gradient(180deg, #fefce8 0%, #dcfce7 100%);
+  border-color: #4ade80;
+}
+
+#rummyStageArea .rumi-card.small {
+  width: 101px;
+  height: 146px;
+  border-radius: 11px;
+}
+
+#rummyStageArea .rumi-card.small .rumi-corner.top-left { top: 4px; left: 5px; }
+#rummyStageArea .rumi-card.small .rumi-corner.bottom-right { bottom: 4px; right: 5px; }
+#rummyStageArea .rumi-card.small .rumi-corner-rank { font-size: 1.85rem; }
+#rummyStageArea .rumi-card.small .rumi-corner-suit { font-size: 1.65rem; }
+#rummyStageArea .rumi-card.small .rumi-center-pip { top: 32px; bottom: 32px; left: 5px; right: 5px; font-size: 3.8rem; }
+
+#rummyStageArea .rumi-card.mini {
+  width: 30px;
+  height: 43px;
+  border-radius: 5px;
+  cursor: default;
+}
+
+#rummyStageArea .rumi-card.mini .rumi-corner { top: 2px; left: 2px; gap: 1px; }
+#rummyStageArea .rumi-card.mini .rumi-corner.bottom-right { bottom: 2px; right: 2px; }
+#rummyStageArea .rumi-card.mini .rumi-corner-rank { font-size: 0.9rem; }
+#rummyStageArea .rumi-card.mini .rumi-corner-suit { display: none; }
+#rummyStageArea .rumi-card.mini .rumi-center-pip { top: 12px; bottom: 12px; left: 3px; right: 3px; font-size: 1.35rem; }
+
+#rummyStageArea .rumi-card:hover:not(.back):not(.disabled) {
+  transform: translateY(-4px);
+  border-color: var(--rm-accent);
+}
+
+#rummyStageArea .rumi-card.playable {
+  border-color: #22c55e;
+  box-shadow: 0 0 0 2.5px rgba(34, 197, 94, 0.75), 0 4px 12px rgba(34, 197, 94, 0.35);
+  animation: rumiPlayablePulse 1.4s infinite ease-in-out;
+}
+
+#rummyStageArea .rumi-card.newly-drawn {
+  border-color: #ef4444;
+  box-shadow: 0 0 0 2.5px rgba(239, 68, 68, 0.75), 0 4px 12px rgba(239, 68, 68, 0.35);
+  animation: rumiNewPulse 1.4s infinite ease-in-out;
+}
+
+@keyframes rumiNewPulse {
+  0%, 100% { box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.55), 0 4px 10px rgba(239, 68, 68, 0.25); }
+  50% { box-shadow: 0 0 0 3.5px rgba(248, 113, 113, 0.92), 0 6px 15px rgba(239, 68, 68, 0.5); }
+}
+
+#rummyStageArea .rumi-card.newly-drawn.playable {
+  border-color: #ef4444;
+  box-shadow: 0 0 0 2.5px rgba(239, 68, 68, 0.88), 0 0 0 6px rgba(34, 197, 94, 0.82), 0 6px 15px rgba(34, 197, 94, 0.45);
+  animation: rumiDualPulse 1.4s infinite ease-in-out;
+}
+
+@keyframes rumiDualPulse {
+  0%, 100% { box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.78), 0 0 0 5px rgba(34, 197, 94, 0.58), 0 4px 11px rgba(34, 197, 94, 0.3); }
+  50% { box-shadow: 0 0 0 3.5px rgba(248, 113, 113, 0.98), 0 0 0 7.5px rgba(74, 222, 128, 0.92), 0 7px 17px rgba(34, 197, 94, 0.58); }
+}
+
+#rummyStageArea .rumi-card.playable.selected {
+  border-color: #facc15;
+  box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.8), 0 8px 16px rgba(0, 0, 0, 0.55);
+  animation: none;
+}
+
+@keyframes rumiPlayablePulse {
+  0%, 100% { box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.55), 0 4px 10px rgba(34, 197, 94, 0.25); }
+  50% { box-shadow: 0 0 0 3.5px rgba(74, 222, 128, 0.92), 0 6px 15px rgba(34, 197, 94, 0.5); }
+}
+
+#rummyStageArea .rumi-card.selected {
+  transform: translateY(-8px);
+  border-color: #facc15;
+  box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.6), 0 8px 16px rgba(0, 0, 0, 0.5);
+}
+
+#rummyStageArea .rumi-card.red { color: #dc2626; }
+#rummyStageArea .rumi-card.black { color: #0f172a; }
+#rummyStageArea .rumi-wrap.rumi-theme-alt .rumi-card.suit-H { color: #dc2626; }
+#rummyStageArea .rumi-wrap.rumi-theme-alt .rumi-card.suit-S { color: #9333ea; }
+#rummyStageArea .rumi-wrap.rumi-theme-alt .rumi-card.suit-D { color: #2563eb; }
+#rummyStageArea .rumi-wrap.rumi-theme-alt .rumi-card.suit-C { color: #16a34a; }
+
+#rummyStageArea .rumi-melds-area {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 6px;
+  justify-content: center;
+  align-items: center;
+  min-height: 70px;
+  width: 100%;
+  overflow: hidden;
+}
+
+#rummyStageArea .rumi-meld-group {
+  background: rgba(15, 23, 42, 0.45);
+  border: 1px dashed rgba(250, 204, 21, 0.45);
+  border-radius: 10px;
+  padding: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+#rummyStageArea .rumi-meld-group.can-layoff {
+  border: 2.5px solid #22c55e;
+  background: rgba(34, 197, 94, 0.18);
+  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.42), 0 0 18px rgba(34, 197, 94, 0.55);
+  cursor: pointer;
+}
+
+#rummyStageArea .rumi-meld-group.can-layoff:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 0 0 3.5px rgba(74, 222, 128, 0.85), 0 0 22px rgba(34, 197, 94, 0.75);
+}
+
+#rummyStageArea .rumi-meld-group .rumi-card.small {
+  margin-left: var(--meld-overlap, 6px);
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.48);
+  border-color: #94a3b8;
+}
+
+#rummyStageArea .rumi-meld-group .rumi-card.small:first-child {
+  margin-left: 0;
+}
+
+#rummyStageArea .rumi-meld-group .rumi-card.small:hover {
+  transform: translateY(-6px);
+  z-index: 12;
+}
+
+#rummyStageArea .rumi-controls {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+
+#rummyStageArea .rumi-controls button {
+  font-family: inherit;
+  border: 1px solid var(--rm-border);
+  background: var(--rm-panel-alt);
+  color: var(--rm-text);
+  padding: 7px 11px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  border-radius: 8px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  transition: all 0.14s ease;
+}
+
+#rummyStageArea .rumi-controls button:hover:not(:disabled) {
+  background: #2c3747;
+  border-color: #4b5d75;
+  transform: translateY(-1px);
+}
+
+#rummyStageArea .rumi-controls button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+#rummyStageArea .rumi-controls button.primary {
+  background: linear-gradient(135deg, #0284c7, #38bdf8);
+  border-color: transparent;
+  color: #062134;
+}
+
+#rummyStageArea .rumi-controls button.primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #0369a1, #0ea5e9);
+  color: #fff;
+}
+
+#rummyStageArea .rumi-controls button.accent-win {
+  background: rgba(22, 163, 74, 0.22);
+  border-color: rgba(74, 222, 128, 0.55);
+  color: #86efac;
+}
+
+#rummyStageArea .rumi-controls button.accent-warn {
+  background: rgba(217, 119, 6, 0.22);
+  border-color: rgba(251, 191, 36, 0.55);
+  color: #fde68a;
+}
+
+#rummyStageArea .rumi-coach {
+  background: rgba(15, 23, 42, 0.92);
+  border: 1px solid rgba(34, 197, 94, 0.45);
+  border-radius: 7px;
+  padding: 5px 10px;
+  font-size: 0.72rem;
+  color: #bbf7d0;
+  line-height: 1.25;
+  flex-shrink: 0;
+}
+
+#rummyStageArea .rumi-discard-fan {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  overflow: hidden;
+  max-width: 100%;
+  padding: 4px 10px 4px 6px;
+}
+
+#rummyStageArea .rumi-discard-fan .rumi-card.small {
+  margin-left: var(--discard-overlap, 6px);
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.48);
+  border-color: #94a3b8;
+}
+
+#rummyStageArea .rumi-discard-fan .rumi-card.small:first-child {
+  margin-left: 0;
+}
+
+#rummyStageArea .rumi-discard-fan .rumi-card.small:last-child {
+  z-index: 8;
+}
+
+#rummyStageArea .rumi-discard-fan .rumi-card.small:hover {
+  transform: translateY(-6px);
+  z-index: 15;
+}
+
+#rummyStageArea .rumi-end-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(2, 6, 23, 0.78);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 30;
+  padding: 16px;
+}
+
+#rummyStageArea .rumi-end-box {
+  background: linear-gradient(160deg, #0f172a 0%, #111827 100%);
+  border: 2px solid #22c55e;
+  border-radius: 14px;
+  padding: 20px 24px;
+  max-width: 440px;
+  width: 100%;
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
+}
+
+#rummyStageArea .rumi-end-title {
+  font-size: 1.25rem;
+  font-weight: 900;
+  color: #4ade80;
+  margin-bottom: 8px;
+}
+
+#rummyStageArea .rumi-end-msg {
+  font-size: 0.9rem;
+  color: #e2e8f0;
+  margin-bottom: 16px;
+  line-height: 1.45;
+}
+
+/* ---- Inline Center Coach + Compact Left Controls beside Your Hand ---- */
+#rummyStageArea .rumi-topbar {
+  flex-wrap: nowrap;
+  gap: 10px;
+}
+
+#rummyStageArea .rumi-coach-inline {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: center;
+  font-size: 0.96rem;
+  font-weight: 900;
+  letter-spacing: 0.01em;
+  color: #ff6b6b;
+  text-shadow: 0 1px 10px rgba(255, 107, 107, 0.35);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 2px 10px;
+}
+
+#rummyStageArea .rumi-wrap.rumi-theme-classic .rumi-coach-inline {
+  color: #fb7185;
+  text-shadow: 0 1px 10px rgba(251, 113, 133, 0.35);
+}
+
+#rummyStageArea .rumi-wrap.rumi-theme-royal .rumi-coach-inline {
+  color: #fde047;
+  text-shadow: 0 1px 10px rgba(253, 224, 71, 0.35);
+}
+
+#rummyStageArea .rumi-wrap.rumi-theme-animals .rumi-coach-inline {
+  color: #38bdf8;
+  text-shadow: 0 1px 10px rgba(56, 189, 248, 0.35);
+}
+
+#rummyStageArea .rumi-wrap.rumi-theme-fruits .rumi-coach-inline {
+  color: #fb923c;
+  text-shadow: 0 1px 10px rgba(251, 146, 60, 0.35);
+}
+
+#rummyStageArea .rumi-bottom-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  flex-shrink: 0;
+  min-width: 0;
+}
+
+#rummyStageArea .rumi-controls-side {
+  flex: 0 0 112px;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 4px;
+  background: rgba(15, 23, 42, 0.92);
+  border: 1px solid var(--rm-border);
+  border-radius: 10px;
+  padding: 5px;
+  align-content: center;
+  box-sizing: border-box;
+}
+
+#rummyStageArea .rumi-controls-side button:last-child {
+  grid-column: auto;
+}
+
+#rummyStageArea .rumi-controls-side button {
+  font-family: inherit;
+  border: 1px solid var(--rm-border);
+  background: var(--rm-panel-alt);
+  color: var(--rm-text);
+  padding: 5px 4px;
+  font-size: 0.66rem;
+  font-weight: 700;
+  line-height: 1.15;
+  border-radius: 6px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: all 0.14s ease;
+}
+
+#rummyStageArea .rumi-controls-side button:hover:not(:disabled) {
+  background: #2c3747;
+  border-color: #4b5d75;
+  transform: translateY(-1px);
+}
+
+#rummyStageArea .rumi-controls-side button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+#rummyStageArea .rumi-controls-side button.primary {
+  background: linear-gradient(135deg, #0284c7, #38bdf8);
+  border-color: transparent;
+  color: #062134;
+}
+
+#rummyStageArea .rumi-controls-side button.accent-win {
+  background: rgba(22, 163, 74, 0.22);
+  border-color: rgba(74, 222, 128, 0.55);
+  color: #86efac;
+}
+
+#rummyStageArea .rumi-controls-side button.accent-warn {
+  background: rgba(217, 119, 6, 0.22);
+  border-color: rgba(251, 191, 36, 0.55);
+  color: #fde68a;
+}
+
+#rummyStageArea .rumi-hand-panel {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* ---- Turn Highlight: Red Deck & Orange Discard + Drag & Drop ---- */
+#rummyStageArea #rumiDeckBtn.rumi-draw-deck-active {
+  border-color: #ef4444 !important;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.85), 0 0 22px rgba(239, 68, 68, 0.72) !important;
+  animation: rumiDeckRedPulse 1.15s infinite ease-in-out;
+}
+
+@keyframes rumiDeckRedPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.72), 0 0 14px rgba(239, 68, 68, 0.45);
+    transform: translateY(0);
+  }
+  50% {
+    box-shadow: 0 0 0 4.5px rgba(248, 113, 113, 0.98), 0 0 28px rgba(239, 68, 68, 0.88);
+    transform: translateY(-2px);
+  }
+}
+
+#rummyStageArea #rumiDiscardSlot {
+  border-radius: 12px;
+  padding: 3px;
+  border: 2.5px solid transparent;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+}
+
+#rummyStageArea #rumiDiscardSlot.rumi-draw-discard-active {
+  border-color: #f97316;
+  background: rgba(249, 115, 22, 0.14);
+  box-shadow: 0 0 0 2.5px rgba(249, 115, 22, 0.65), 0 0 22px rgba(249, 115, 22, 0.55);
+  animation: rumiDiscardOrangePulse 1.15s infinite ease-in-out;
+}
+
+@keyframes rumiDiscardOrangePulse {
+  0%, 100% {
+    box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.55), 0 0 14px rgba(249, 115, 22, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 0 4px rgba(251, 146, 60, 0.95), 0 0 28px rgba(249, 115, 22, 0.8);
+  }
+}
+
+#rummyStageArea #rumiDeckBtn,
+#rummyStageArea #rumiDiscardSlot .rumi-card,
+#rummyStageArea #rumiPlayerHand .rumi-card {
+  touch-action: none;
+}
+
+#rummyStageArea .rumi-drop-hover {
+  outline: 3px dashed #facc15 !important;
+  outline-offset: 2px;
+  background: rgba(250, 204, 21, 0.16) !important;
+}
+
+.rumi-drag-ghost {
+  position: fixed;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%, -50%) scale(1.06) rotate(-2deg);
+  opacity: 0.94;
+  filter: drop-shadow(0 14px 26px rgba(0, 0, 0, 0.65));
+}
+
+/* ---- Center Turn Announcement Banner (1s fade pop like Tetris) ---- */
+#rummyStageArea .rumi-turn-banner {
+  position: absolute;
+  top: 48%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0.92);
+  pointer-events: none;
+  z-index: 25;
+  padding: 12px 26px;
+  border-radius: 14px;
+  font-size: 1.55rem;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  opacity: 0;
+  background: rgba(2, 6, 23, 0.88);
+  border: 2.5px solid #38bdf8;
+  color: #7dd3fc;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.6), 0 0 28px rgba(56, 189, 248, 0.55);
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+#rummyStageArea .rumi-turn-banner.show {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+#rummyStageArea .rumi-turn-banner.player {
+  border-color: #4ade80;
+  color: #fde047;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.6), 0 0 32px rgba(74, 222, 128, 0.6);
+}

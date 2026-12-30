@@ -75,7 +75,7 @@
     }
 
     const SOLITAIRE_THEME_CLASSES = [
-      'theme-classic', 'theme-pastel',
+      'theme-classic', 'theme-alt', 'theme-pastel',
       'theme-pastel-pink', 'theme-pastel-blue', 'theme-pastel-mint',
       'theme-pastel-lavender', 'theme-pastel-peach', 'theme-pastel-cream',
       'theme-royal', 'theme-animals', 'theme-fruits'
@@ -556,6 +556,7 @@
     const el = document.createElement('div');
     el.className = 'card' + (isRed(card.suit) ? ' red' : '') + (!card.faceUp ? ' back' : '');
     el.dataset.cardId = card.id;
+    el.dataset.suit = card.suit;
     for (let k in extraAttrs) el.dataset[k] = extraAttrs[k];
 
     if (state.selected && state.selected.cardId === card.id) el.classList.add('selected');
@@ -874,7 +875,12 @@
 
     let rotDeg = 0;
     let expectedKey = 'ArrowRight';
-    if (Math.abs(dx) >= Math.abs(dy)) {
+    const isFoundationMove = (h.action && (h.action.type === 'toFoundation' || h.action.to === 'foundation' || h.action.type === 'foundation'))
+      || (Array.isArray(h.targets) && h.targets.some(t => String(t).startsWith('slot-found-')));
+    if (isFoundationMove) {
+      rotDeg = -90;
+      expectedKey = 'ArrowUp';
+    } else if (Math.abs(dx) >= Math.abs(dy)) {
       if (dx >= 0) { rotDeg = 0; expectedKey = 'ArrowRight'; }
       else { rotDeg = 180; expectedKey = 'ArrowLeft'; }
     } else {
@@ -927,6 +933,9 @@
 
       col.forEach((card, rIdx) => {
         const cEl = makeCardEl(card);
+        if (state.selected && state.selected.zone === 'tableau' && state.selected.col === cIdx && rIdx >= state.selected.row) {
+          cEl.classList.add('selected');
+        }
         cEl.style.top = (rIdx * step) + 'px';
         cEl.style.zIndex = rIdx + 1;
         if (card.faceUp) {
@@ -1593,8 +1602,25 @@
     if (act.type === 'draw') {
       drawStock();
     } else if (act.type === 'move') {
-      state.selected = act.sel;
-      handleTargetClick(act.target);
+      const s = act.sel || {};
+      const t = act.target || {};
+      const selZone = s.zone || s.source;
+      const selRow = (s.row !== undefined) ? s.row : s.idx;
+      const selCard = s.card || (Array.isArray(s.cards) ? s.cards[0] : null);
+      state.selected = {
+        zone: selZone,
+        col: s.col,
+        row: selRow,
+        index: (s.index !== undefined) ? s.index : s.idx,
+        card: selCard,
+        cardId: s.cardId || (selCard ? selCard.id : undefined)
+      };
+      const tgtNorm = {
+        zone: t.zone || t.type,
+        col: t.col,
+        index: (t.index !== undefined) ? t.index : t.idx
+      };
+      handleTargetClick(tgtNorm);
     } else if (act.type === 'pyr') {
       handlePyramidClick(act.r, act.c);
     } else if (act.type === 'pyrWaste') {
@@ -2404,7 +2430,7 @@
         if (k === 'h') { e.preventDefault(); requestHintConfirm(); }
         else if (k === 'z') { e.preventDefault(); undoMove(); }
         else if (k === 'escape' && state.hint) { e.preventDefault(); clearHint(); render(); }
-        else if (state.hint && state.hint.expectedKey && e.key === state.hint.expectedKey) {
+        else if (state.hint && ((state.hint.expectedKey && e.key === state.hint.expectedKey) || e.key === 'Enter' || e.key === ' ')) {
           e.preventDefault();
           executeHintMove();
         }

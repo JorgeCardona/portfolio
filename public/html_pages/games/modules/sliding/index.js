@@ -263,6 +263,53 @@
       engine.initSlidingGame(Number(mPick) || null, tPick);
     }
 
+    function serializeState() {
+      return {
+        n: S.n,
+        board: S.board.slice(),
+        emptyIdx: S.emptyIdx,
+        initialBoard: S.initialBoard.slice(),
+        initialEmptyIdx: S.initialEmptyIdx,
+        initialInverseMoves: S.initialInverseMoves.slice(),
+        moveHistory: S.moveHistory.slice(),
+        solutionStack: S.solutionStack.slice(),
+        movesCount: S.movesCount,
+        completed: S.completed,
+        activeTheme: S.activeTheme,
+        themeMode: S.themeMode,
+        showNumbers: S.showNumbers,
+        showArrows: S.showArrows
+      };
+    }
+
+    function deserializeState(d) {
+      if (!d || !Array.isArray(d.board)) return;
+      engine.stopSlidingAutoSolve();
+      S.n = Number(d.n) || 4;
+      S.board = d.board.slice();
+      S.emptyIdx = Number(d.emptyIdx) || 0;
+      S.initialBoard = Array.isArray(d.initialBoard) ? d.initialBoard.slice() : S.board.slice();
+      S.initialEmptyIdx = Number(d.initialEmptyIdx) || S.emptyIdx;
+      S.initialInverseMoves = Array.isArray(d.initialInverseMoves) ? d.initialInverseMoves.slice() : [];
+      S.moveHistory = Array.isArray(d.moveHistory) ? d.moveHistory.slice() : [];
+      S.solutionStack = Array.isArray(d.solutionStack) ? d.solutionStack.slice() : [];
+      S.movesCount = Number(d.movesCount) || 0;
+      S.completed = Boolean(d.completed);
+      if (d.activeTheme) S.activeTheme = d.activeTheme;
+      if (d.themeMode) S.themeMode = d.themeMode;
+      S.showNumbers = Boolean(d.showNumbers);
+      S.showArrows = Boolean(d.showArrows);
+      S.assistTileIdx = -1;
+      const modeSel = qs('slidingModeSelect');
+      if (modeSel) modeSel.value = String(S.n);
+      slidingNS.populateSlidingThemeSelects(S);
+      renderer.updateSlidingToggleButtonLabels();
+      renderer.updateSlidingNumbersButtons();
+      renderer.renderSlidingGuide();
+      renderer.renderSlidingBoard();
+      renderer.updateSlidingValidationBar();
+    }
+
     const instance = {
       id: 'sliding',
       mount,
@@ -270,6 +317,8 @@
       startInitial: (opts) => startNew(opts),
       startNew,
       startRandom,
+      serializeState,
+      deserializeState,
       reset: () => startNew({}),
       resetCurrent: () => engine.resetSlidingCurrentGame(),
       undo: () => engine.undoSlidingMove(),

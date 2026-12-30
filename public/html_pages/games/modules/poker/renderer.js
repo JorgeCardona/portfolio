@@ -33,7 +33,7 @@
 
     const dataIdx = (typeof opts.idx === 'number') ? ` data-card-idx="${opts.idx}"` : '';
     return `
-      <div class="${classes.join(' ')}" data-card-id="${card.id}"${dataIdx}>
+      <div class="${classes.join(' ')}" data-card-id="${card.id}" data-suit="${card.suit}"${dataIdx}>
         <div class="pk-card-top">${card.rank}${card.suit}</div>
         <div class="pk-card-center">${centerHtml}</div>
         <div class="pk-card-bot">${card.rank}${card.suit}</div>

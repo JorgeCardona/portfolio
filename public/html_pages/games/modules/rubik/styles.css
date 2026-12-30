@@ -378,7 +378,12 @@
 
   #cvCenter, #cvLeft, #cvRight { cursor: pointer; touch-action: none; }
 
-.bottombar.hidden-controls {
+.bottombar.hidden-controls,
+#rubikPlayArea .bottombar.hidden-controls,
+#rubikPlayArea .stage .bottombar.hidden-controls,
+#rubikPlayArea .stage.rubik-layout--helpers-off .bottombar.hidden-controls,
+#rubikPlayArea .stage.helpers-off .bottombar.hidden-controls,
+#rubikPlayArea .stage.rubik-layout--helpers-on .bottombar.hidden-controls {
   display: none !important;
 }
 body[data-game="rubik"] #btnToggleControls,

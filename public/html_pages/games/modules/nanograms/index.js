@@ -218,12 +218,46 @@
       stageEl = null;
     }
 
+    function serializeState() {
+      return {
+        size: S.size,
+        puzzle: S.puzzle ? JSON.parse(JSON.stringify(S.puzzle)) : null,
+        board: Array.isArray(S.board) ? S.board.map(r => r.slice()) : [],
+        lives: S.lives,
+        maxLives: S.maxLives,
+        livesEnabled: S.livesEnabled,
+        won: S.won,
+        lost: S.lost,
+        tool: S.tool
+      };
+    }
+
+    function deserializeState(d) {
+      if (!d || !Array.isArray(d.board)) return;
+      S.size = Number(d.size) || d.board.length;
+      if (d.puzzle) S.puzzle = d.puzzle;
+      S.board = d.board.map(r => r.slice());
+      S.lives = typeof d.lives === 'number' ? d.lives : 3;
+      S.maxLives = typeof d.maxLives === 'number' ? d.maxLives : 3;
+      S.livesEnabled = Boolean(d.livesEnabled);
+      S.won = Boolean(d.won);
+      S.lost = Boolean(d.lost);
+      S.tool = d.tool || 'fill';
+      S.history = [];
+      winDismissed = false;
+      const sel = qs('nanogramsModeSelect');
+      if (sel) sel.value = String(S.size);
+      render();
+    }
+
     const instance = {
       id: 'nanograms',
       mount,
       unmount,
       startInitial: (opts) => startNew(opts || { mode: '5' }),
       startNew,
+      serializeState,
+      deserializeState,
       reset: () => { winDismissed = false; St.resetBoard(S); if (App.core.timer) App.core.timer.resetTimer(); render(); },
       resetCurrent: () => { winDismissed = false; St.resetBoard(S); if (App.core.timer) App.core.timer.resetTimer(); render(); },
       undo: () => { if (St.undo(S)) render(); },

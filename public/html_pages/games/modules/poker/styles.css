@@ -1013,3 +1013,31 @@
   #pokerStageArea .pk-card.mini { --pk-card-w: var(--poker-card-w); }
   #pokerStageArea .pk-action-btn { padding: 7px 10px; font-size: 12px; }
 }
+
+/* ---- Rummy Alternate 4-Color Deck Theme ---- */
+#pokerStageArea.theme-alt .pk-card:not(.back) {
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  border-color: #cbd5e1;
+}
+#pokerStageArea.theme-alt .pk-card[data-suit="♥"] { color: #dc2626 !important; }
+#pokerStageArea.theme-alt .pk-card[data-suit="♠"] { color: #9333ea !important; }
+#pokerStageArea.theme-alt .pk-card[data-suit="♦"] { color: #2563eb !important; }
+#pokerStageArea.theme-alt .pk-card[data-suit="♣"] { color: #16a34a !important; }
+#pokerStageArea.theme-alt .pk-card.back {
+  background: linear-gradient(135deg, #1d4ed8, #0f172a) !important;
+  border-color: #60a5fa !important;
+}
+
+/* ---- Rummy-matched Large Bold Rank & Suit Sizes (ALL themes) ---- */
+#pokerStageArea .pk-card-top,
+#pokerStageArea .pk-card-bot {
+  font-size: calc(var(--pk-card-w) * 0.30) !important;
+  font-weight: 900 !important;
+  letter-spacing: -0.04em;
+  line-height: 1 !important;
+}
+#pokerStageArea .pk-card-center .classic-suit-center,
+#pokerStageArea .pk-card-center .emoji-center {
+  font-size: calc(var(--pk-card-w) * 0.66) !important;
+  line-height: 1 !important;
+}

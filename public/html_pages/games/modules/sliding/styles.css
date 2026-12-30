@@ -729,3 +729,8 @@
     align-items: center !important;
   }
 }
+
+/* ---- Rock-solid Settings Controls Visibility Toggle ---- */
+#slidingStageArea .sliding-dpad-side.panel-hidden {
+  display: none !important;
+}

@@ -979,3 +979,8 @@
     max-width: 44px !important;
   }
 }
+
+/* ---- Rock-solid Settings Controls Visibility Toggle ---- */
+#sudokuBottomPadBar.panel-hidden {
+  display: none !important;
+}

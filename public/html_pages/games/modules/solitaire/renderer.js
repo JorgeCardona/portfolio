@@ -10,10 +10,11 @@
   const SOLITAIRE_MODES = ['klondike', 'spider', 'freecell', 'tripeaks', 'pyramid'];
 
   const SOLITAIRE_THEMES = [
-    { key: 'royal',           icon: '👑', labelEs: 'Royal Fantasy', labelEn: 'Royal Fantasy' },
-    { key: 'animals',         icon: '🐾', labelEs: 'Animales',      labelEn: 'Animals' },
-    { key: 'fruits',          icon: '🍓', labelEs: 'Frutas',        labelEn: 'Fruits' },
-    { key: 'classic',         icon: '🃏', labelEs: 'Clásico',       labelEn: 'Classic' },
+    { key: 'alt',             icon: '🎨', labelEs: 'Alterno (4 col.)', labelEn: 'Alternate (4-color)' },
+    { key: 'royal',           icon: '👑', labelEs: 'Royal Fantasy',    labelEn: 'Royal Fantasy' },
+    { key: 'animals',         icon: '🐾', labelEs: 'Animales',         labelEn: 'Animals' },
+    { key: 'fruits',          icon: '🍓', labelEs: 'Frutas',           labelEn: 'Fruits' },
+    { key: 'classic',         icon: '🃏', labelEs: 'Clásico',          labelEn: 'Classic' },
     { key: 'pastel-pink',     icon: '🌸', labelEs: 'Rosa',          labelEn: 'Pink Pastel' },
     { key: 'pastel-blue',     icon: '💙', labelEs: 'Azul',          labelEn: 'Blue Pastel' },
     { key: 'pastel-mint',     icon: '🍃', labelEs: 'Menta',         labelEn: 'Mint Pastel' },
@@ -412,6 +413,10 @@
     if (theme === 'royal') return getRoyalCardCenter(card);
     if (theme === 'animals') return getAnimalCardCenter(card);
     if (theme === 'fruits') return getFruitCardCenter(card);
+    if (theme === 'alt') {
+      const altColors = { '♥': '#dc2626', '♠': '#9333ea', '♦': '#2563eb', '♣': '#16a34a' };
+      return `<span class="classic-suit-center" style="color:${altColors[card.suit] || '#1e293b'};">${card.suit}</span>`;
+    }
     const suitColor = isRed(card.suit) ? '#e62e62' : '#1e293b';
     return `<span class="classic-suit-center" style="color:${suitColor};">${card.suit}</span>`;
   }

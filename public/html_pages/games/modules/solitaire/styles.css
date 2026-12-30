@@ -1005,3 +1005,45 @@
 #solitaireStageArea .board.focus-active .col-base {
   position: relative;
 }
+
+/* ---- Rummy Alternate 4-Color Deck Theme ---- */
+#solitaireStageArea.theme-alt {
+  background: radial-gradient(circle at center, #14532d 0%, #052e16 100%) !important;
+}
+#solitaireStageArea.theme-alt .card:not(.back) {
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  border-color: #cbd5e1;
+}
+#solitaireStageArea.theme-alt .card[data-suit="♥"] { color: #dc2626 !important; }
+#solitaireStageArea.theme-alt .card[data-suit="♠"] { color: #9333ea !important; }
+#solitaireStageArea.theme-alt .card[data-suit="♦"] { color: #2563eb !important; }
+#solitaireStageArea.theme-alt .card[data-suit="♣"] { color: #16a34a !important; }
+#solitaireStageArea.theme-alt .card.back {
+  background: linear-gradient(135deg, #1d4ed8, #0f172a) !important;
+  border-color: #60a5fa !important;
+}
+
+/* ---- Rummy-matched Large Bold Rank & Suit Sizes (ALL themes) ---- */
+#solitaireStageArea .card-top,
+#solitaireStageArea .card-bot,
+#solitaireStageArea.theme-royal .card-top,
+#solitaireStageArea.theme-royal .card-bot,
+#solitaireStageArea.theme-animals .card-top,
+#solitaireStageArea.theme-animals .card-bot,
+#solitaireStageArea.theme-fruits .card-top,
+#solitaireStageArea.theme-fruits .card-bot,
+#solitaireStageArea.theme-pastel .card-top,
+#solitaireStageArea.theme-pastel .card-bot,
+#solitaireStageArea.theme-alt .card-top,
+#solitaireStageArea.theme-alt .card-bot {
+  font-size: calc(var(--card-w) * 0.30) !important;
+  font-weight: 900 !important;
+  letter-spacing: -0.04em;
+  line-height: 1 !important;
+}
+#solitaireStageArea .card-center,
+#solitaireStageArea.theme-alt .card-center,
+#solitaireStageArea.theme-pastel .card-center {
+  font-size: calc(var(--card-w) * 0.64) !important;
+  line-height: 1 !important;
+}

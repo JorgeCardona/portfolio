@@ -1266,3 +1266,9 @@
     transform: translate(calc(-50% + var(--tx, 0px)), calc(-50% + var(--ty, 0px))) scale(0.35) rotate(var(--rot, 360deg));
   }
 }
+
+/* ---- Rock-solid Settings Panel Visibility Toggles ---- */
+#tetrisStageArea #tetrisNextPanel.panel-hidden,
+#tetrisStageArea #tetrisShopPanel.panel-hidden {
+  display: none !important;
+}

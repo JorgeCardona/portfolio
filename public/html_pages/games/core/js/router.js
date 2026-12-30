@@ -137,6 +137,15 @@
       qs('pokerStartingChipsSelect').value = String(step.startingChips);
     }
     if (step.game === 'nanograms' && qs('nanogramsModeSelect')) qs('nanogramsModeSelect').value = step.mode;
+    if (step.game === 'rummy' && qs('rummyModeSelect')) qs('rummyModeSelect').value = step.mode;
+    if (step.game === 'tetris') {
+      if (qs('tetrisModeSelect') && (step.mode === 'supertetris' || step.mode === 'tetris')) {
+        qs('tetrisModeSelect').value = step.mode;
+      }
+      if (qs('tetrisRaritySelect') && step.difficulty && /^[1-7]$/.test(String(step.difficulty))) {
+        qs('tetrisRaritySelect').value = String(step.difficulty);
+      }
+    }
     const themeSel = qs('themeSelect');
     if (themeSel && step.theme) themeSel.value = step.theme;
   }
@@ -210,18 +219,39 @@
   function syncTopbarVisibilityForGame(entry) {
     const allGameControlIds = [
       'btnToggleViews', 'btnToggleSideCubes', 'btnToggleRubikSliceGuides', 'btnToggleTileCounts', 'btnToggleControls', 'btnUndo',
-      'btnToggleRubikSolutionPause', 'btnSudokuRadar', 'btnPokerRadar', 'btnSudokuUndo',
-      'btnSlidingGuide', 'btnSlidingNumbers', 'btnSlidingArrows', 'btnSlidingUndo',
-      'btnSolitaireAuto', 'btnSolitaireUndo', 'btnNanoUndo',
-      'btnTetrisAutoSuper', 'btnTetrisExtraControls', 'btnTetrisNextHint', 'btnTetrisGhost', 'btnTetrisAidCredits', 'btnTetrisCodesHint',
-      'gameModeSelect', 'sudokuModeSelect', 'slidingModeSelect', 'solitaireModeSelect', 'pokerModeSelect', 'pokerChipsGroup', 'nanogramsModeSelect', 'tetrisModeSelect', 'tetrisRaritySelect', 'tetrisSizeGroup', 'tetrisThemeGroup'
+      'btnToggleRubikSolutionPause', 'btnSudokuRadar', 'btnPokerRadar', 'btnSudokuUndo', 'btnSudokuControls',
+      'btnSlidingGuide', 'btnSlidingNumbers', 'btnSlidingArrows', 'btnSlidingUndo', 'btnSlidingControls',
+      'btnSolitaireAuto', 'btnSolitaireUndo', 'btnNanoUndo', 'btnRummyUndo', 'btnRummyHighlight', 'btnRummyControls',
+      'btnTetrisAutoSuper', 'btnTetrisExtraControls', 'btnTetrisNextHint', 'btnTetrisGhost', 'btnTetrisAidCredits', 'btnTetrisCodesHint', 'btnTetrisSfx', 'sfxVolumeGroup', 'btnTetrisLeftPanel', 'btnTetrisShopPanel',
+      'gameModeSelect', 'sudokuModeSelect', 'slidingModeSelect', 'solitaireModeSelect', 'pokerModeSelect', 'pokerChipsGroup', 'nanogramsModeSelect', 'rummyModeSelect', 'rummyDiffSelect', 'tetrisModeSelect', 'tetrisRaritySelect', 'tetrisSizeGroup', 'tetrisThemeGroup'
     ];
     const allowedControls = new Set((entry && entry.topbarControls) || []);
+    const defaultOnControls = new Set([
+      'btnSlidingControls', 'btnSudokuControls', 'btnRummyControls',
+      'btnTetrisLeftPanel', 'btnTetrisShopPanel', 'btnTetrisSfx'
+    ]);
+    const defaultOnLabels = {
+      btnSlidingControls: '🎛 Controls: ON',
+      btnSudokuControls: '🎛 Controls: ON',
+      btnRummyControls: '🎛 Controls: ON',
+      btnTetrisLeftPanel: '📊 Left Menu Bar: ON',
+      btnTetrisShopPanel: '🛒 Shop Bar: ON',
+      btnTetrisSfx: '🔊 SFX: ON'
+    };
     allGameControlIds.forEach(id => {
       const el = qs(id);
       if (!el) return;
-      el.classList.remove('active');
-      if (el.tagName === 'BUTTON') el.setAttribute('aria-pressed', 'false');
+      if (defaultOnControls.has(id)) {
+        const isSfxOff = id === 'btnTetrisSfx' && App.state.sfxEnabled === false;
+        const on = !isSfxOff;
+        el.classList.toggle('active', on);
+        if (el.tagName === 'BUTTON') el.setAttribute('aria-pressed', String(on));
+        if (id === 'btnTetrisSfx') el.textContent = on ? '🔊 SFX: ON' : '🔇 SFX: OFF';
+        else if (defaultOnLabels[id]) el.textContent = defaultOnLabels[id];
+      } else {
+        el.classList.remove('active');
+        if (el.tagName === 'BUTTON') el.setAttribute('aria-pressed', 'false');
+      }
       if (id === 'btnToggleRubikSolutionPause') {
         if (!allowedControls.has(id)) el.style.display = 'none';
         return;
@@ -232,9 +262,8 @@
     if (assistBtn) {
       assistBtn.classList.remove('active');
       assistBtn.setAttribute('aria-pressed', 'false');
-      if (entry && entry.id === 'tetris') {
-        assistBtn.disabled = false;
-      }
+      const hasAssist = new Set(['rubik', 'sudoku', 'sliding', 'solitaire', 'poker', 'nanograms', 'rummy', 'tetris']);
+      assistBtn.disabled = !(entry && hasAssist.has(entry.id));
     }
 
     const allValidationPillIds = [
@@ -263,6 +292,11 @@
       if (scrambleGroup) scrambleGroup.style.display = '';
       if (scrambleCount) scrambleCount.style.display = 'none';
       if (themeGroup) themeGroup.style.display = 'none';
+    } else if (entry && entry.id === 'rummy') {
+      if (btnScramble) btnScramble.style.display = 'none';
+      if (scrambleGroup) scrambleGroup.style.display = '';
+      if (scrambleCount) scrambleCount.style.display = 'none';
+      if (themeGroup) themeGroup.style.display = '';
     } else if (entry && entry.id === 'sudoku') {
       if (btnScramble) btnScramble.style.display = 'none';
       if (scrambleGroup) scrambleGroup.style.display = '';
@@ -564,13 +598,13 @@
     const wTetrisSizeSel = qs('winTetrisSizeSelect');
     const manualStep = {
       game: targetGame,
-      mode: (targetGame === 'tetris' && wModeSel)
+      mode: ((targetGame === 'tetris' || targetGame === 'rummy') && wModeSel)
         ? (wModeSel.value || 'random')
         : ((wModeSel && wModeSel.value !== 'random') ? wModeSel.value : (fallbackCombo.mode || 'random')),
-      theme: (targetGame === 'tetris' && wThemeSel)
+      theme: ((targetGame === 'tetris' || targetGame === 'rummy') && wThemeSel)
         ? (wThemeSel.value || 'random')
         : ((wThemeSel && wThemeSel.value !== 'random') ? wThemeSel.value : (fallbackCombo.theme || 'random')),
-      difficulty: (targetGame === 'tetris' && wScrSel)
+      difficulty: ((targetGame === 'tetris' || targetGame === 'rummy') && wScrSel)
         ? (wScrSel.value || 'random')
         : ((wScrSel && wScrSel.value !== 'random') ? wScrSel.value : (fallbackCombo.difficulty || '20')),
       ...(targetGame === 'tetris' && wTetrisSizeSel ? { size: wTetrisSizeSel.value || 'random' } : {})
@@ -615,6 +649,19 @@
     });
     document.addEventListener('click', closeAllTopbarMenus);
     document.addEventListener('keydown', (e) => {
+      const assistModal = qs('assistModal');
+      if (assistModal && assistModal.classList.contains('open')) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          qs('btnAssistYes')?.click();
+          return;
+        }
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          qs('btnAssistNo')?.click();
+          return;
+        }
+      }
       if (e.key === 'Escape') closeAllTopbarMenus();
     });
   }
@@ -683,7 +730,7 @@
 
     qs('themeSelect')?.addEventListener('change', (e) => {
       const val = e.target.value;
-      if (activeGameId !== 'sliding' && activeGameId !== 'solitaire' && activeGameId !== 'poker' && App.core.themes) {
+      if (activeGameId !== 'sliding' && activeGameId !== 'solitaire' && activeGameId !== 'poker' && activeGameId !== 'rummy' && App.core.themes) {
         if (val === 'random') {
           App.core.themes.setThemeMode('random');
           App.core.themes.pickRandomTheme(true);
@@ -701,7 +748,7 @@
     qs('btnRandomTheme')?.addEventListener('click', () => {
       const sel = qs('themeSelect');
       if (sel) sel.value = 'random';
-      if (activeGameId !== 'sliding' && App.core.themes) {
+      if (activeGameId !== 'sliding' && activeGameId !== 'rummy' && App.core.themes) {
         App.core.themes.setThemeMode('random');
         App.core.themes.pickRandomTheme(true);
         App.core.themes.buildSprites();
@@ -716,6 +763,54 @@
         App.core.i18n.setLang(e.target.value || 'en');
         App.core.i18n.applyLanguage();
       }
+    });
+
+    qs('btnSlidingControls')?.addEventListener('click', () => {
+      const btn = qs('btnSlidingControls');
+      const dpad = document.querySelector('#slidingStageArea .sliding-dpad-side');
+      if (!btn) return;
+      const nextOn = dpad ? dpad.classList.contains('panel-hidden') : (btn.getAttribute('aria-pressed') !== 'true');
+      btn.setAttribute('aria-pressed', String(nextOn));
+      btn.classList.toggle('active', nextOn);
+      btn.textContent = nextOn ? '🎛 Controls: ON' : '🎛 Controls: OFF';
+      if (dpad) dpad.classList.toggle('panel-hidden', !nextOn);
+      if (activeInstance && typeof activeInstance.onResize === 'function') requestAnimationFrame(() => activeInstance.onResize());
+    });
+
+    qs('btnSudokuControls')?.addEventListener('click', () => {
+      const btn = qs('btnSudokuControls');
+      const pad = qs('sudokuBottomPadBar');
+      if (!btn) return;
+      const nextOn = pad ? pad.classList.contains('panel-hidden') : (btn.getAttribute('aria-pressed') !== 'true');
+      btn.setAttribute('aria-pressed', String(nextOn));
+      btn.classList.toggle('active', nextOn);
+      btn.textContent = nextOn ? '🎛 Controls: ON' : '🎛 Controls: OFF';
+      if (pad) pad.classList.toggle('panel-hidden', !nextOn);
+      if (activeInstance && typeof activeInstance.onResize === 'function') requestAnimationFrame(() => activeInstance.onResize());
+    });
+
+    qs('btnTetrisLeftPanel')?.addEventListener('click', () => {
+      const btn = qs('btnTetrisLeftPanel');
+      const panel = qs('tetrisNextPanel');
+      if (!btn) return;
+      const nextOn = panel ? panel.classList.contains('panel-hidden') : (btn.getAttribute('aria-pressed') !== 'true');
+      btn.setAttribute('aria-pressed', String(nextOn));
+      btn.classList.toggle('active', nextOn);
+      btn.textContent = nextOn ? '📊 Left Menu Bar: ON' : '📊 Left Menu Bar: OFF';
+      if (panel) panel.classList.toggle('panel-hidden', !nextOn);
+      if (activeInstance && typeof activeInstance.onResize === 'function') requestAnimationFrame(() => activeInstance.onResize());
+    });
+
+    qs('btnTetrisShopPanel')?.addEventListener('click', () => {
+      const btn = qs('btnTetrisShopPanel');
+      const panel = qs('tetrisShopPanel');
+      if (!btn) return;
+      const nextOn = panel ? panel.classList.contains('panel-hidden') : (btn.getAttribute('aria-pressed') !== 'true');
+      btn.setAttribute('aria-pressed', String(nextOn));
+      btn.classList.toggle('active', nextOn);
+      btn.textContent = nextOn ? '🛒 Shop Bar: ON' : '🛒 Shop Bar: OFF';
+      if (panel) panel.classList.toggle('panel-hidden', !nextOn);
+      if (activeInstance && typeof activeInstance.onResize === 'function') requestAnimationFrame(() => activeInstance.onResize());
     });
 
     qs('btnMusic')?.addEventListener('click', () => {

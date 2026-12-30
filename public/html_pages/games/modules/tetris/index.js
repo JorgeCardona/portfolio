@@ -1531,6 +1531,7 @@
 
     function executeSkillPurchase(skillId) {
       if (currentGameMode !== 'supertetris' || tOver) return;
+      if (qs('tetrisShopPanel')?.classList.contains('panel-hidden')) return;
       if (tActiveSkill && tActiveSkill.id === skillId) { cancelActiveSkill(true); return; }
       if (tActiveSkill || tPickerOpen) return;
       const sk = SKILLS_CATALOG.find(s => s.id === skillId);
@@ -2306,6 +2307,8 @@
 
     function playTetrisTierSound(count) {
       if (App.state && (App.state.soundEnabled === false || App.state.sfxEnabled === false)) return;
+      const sfxVol = (App.state && typeof App.state.sfxVolume === 'number') ? App.state.sfxVolume : 0.75;
+      if (sfxVol <= 0.001) return;
       const audio = App.core && App.core.audio;
       if (!audio || typeof audio.ensureAudioContext !== 'function') return;
       const ctx = audio.ensureAudioContext();
@@ -2316,6 +2319,7 @@
       const now = ctx.currentTime;
 
       const scheduleNote = (freq, start, dur, vol, type, endFreq = null, lpFreq = null) => {
+        const scaledVol = Math.max(0.0001, vol * sfxVol);
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = type;
@@ -2324,7 +2328,7 @@
           osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + start + dur);
         }
         gain.gain.setValueAtTime(0.0001, now + start);
-        gain.gain.linearRampToValueAtTime(vol, now + start + 0.015);
+        gain.gain.linearRampToValueAtTime(scaledVol, now + start + 0.015);
         gain.gain.exponentialRampToValueAtTime(0.0001, now + start + dur);
 
         if (lpFreq) {
@@ -3600,6 +3604,7 @@
 
     function maybeAutoBuySkill() {
       if (!tAutoSuper || currentGameMode !== 'supertetris' || tOver || tPaused || tClearing || tPickerOpen || tActiveSkill) return;
+      if (qs('tetrisShopPanel')?.classList.contains('panel-hidden')) return;
       if (tAutoShopCooldown > 0) { tAutoShopCooldown--; return; }
       const es = isEs();
       const danger = getBoardDangerRatio();
@@ -4109,6 +4114,34 @@
       const sig = { signal: abortCtrl.signal };
       qs('tetrisModeSelect')?.addEventListener('change', (e) => initTetris({ mode: e.target.value }), sig);
       qs('tetrisRaritySelect')?.addEventListener('change', (e) => initTetris({ difficulty: e.target.value }), sig);
+
+      if (typeof App.state.sfxEnabled !== 'boolean') App.state.sfxEnabled = true;
+      if (typeof App.state.sfxVolume !== 'number') App.state.sfxVolume = 0.75;
+      const syncSfxBtn = () => {
+        const btn = qs('btnTetrisSfx');
+        if (btn) {
+          const on = App.state.sfxEnabled !== false;
+          btn.textContent = on ? '🔊 SFX: ON' : '🔇 SFX: OFF';
+          btn.classList.toggle('active', on);
+          btn.setAttribute('aria-pressed', String(on));
+        }
+        const grp = qs('sfxVolumeGroup');
+        if (grp && App.state.activeGame === 'tetris') grp.style.display = 'flex';
+        const slider = qs('sfxVolume');
+        if (slider) slider.value = String(Math.round((App.state.sfxVolume ?? 0.75) * 100));
+      };
+      syncSfxBtn();
+      qs('btnTetrisSfx')?.addEventListener('click', () => {
+        App.state.sfxEnabled = !(App.state.sfxEnabled !== false);
+        syncSfxBtn();
+      }, sig);
+      qs('sfxVolume')?.addEventListener('input', (e) => {
+        App.state.sfxVolume = Math.max(0, Math.min(1, Number(e.target.value) / 100));
+        if (App.state.sfxVolume > 0 && App.state.sfxEnabled === false) {
+          App.state.sfxEnabled = true;
+          syncSfxBtn();
+        }
+      }, sig);
 
       document.addEventListener('keydown', (e) => {
         if (App.state.activeGame !== 'tetris') return;
