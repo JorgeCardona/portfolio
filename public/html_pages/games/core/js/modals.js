@@ -345,10 +345,19 @@
       }
       return;
     } else if (effectiveGame === 'chess') {
+      const chModeSel = qs('chessModeSelect');
       const chThemeSel = qs('chessThemeSelect');
       const chPiecesSel = qs('chessPiecesSelect');
       const chDiffSel = qs('chessDiffSelect');
-      if (wModeBox) wModeBox.style.display = 'none';
+      if (wModeBox) wModeBox.style.display = '';
+      if (wModeSel) {
+        wModeSel.innerHTML = [
+          `<option value="random">${isEs ? '❓ Al azar' : '❓ Random'}</option>`,
+          `<option value="classic">${isEs ? '♟ Ajedrez Clásico' : '♟ Classic Chess'}</option>`,
+          `<option value="super">${isEs ? '🔥 Super Ajedrez 3D' : '🔥 Super Chess 3D'}</option>`
+        ].join('');
+        wModeSel.value = App.state.isWelcomeModalOpen ? 'random' : ((chModeSel && chModeSel.value) || 'random');
+      }
       if (wThemeBox) wThemeBox.style.display = '';
       if (wThemeSel) {
         wThemeSel.innerHTML = [

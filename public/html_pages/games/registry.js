@@ -183,11 +183,11 @@
       id: 'chess',
       icon: '♛',
       labelKey: 'chess',
-      defaultMode: 'classic',
-      modes: ['classic'],
+      defaultMode: 'super',
+      modes: ['random', 'classic', 'super'],
       supportsSaveCode: true,
       styleHref: './modules/chess/styles.css',
-      topbarControls: ['chessDiffSelect', 'chessThemeGroup', 'chessPiecesGroup', 'btnChessUndo', 'btnChessFlip'],
+      topbarControls: ['chessModeSelect', 'chessDiffSelect', 'chessThemeGroup', 'chessPiecesGroup', 'btnChessUndo', 'btnChessFlip'],
       validationPills: []
     }
   ];

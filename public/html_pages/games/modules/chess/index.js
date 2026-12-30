@@ -21,6 +21,10 @@
   };
 
   const PIECE_SETS = ['icefire', 'classic', 'neo', 'goldsilver', 'neon', 'wood', 'jewels', 'flat', 'gothic', 'royalviolet', 'royal'];
+  const CHESS_MODES = ['classic', 'super'];
+  // Pieces that have real 4-frame fighting-game idle sprite sheets
+  // ('wp' reuses 'bp_idle.jpg' tinted to Ice/Silver until image quota resets for native wp_idle.jpg)
+  const ANIM_SPRITES = new Set(['bk', 'bq', 'br', 'bb', 'bn', 'bp', 'wk', 'wq', 'wr', 'wb', 'wn', 'wp']);
 
   function getPieceSetLabels(es) {
     return {
@@ -63,11 +67,47 @@
     return s[type];
   }
 
+  function buildIdleAuraHTML(pc, delaySec = 0) {
+    const isW = pc === pc.toUpperCase();
+    const t = pc.toLowerCase();
+    const col = isW ? '#38bdf8' : (t === 'b' || t === 'q' ? '#c084fc' : '#f97316');
+    if (t === 'n') {
+      // Knights breathe fire (black) or frost sparkles (white)
+      return `<div class="ch-idle-aura" style="--aura-col:${col};"><span class="ch-aura-breath"></span><span class="ch-aura-breath p2"></span></div>`;
+    }
+    if (t === 'q') {
+      // Queen: glowing rune ring + 4 diagonal X-orbiting arcane spheres (Athena KOF style)
+      return `<div class="ch-idle-aura" style="--aura-col:${col};"><span class="ch-aura-rune"></span><span class="ch-aura-orb d1"></span><span class="ch-aura-orb d2"></span><span class="ch-aura-orb d3"></span><span class="ch-aura-orb d4"></span></div>`;
+    }
+    if (t === 'b') {
+      // Bishop/Wizard: glowing rune ring + 2 orbiting arcane spheres
+      return `<div class="ch-idle-aura" style="--aura-col:${col};"><span class="ch-aura-rune"></span><span class="ch-aura-orb"></span><span class="ch-aura-orb o2"></span></div>`;
+    }
+    if (t === 'r') {
+      return `<div class="ch-idle-aura" style="--aura-col:${col};"><span class="ch-aura-rook-top"></span><span class="ch-aura-mist"></span></div>`;
+    }
+    if (t === 'k') {
+      return `<div class="ch-idle-aura" style="--aura-col:${col};"><span class="ch-aura-mist"></span></div>`;
+    }
+    return '';
+  }
+
   let _svgUid = 0;
-  function renderPieceHTML(pc, pieceSet) {
+  function renderPieceHTML(pc, pieceSet, gameMode = 'classic', delaySec = 0) {
     const color = pc === pc.toUpperCase() ? 'w' : 'b';
     const type = pc.toLowerCase();
     const isW = color === 'w';
+    if (gameMode === 'super') {
+      const key = `${color}${type}`;
+      const ds = delaySec ? `animation-delay:-${delaySec.toFixed(2)}s;` : '';
+      if (ANIM_SPRITES.has(key)) {
+        const spriteKey = key === 'wp' ? 'bp' : key;
+        const extraCls = key === 'wp' ? ' ice-recolor' : '';
+        const queenOrbs = type === 'q' ? buildIdleAuraHTML(pc, delaySec) : '';
+        return `<div class="ch-sprite-anim ${isW ? 'white' : 'black'}${extraCls}" style="background-image:url('./modules/chess/assets/sprites/${spriteKey}_idle.jpg');${ds}"></div>${queenOrbs}`;
+      }
+      return `<img class="ch-super-piece ${isW ? 'white' : 'black'} pt-${type}"${ds ? ` style="${ds}"` : ''} src="./modules/chess/assets/${key}.png" alt="${key}" draggable="false" />${buildIdleAuraHTML(pc, delaySec)}`;
+    }
     if (pieceSet === 'royal') {
       return `<div class="ch-royal-piece ${isW ? 'white' : 'black'}">${ROYAL_EMOJIS[type]}</div>`;
     }
@@ -329,9 +369,13 @@
     let abortCtrl = null;
     let aiTimer = null;
     let turnBannerTimer = null;
+    let fxTimer = null;
     let lastAnnouncedTurn = null;
     let endData = null;
     let endOverlayDismissed = false;
+    let lastCaptureFx = null;
+    let cinemaTimer = null;
+    let cinemaAfterCb = null;
 
     const S = {
       board: initBoard(),
@@ -342,6 +386,7 @@
       history: [],
       selected: null,
       aiLevel: 3,
+      chessMode: 'super',
       woodBoard: false,
       pieceSet: 'icefire',
       flipped: false,
@@ -375,13 +420,150 @@
       }, 900);
     }
 
+    function hideCinema() {
+      if (cinemaTimer) { clearTimeout(cinemaTimer); cinemaTimer = null; }
+      const el = qs('chCinemaOverlay');
+      if (el) el.style.display = 'none';
+      const cb = cinemaAfterCb;
+      cinemaAfterCb = null;
+      if (typeof cb === 'function') cb();
+    }
+
     function clearAi() {
       if (aiTimer) { clearTimeout(aiTimer); aiTimer = null; }
+      if (fxTimer) { clearTimeout(fxTimer); fxTimer = null; }
+      if (cinemaTimer) { clearTimeout(cinemaTimer); cinemaTimer = null; cinemaAfterCb = null; }
       hideTurnBanner();
+    }
+
+    function playCinemaCutscene(fx, onDone) {
+      const ov = qs('chCinemaOverlay');
+      if (!ov) { if (onDone) onDone(); return; }
+      const es = isEs();
+      const isWhiteAttacker = fx.by === 'w';
+      const type = fx.attacker.toLowerCase();
+      const col = isWhiteAttacker
+        ? (type === 'q' ? '#7dd3fc' : '#38bdf8')
+        : (type === 'q' || type === 'b' ? '#c084fc' : '#f97316');
+      const titles = {
+        k: es ? '⚔️ ¡TAJO REAL!' : '⚔️ ROYAL SLASH!',
+        q: es ? '✨ ¡NOVA ARCANA!' : '✨ ARCANE NOVA!',
+        r: es ? '💥 ¡IMPACTO METEÓRICO!' : '💥 METEOR SLAM!',
+        b: es ? '⚡ ¡RAYO ARCANO!' : '⚡ ARCANE LIGHTNING!',
+        n: es ? '🔥 ¡EMBESTIDA LETAL!' : '🔥 DEADLY CHARGE!',
+        p: es ? '🛡️ ¡GOLPE DE ESCUDO!' : '🛡️ SHIELD BASH!'
+      };
+      let fxBody = '';
+      if (type === 'k') fxBody = '<div class="ch-fx-slash"></div><div class="ch-fx-slash cross"></div><div class="ch-fx-ring"></div>';
+      else if (type === 'q') fxBody = '<div class="ch-fx-burst"></div><div class="ch-fx-ring"></div><div class="ch-fx-ring delay"></div>';
+      else if (type === 'r') fxBody = '<div class="ch-fx-beam"></div><div class="ch-fx-ring"></div>';
+      else if (type === 'b') fxBody = `<svg class="ch-fx-bolt" viewBox="0 0 60 100"><polygon points="34,0 10,50 28,50 18,100 50,42 32,42" fill="#ffffff" stroke="${col}" stroke-width="3"/></svg><div class="ch-fx-burst"></div>`;
+      else if (type === 'n') fxBody = '<div class="ch-fx-slash"></div><div class="ch-fx-burst"></div><div class="ch-fx-ring"></div>';
+      else fxBody = '<div class="ch-fx-burst"></div><div class="ch-fx-ring"></div>';
+
+      let sparks = '';
+      for (let i = 0; i < 16; i++) {
+        const ang = (i * Math.PI * 2) / 16 + (Math.random() * 0.2);
+        const rad = 90 + Math.random() * 90;
+        const dx = Math.round(Math.cos(ang) * rad);
+        const dy = Math.round(Math.sin(ang) * rad);
+        sparks += `<span class="ch-fx-spark" style="--dx:${dx}px;--dy:${dy}px;--fx-col:${col};"></span>`;
+      }
+
+      const isCaster = (type === 'b' || type === 'q');
+      const panicIcon = type === 'b' ? '😱⚡' : (type === 'q' ? '😱✨' : (type === 'r' ? '😨☄️' : (type === 'n' ? '😨🔥' : '😨❗')));
+      const skyStrike = (type === 'b' || type === 'r' || type === 'q')
+        ? `<div class="ch-sky-strike"><svg viewBox="0 0 80 220" width="100%" height="100%" style="filter:drop-shadow(0 0 14px ${col});"><polygon points="48,0 14,104 42,104 22,220 72,88 44,88" fill="#ffffff" stroke="${col}" stroke-width="5"/></svg></div>`
+        : '';
+
+      ov.style.setProperty('--fx-col', col);
+      ov.innerHTML = `
+        <div class="ch-cinema-title">${titles[type] || '💥!'}</div>
+        <div class="ch-cinema-arena ch-cinema-shake">
+          <div class="ch-stage-spot left"></div>
+          <div class="ch-stage-spot right"></div>
+          <div class="ch-fighter attacker${isCaster ? ' caster' : ''}">${renderPieceHTML(fx.attacker, S.pieceSet, S.chessMode)}</div>
+          <div class="ch-fighter victim">
+            <span class="ch-panic-bubble">${panicIcon}</span>
+            ${renderPieceHTML(fx.victim, S.pieceSet, S.chessMode)}
+          </div>
+          ${skyStrike}
+          <div class="ch-combo-hit h1"><div class="ch-fx-slash"></div></div>
+          <div class="ch-combo-hit h2"><div class="ch-fx-slash cross"></div></div>
+          <div class="ch-combo-hit h3">${fxBody}${sparks}</div>
+          <div class="ch-combo-count" style="animation-delay:0.9s;">1 HIT!</div>
+          <div class="ch-combo-count" style="animation-delay:1.55s;">2 HITS!</div>
+          <div class="ch-combo-count" style="animation-delay:2.45s;">3 HITS · K.O.!</div>
+          <div class="ch-cinema-flash"></div>
+          <div class="ch-cinema-ko">${es ? '💀 ¡DESTRUIDO!' : '💀 DESTROYED!'}</div>
+        </div>
+        <button type="button" class="ch-cinema-skip">${es ? 'Saltar ⏭' : 'Skip ⏭'}</button>
+      `;
+      ov.style.display = 'flex';
+      cinemaAfterCb = onDone || null;
+      if (cinemaTimer) clearTimeout(cinemaTimer);
+      cinemaTimer = setTimeout(() => hideCinema(), 4100);
+    }
+
+    function buildCaptureFxHTML(fx) {
+      const es = isEs();
+      const isWhiteAttacker = fx.by === 'w';
+      const type = fx.attacker.toLowerCase();
+      const col = isWhiteAttacker
+        ? (type === 'q' ? '#7dd3fc' : '#38bdf8')
+        : (type === 'q' || type === 'b' ? '#c084fc' : '#f97316');
+      const labels = {
+        k: es ? '⚔️ ¡TAJO REAL!' : '⚔️ ROYAL SLASH!',
+        q: es ? '✨ ¡NOVA ARCANA!' : '✨ ARCANE NOVA!',
+        r: es ? '💥 ¡IMPACTO!' : '💥 METEOR SLAM!',
+        b: es ? '⚡ ¡RAYO!' : '⚡ LIGHTNING!',
+        n: es ? '🔥 ¡EMBESTIDA!' : '🔥 CHARGE!',
+        p: es ? '🛡️ ¡GOLPE!' : '🛡️ SHIELD BASH!'
+      };
+      let fxBody = '';
+      if (type === 'k') {
+        fxBody = '<div class="ch-fx-slash"></div><div class="ch-fx-slash cross"></div><div class="ch-fx-ring"></div>';
+      } else if (type === 'q') {
+        fxBody = '<div class="ch-fx-burst"></div><div class="ch-fx-ring"></div><div class="ch-fx-ring delay"></div>';
+      } else if (type === 'r') {
+        fxBody = '<div class="ch-fx-beam"></div><div class="ch-fx-ring"></div>';
+      } else if (type === 'b') {
+        fxBody = '<svg class="ch-fx-bolt" viewBox="0 0 60 100"><polygon points="34,0 10,50 28,50 18,100 50,42 32,42" fill="#ffffff" stroke="' + col + '" stroke-width="3"/></svg><div class="ch-fx-burst"></div>';
+      } else if (type === 'n') {
+        fxBody = '<div class="ch-fx-slash"></div><div class="ch-fx-burst"></div><div class="ch-fx-ring"></div>';
+      } else {
+        fxBody = '<div class="ch-fx-burst"></div><div class="ch-fx-ring"></div>';
+      }
+      // 8 radial sparks
+      let sparks = '';
+      for (let i = 0; i < 8; i++) {
+        const ang = (i * Math.PI * 2) / 8 + (Math.random() * 0.25);
+        const rad = 38 + Math.random() * 24;
+        const dx = Math.round(Math.cos(ang) * rad);
+        const dy = Math.round(Math.sin(ang) * rad);
+        sparks += `<span class="ch-fx-spark" style="--dx:${dx}px;--dy:${dy}px;--fx-col:${col};"></span>`;
+      }
+      const victimHtml = fx.victim
+        ? `<div class="ch-fx-victim" style="--fx-col:${col};">${renderPieceHTML(fx.victim, S.pieceSet, S.chessMode)}</div>`
+        : '';
+      return `${victimHtml}<div class="ch-fx-layer" style="--fx-col:${col};">${fxBody}${sparks}<span class="ch-fx-label">${labels[type] || '💥!'}</span></div>`;
     }
 
     function syncTopbarControls() {
       const es = isEs();
+      const modeSel = qs('chessModeSelect');
+      if (modeSel) {
+        Array.from(modeSel.options).forEach(opt => {
+          if (opt.value === 'random') opt.textContent = es ? '❓ Al azar' : '❓ Random';
+          else if (opt.value === 'classic') opt.textContent = es ? '♟ Ajedrez Clásico' : '♟ Classic Chess';
+          else if (opt.value === 'super') opt.textContent = es ? '🔥 Super Ajedrez 3D' : '🔥 Super Chess 3D';
+        });
+        if (App.state.activeGame === 'chess' && modeSel.value !== 'random') modeSel.value = S.chessMode;
+      }
+      const pcGroup = qs('chessPiecesGroup');
+      if (pcGroup && App.state.activeGame === 'chess') {
+        pcGroup.style.display = S.chessMode === 'super' ? 'none' : '';
+      }
       const themeSel = qs('chessThemeSelect');
       if (themeSel) {
         Array.from(themeSel.options).forEach(opt => {
@@ -414,6 +596,11 @@
       lastAnnouncedTurn = null;
       endData = null;
       endOverlayDismissed = false;
+      if (opts.mode !== undefined) {
+        S.chessMode = opts.mode === 'random'
+          ? CHESS_MODES[Math.floor(Math.random() * CHESS_MODES.length)]
+          : (CHESS_MODES.includes(opts.mode) ? opts.mode : 'super');
+      }
       if (opts.difficulty !== undefined) {
         S.aiLevel = opts.difficulty === 'random'
           ? (1 + Math.floor(Math.random() * 5))
@@ -448,6 +635,29 @@
       if (S.turn === 'w' && App.core.timer && typeof App.core.timer.startTimer === 'function') {
         App.core.timer.startTimer();
       }
+      const attackerPc = S.board[mv.fr][mv.fc];
+      const victimPc = mv.enPassant ? S.board[mv.fr][mv.tc] : S.board[mv.tr][mv.tc];
+      if (victimPc) {
+        lastCaptureFx = {
+          tr: mv.tr,
+          tc: mv.tc,
+          attacker: attackerPc,
+          victim: victimPc,
+          by: colorOf(attackerPc)
+        };
+        if (fxTimer) clearTimeout(fxTimer);
+        fxTimer = setTimeout(() => {
+          lastCaptureFx = null;
+          fxTimer = null;
+          const boardEl = qs('chBoard');
+          if (boardEl) {
+            boardEl.classList.remove('ch-shake');
+            boardEl.querySelectorAll('.ch-fx-layer, .ch-fx-victim').forEach(n => n.remove());
+          }
+        }, 820);
+      } else {
+        lastCaptureFx = null;
+      }
       S.history.push(cloneState(S));
       const next = applyMove(S, mv, promo);
       S.board = next.board; S.turn = next.turn; S.castling = next.castling; S.ep = next.ep; S.lastMove = next.lastMove;
@@ -478,16 +688,26 @@
         render();
         return;
       }
-      render();
-      if (S.turn === 'b') {
-        clearAi();
-        aiTimer = setTimeout(() => {
-          aiTimer = null;
-          if (S.over || App.state.activeGame !== 'chess') return;
-          const aiMv = pickAiMove(S, S.aiLevel);
-          if (aiMv) commitMove(aiMv, 'Q');
-        }, 950);
+      const afterMove = () => {
+        if (S.over) { render(); return; }
+        render();
+        if (S.turn === 'b') {
+          clearAi();
+          aiTimer = setTimeout(() => {
+            aiTimer = null;
+            if (S.over || App.state.activeGame !== 'chess') return;
+            const aiMv = pickAiMove(S, S.aiLevel);
+            if (aiMv) commitMove(aiMv, 'Q');
+          }, 950);
+        }
+      };
+
+      if (victimPc && lastCaptureFx) {
+        render();
+        playCinemaCutscene(lastCaptureFx, afterMove);
+        return;
       }
+      afterMove();
     }
 
     function undo() {
@@ -515,6 +735,7 @@
             <div class="ch-board" id="chBoard"></div>
           </div>
           <div class="ch-turn-banner" id="chTurnBanner" role="status" aria-live="polite"></div>
+          <div class="ch-cinema-overlay" id="chCinemaOverlay" style="display:none;"></div>
           <div class="ch-promo-backdrop" id="chPromoModal" style="display:none;">
             <div class="ch-promo-card">
               <strong id="chPromoTitle"></strong>
@@ -535,10 +756,17 @@
       `;
       const sig = abortCtrl ? { signal: abortCtrl.signal } : undefined;
       qs('chEndNewBtn')?.addEventListener('click', () => resetGame(), sig);
+      qs('chCinemaOverlay')?.addEventListener('click', () => hideCinema(), sig);
       qs('chEndCloseBtn')?.addEventListener('click', () => {
         endOverlayDismissed = true;
         const ov = qs('chEndOverlay');
         if (ov) ov.style.display = 'none';
+      }, sig);
+      qs('chessModeSelect')?.addEventListener('change', (e) => {
+        if (App.state.activeGame !== 'chess') return;
+        const v = e.target.value || 'super';
+        S.chessMode = v === 'random' ? CHESS_MODES[Math.floor(Math.random() * CHESS_MODES.length)] : v;
+        render();
       }, sig);
       qs('chessDiffSelect')?.addEventListener('change', (e) => {
         if (App.state.activeGame !== 'chess') return;
@@ -576,8 +804,13 @@
       const es = isEs();
 
       stageEl.classList.toggle('board-wood', S.woodBoard);
+      stageEl.classList.toggle('mode-super', S.chessMode === 'super');
       const titleEl = qs('appTitle');
-      if (titleEl && App.state.activeGame === 'chess') titleEl.textContent = es ? '♛ Ajedrez' : '♛ Chess';
+      if (titleEl && App.state.activeGame === 'chess') {
+        titleEl.textContent = S.chessMode === 'super'
+          ? (es ? '🔥 Super Ajedrez 3D' : '🔥 Super Chess 3D')
+          : (es ? '♛ Ajedrez Clásico' : '♛ Classic Chess');
+      }
       syncTopbarControls();
 
       const botPill = qs('chBotPill');
@@ -601,15 +834,26 @@
         flashTurnBanner(S.turn);
       }
 
-      const availW = Math.max(240, (hostEl.clientWidth || 720) - 20);
+      const availW = Math.max(260, (hostEl.clientWidth || 720) - 20);
       const availH = Math.max(240, (hostEl.clientHeight || 560) - 16);
-      const sq = Math.max(30, Math.floor(Math.min(availW, availH) / 8));
-      stageEl.style.setProperty('--ch-sq', `${sq}px`);
+      const baseSq = Math.max(30, Math.floor(Math.min(availW, availH) / 8));
+
+      // Widen columns ~22% in Super Chess with equal fixed rows (no resizing mid-game!)
+      const colW = S.chessMode === 'super'
+        ? Math.max(baseSq, Math.floor(Math.min(availW / 8, baseSq * 1.22)))
+        : baseSq;
+      const rowH = Math.max(30, Math.floor(availH / 8));
+
+      stageEl.style.setProperty('--ch-sq', `${Math.min(colW, rowH)}px`);
+      boardEl.style.gridTemplateColumns = `repeat(8, ${colW}px)`;
+      boardEl.style.gridTemplateRows = `repeat(8, ${rowH}px)`;
+      boardEl.style.setProperty('--ch-col-w', `${colW}px`);
 
       const legalList = S.selected ? legalMoves(S, 'w').filter(m => m.fr === S.selected.r && m.fc === S.selected.c) : [];
       const legalSet = new Set(legalList.map(m => `${m.tr},${m.tc}`));
       const kingPos = inCheckNow ? findKing(S, S.turn) : null;
 
+      boardEl.classList.toggle('ch-shake', Boolean(lastCaptureFx));
       boardEl.innerHTML = '';
       for (let ri = 0; ri < 8; ri++) {
         for (let ci = 0; ci < 8; ci++) {
@@ -636,7 +880,13 @@
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = cls.join(' ');
-          let html = pc ? renderPieceHTML(pc, S.pieceSet) : '';
+          btn.style.width = `${colW}px`;
+          btn.style.height = `${rowH}px`;
+          const idleDelay = ((r * 3 + c * 5) % 11) * 0.27;
+          let html = pc ? renderPieceHTML(pc, S.pieceSet, S.chessMode, idleDelay) : '';
+          if (lastCaptureFx && lastCaptureFx.tr === r && lastCaptureFx.tc === c) {
+            html += buildCaptureFxHTML(lastCaptureFx);
+          }
           if (ri === 7) html += `<span class="ch-coord-file">${FILES[c]}</span>`;
           if (ci === 0) html += `<span class="ch-coord-rank">${8 - r}</span>`;
           btn.innerHTML = html;
@@ -674,7 +924,7 @@
               const b = document.createElement('button');
               b.type = 'button';
               b.className = 'ch-promo-btn';
-              b.innerHTML = renderPieceHTML(p, S.pieceSet);
+              b.innerHTML = renderPieceHTML(p, S.pieceSet, S.chessMode);
               b.addEventListener('click', () => {
                 if (S.pendingPromo) commitMove(S.pendingPromo, p);
               });
@@ -724,6 +974,7 @@
         aiLevel: S.aiLevel,
         flipped: Boolean(S.flipped),
         woodBoard: Boolean(S.woodBoard),
+        chessMode: S.chessMode,
         pieceSet: S.pieceSet,
         over: Boolean(S.over)
       };
@@ -744,6 +995,7 @@
       if (d.aiLevel) S.aiLevel = Number(d.aiLevel);
       S.flipped = Boolean(d.flipped);
       S.woodBoard = Boolean(d.woodBoard);
+      S.chessMode = CHESS_MODES.includes(d.chessMode) ? d.chessMode : 'classic';
       S.pieceSet = PIECE_SETS.includes(d.pieceSet) ? d.pieceSet : (d.royalPieces ? 'royal' : 'icefire');
       S.over = Boolean(d.over);
       S.selected = null;
@@ -755,7 +1007,7 @@
       id: 'chess',
       mount,
       unmount,
-      startInitial: (o) => resetGame(Object.assign({ difficulty: 'random', theme: 'random' }, o || {})),
+      startInitial: (o) => resetGame(Object.assign({ mode: 'random', difficulty: 'random', theme: 'random' }, o || {})),
       startNew: (o) => resetGame(o || {}),
       reset: () => resetGame(),
       resetCurrent: () => resetGame(),
@@ -764,7 +1016,9 @@
       undo,
       onLanguageChange: () => render(),
       onResize: () => render(),
-      getTitle: () => isEs() ? '♛ Ajedrez' : '♛ Chess'
+      getTitle: () => S.chessMode === 'super'
+        ? (isEs() ? '🔥 Super Ajedrez 3D' : '🔥 Super Chess 3D')
+        : (isEs() ? '♛ Ajedrez Clásico' : '♛ Classic Chess')
     };
   }
 

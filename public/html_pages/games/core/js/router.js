@@ -154,6 +154,7 @@
       }
     }
     if (step.game === 'chess') {
+      if (qs('chessModeSelect') && step.mode) qs('chessModeSelect').value = step.mode;
       if (qs('chessThemeSelect') && step.theme) qs('chessThemeSelect').value = step.theme;
       if (qs('chessPiecesSelect') && step.pieces) qs('chessPiecesSelect').value = step.pieces;
       if (qs('chessDiffSelect') && step.difficulty) {
@@ -246,7 +247,7 @@
       'btnSlidingGuide', 'btnSlidingNumbers', 'btnSlidingArrows', 'btnSlidingUndo', 'btnSlidingControls',
       'btnSolitaireAuto', 'btnSolitaireUndo', 'btnNanoUndo', 'btnRummyUndo', 'btnRummyHighlight', 'btnRummyControls', 'btnDominoRadar', 'btnDominoSpots', 'btnRayasUndo', 'btnChessUndo', 'btnChessFlip',
       'btnTetrisAutoSuper', 'btnTetrisExtraControls', 'btnTetrisNextHint', 'btnTetrisGhost', 'btnTetrisAidCredits', 'btnTetrisCodesHint', 'btnTetrisSfx', 'sfxVolumeGroup', 'btnTetrisLeftPanel', 'btnTetrisShopPanel',
-      'gameModeSelect', 'sudokuModeSelect', 'slidingModeSelect', 'solitaireModeSelect', 'pokerModeSelect', 'pokerChipsGroup', 'nanogramsModeSelect', 'rummyModeSelect', 'rummyDiffSelect', 'tetrisModeSelect', 'tetrisRaritySelect', 'tetrisSizeGroup', 'tetrisThemeGroup', 'dominoModeSelect', 'dominoOpponentsSelect', 'rayasModeSelect', 'rayasDiffSelect', 'rayasThemeGroup', 'rayasEndModeGroup', 'chessDiffSelect', 'chessThemeGroup', 'chessPiecesGroup'
+      'gameModeSelect', 'sudokuModeSelect', 'slidingModeSelect', 'solitaireModeSelect', 'pokerModeSelect', 'pokerChipsGroup', 'nanogramsModeSelect', 'rummyModeSelect', 'rummyDiffSelect', 'tetrisModeSelect', 'tetrisRaritySelect', 'tetrisSizeGroup', 'tetrisThemeGroup', 'dominoModeSelect', 'dominoOpponentsSelect', 'rayasModeSelect', 'rayasDiffSelect', 'rayasThemeGroup', 'rayasEndModeGroup', 'chessModeSelect', 'chessDiffSelect', 'chessThemeGroup', 'chessPiecesGroup'
     ];
     const allowedControls = new Set((entry && entry.topbarControls) || []);
     const defaultOnControls = new Set([
@@ -646,7 +647,7 @@
     const wTetrisSizeSel = qs('winTetrisSizeSelect');
     const manualStep = {
       game: targetGame,
-      mode: ((targetGame === 'tetris' || targetGame === 'rummy' || targetGame === 'domino' || targetGame === 'rayas') && wModeSel)
+      mode: ((targetGame === 'tetris' || targetGame === 'rummy' || targetGame === 'domino' || targetGame === 'rayas' || targetGame === 'chess') && wModeSel)
         ? (wModeSel.value || 'random')
         : ((wModeSel && wModeSel.value !== 'random') ? wModeSel.value : (fallbackCombo.mode || 'random')),
       theme: ((targetGame === 'tetris' || targetGame === 'rummy' || targetGame === 'rayas' || targetGame === 'chess') && wThemeSel)
