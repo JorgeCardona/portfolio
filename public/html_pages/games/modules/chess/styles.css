@@ -1,0 +1,97 @@
+/* ============================================================================
+   GamesApp — Chess Module Styles (Scoped to #chessStageArea)
+   Green & Wood board themes, Classic Unicode/SVG & Royal piece styles.
+   ============================================================================ */
+#chessStageArea {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  min-height: calc(100vh - 64px);
+  padding: 10px 12px 18px;
+  box-sizing: border-box;
+  background: radial-gradient(circle at 50% 25%, #1e293b 0%, #0f172a 68%, #020617 100%);
+  color: #f8fafc;
+  gap: 8px;
+  user-select: none;
+}
+#chessStageArea .ch-hud { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; }
+#chessStageArea .ch-pill {
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 12.5px;
+  font-weight: 800;
+}
+#chessStageArea .ch-btn {
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: #1e293b;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+#chessStageArea .ch-btn.green { background: #16a34a; border-color: #22c55e; }
+#chessStageArea .ch-board {
+  display: grid;
+  grid-template-columns: repeat(8, var(--ch-sq, 60px));
+  grid-template-rows: repeat(8, var(--ch-sq, 60px));
+  border: 4px solid #334155;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.6);
+}
+#chessStageArea .ch-sq {
+  width: var(--ch-sq, 60px);
+  height: var(--ch-sq, 60px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: calc(var(--ch-sq, 60px) * 0.72);
+  cursor: pointer;
+  position: relative;
+  padding: 0;
+  border: none;
+  background: #eeeed2;
+  color: #0f172a;
+}
+#chessStageArea .ch-sq.dark { background: #769656; }
+#chessStageArea.board-wood .ch-sq { background: #f0d9b5; }
+#chessStageArea.board-wood .ch-sq.dark { background: #b58863; }
+#chessStageArea .ch-sq.sel { box-shadow: inset 0 0 0 4px #facc15; }
+#chessStageArea .ch-sq.legal::after {
+  content: '';
+  position: absolute;
+  width: 28%;
+  height: 28%;
+  border-radius: 50%;
+  background: rgba(15, 23, 42, 0.35);
+}
+#chessStageArea .ch-sq.last { background: rgba(250, 204, 21, 0.45) !important; }
+#chessStageArea .ch-promo-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(2, 6, 23, 0.78);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 960;
+}
+#chessStageArea .ch-promo-card {
+  background: #1e293b;
+  border: 2px solid #facc15;
+  border-radius: 16px;
+  padding: 18px 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+#chessStageArea .ch-promo-row { display: flex; gap: 10px; }
+#chessStageArea .ch-promo-btn {
+  width: 56px; height: 56px; font-size: 34px; border-radius: 10px;
+  border: 1.5px solid #94a3b8; background: #f8fafc; cursor: pointer;
+}
