@@ -39,7 +39,7 @@
             <option value="sliding">🔢 Sliding Puzzle</option>
             <option value="nanograms">▦ Nanograms</option>
             <option value="tetris">🧱 Tetris</option>
-            <!-- <option value="domino">🁣 Domino</option> -->
+            <option value="domino">🁣 Domino</option>
             <!-- <option value="rayas">⭕ Tic-Tac-Toe / Connect</option> -->
             <!-- <option value="chess">♛ Chess</option> -->
             <optgroup label="🃏 Cards">
@@ -187,6 +187,14 @@
                   <option value="tetris">🧱 Tetris Clásico</option>
                   <option value="random">❓ Random</option>
                 </select>
+                <select class="theme-select" id="dominoModeSelect" title="Select Domino variant" style="display: none;">
+                  <option value="random">❓ Random</option>
+                  <option value="classic6" selected>🁣 Classic Domino (0–6)</option>
+                  <option value="double9">🁣 Double-9 (0–9)</option>
+                  <option value="tri5">▲ Triomino (0–5)</option>
+                  <option value="tri6">▲ Triomino (0–6)</option>
+                  <option value="tri7">▲ Triomino (0–7)</option>
+                </select>
               </div>
               <div class="theme-group" id="pokerChipsGroup" style="display: none;">
                 <span class="theme-label" id="pokerChipsLabel">Starting Chips:</span>
@@ -271,6 +279,15 @@
                   <option value="4">4 — Hard (2 AIs)</option>
                   <option value="5">5 — Extreme (3 AIs)</option>
                 </select>
+                <select class="scramble-select" id="dominoOpponentsSelect" title="Number of AI Opponents (1 - 5)"
+                  style="display: none;">
+                  <option value="random">❓ Random</option>
+                  <option value="1" selected>1 AI</option>
+                  <option value="2">2 AIs</option>
+                  <option value="3">3 AIs</option>
+                  <option value="4">4 AIs</option>
+                  <option value="5">5 AIs</option>
+                </select>
               </div>
             </div>
           </div>
@@ -309,6 +326,10 @@
               <button type="button" class="undo-btn" id="btnRummyUndo" style="display:none;" disabled>↩ Undo</button>
               <button type="button" class="assist-btn" id="btnRummyHighlight" style="display:none;"
                 aria-pressed="false">💚 Highlight Cards: OFF</button>
+              <button type="button" class="assist-btn" id="btnDominoRadar" style="display:none;"
+                aria-pressed="false">📡 Radar: OFF</button>
+              <button type="button" class="assist-btn" id="btnDominoSpots" style="display:none;"
+                aria-pressed="false">🎯 Show Spots: OFF</button>
               <button type="button" id="btnTetrisAutoSuper"
                 style="display:none;background:linear-gradient(135deg,#7e22ce 0%,#a855f7 100%);border-color:#d8b4fe;color:#ffffff;"
                 title="Solves all levels up to 249">⚡ Solve Tetris</button>

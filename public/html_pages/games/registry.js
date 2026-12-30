@@ -162,10 +162,10 @@
       icon: '🁣',
       labelKey: 'domino',
       defaultMode: 'classic6',
-      modes: ['classic6', 'double9', 'tri5', 'tri6', 'tri7'],
+      modes: ['random', 'classic6', 'double9', 'tri5', 'tri6', 'tri7'],
       supportsSaveCode: true,
       styleHref: './modules/domino/styles.css',
-      topbarControls: [],
+      topbarControls: ['dominoModeSelect', 'dominoOpponentsSelect', 'btnDominoRadar', 'btnDominoSpots'],
       validationPills: []
     },
     {

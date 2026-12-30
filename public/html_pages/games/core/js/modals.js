@@ -141,6 +141,8 @@
     const activeGame = App.state.activeGame || 'rubik';
     const effectiveGame = (modalGame === 'random') ? activeGame : modalGame;
     const isEs = (getLang() === 'es');
+    const wScrLblReset = qs('winScrambleLabel');
+    if (wScrLblReset) wScrLblReset.textContent = isEs ? 'Dificultad' : 'Difficulty';
 
     if (effectiveGame === 'solitaire' || effectiveGame === 'poker') {
       const modeSel = qs(effectiveGame === 'poker' ? 'pokerModeSelect' : 'solitaireModeSelect');
@@ -273,7 +275,38 @@
         wScrSel.value = App.state.isWelcomeModalOpen ? 'random' : '3';
       }
       return;
-    } else if (['domino', 'rayas', 'chess'].includes(effectiveGame)) {
+    } else if (effectiveGame === 'domino') {
+      const dmModeSel = qs('dominoModeSelect');
+      const dmOppSel = qs('dominoOpponentsSelect');
+      if (wModeBox) wModeBox.style.display = '';
+      if (wModeSel) {
+        wModeSel.innerHTML = [
+          `<option value="random">${isEs ? '❓ Al azar' : '❓ Random'}</option>`,
+          `<option value="classic6">${isEs ? '🁣 Dominó Clásico (0–6)' : '🁣 Classic Domino (0–6)'}</option>`,
+          `<option value="double9">${isEs ? '🁣 Doble-9 (0–9)' : '🁣 Double-9 (0–9)'}</option>`,
+          `<option value="tri5">${isEs ? '▲ Triominó (0–5)' : '▲ Triomino (0–5)'}</option>`,
+          `<option value="tri6">${isEs ? '▲ Triominó (0–6)' : '▲ Triomino (0–6)'}</option>`,
+          `<option value="tri7">${isEs ? '▲ Triominó (0–7)' : '▲ Triomino (0–7)'}</option>`
+        ].join('');
+        wModeSel.value = App.state.isWelcomeModalOpen ? 'random' : ((dmModeSel && dmModeSel.value) || 'random');
+      }
+      if (wThemeBox) wThemeBox.style.display = 'none';
+      const wScrLbl = qs('winScrambleLabel');
+      if (wScrLbl) wScrLbl.textContent = isEs ? 'Oponentes' : 'Opponents';
+      const wScrSel = qs('winScrambleSelect');
+      if (wScrSel) {
+        wScrSel.innerHTML = [
+          `<option value="random">${isEs ? '❓ Al azar' : '❓ Random'}</option>`,
+          `<option value="1">${isEs ? '1 IA' : '1 AI'}</option>`,
+          `<option value="2">${isEs ? '2 IAs' : '2 AIs'}</option>`,
+          `<option value="3">${isEs ? '3 IAs' : '3 AIs'}</option>`,
+          `<option value="4">${isEs ? '4 IAs' : '4 AIs'}</option>`,
+          `<option value="5">${isEs ? '5 IAs' : '5 AIs'}</option>`
+        ].join('');
+        wScrSel.value = App.state.isWelcomeModalOpen ? 'random' : ((dmOppSel && dmOppSel.value) || 'random');
+      }
+      return;
+    } else if (['rayas', 'chess'].includes(effectiveGame)) {
       if (wModeBox) wModeBox.style.display = 'none';
       if (wThemeBox) wThemeBox.style.display = 'none';
     } else if (effectiveGame === 'sudoku') {
