@@ -2265,10 +2265,18 @@
           state.activeTheme = opts.theme;
         }
       }
-      if (opts.difficulty && DIFF_TO_LEVEL[String(opts.difficulty)]) {
+      if (opts.difficulty === 'random') {
+        const pool = [1, 2, 3, 4, 5].filter(l => l !== state.level);
+        state.level = pool[Math.floor(Math.random() * pool.length)] || 3;
+      } else if (opts.difficulty && DIFF_TO_LEVEL[String(opts.difficulty)]) {
         state.level = DIFF_TO_LEVEL[String(opts.difficulty)];
       } else if (opts.difficulty && Number(opts.difficulty) >= 1 && Number(opts.difficulty) <= 5) {
         state.level = Number(opts.difficulty);
+      } else {
+        const scrSel = qs('scrambleCount');
+        if (scrSel && scrSel.value && scrSel.value !== 'random' && DIFF_TO_LEVEL[String(scrSel.value)]) {
+          state.level = DIFF_TO_LEVEL[String(scrSel.value)];
+        }
       }
 
       // Configure difficulty parameters (matching original coleccion_solitarios.html)
@@ -2405,6 +2413,14 @@
             ? solNS.SOLITAIRE_MODES[Math.floor(Math.random() * solNS.SOLITAIRE_MODES.length)]
             : v;
           dealNewGame({ mode: nextMode });
+        }, { signal });
+      }
+
+      const diffSel = qs('scrambleCount');
+      if (diffSel) {
+        diffSel.addEventListener('change', (e) => {
+          if (App.state.activeGame !== 'solitaire') return;
+          dealNewGame({ mode: state.mode, difficulty: e.target.value, theme: state.activeTheme });
         }, { signal });
       }
 
