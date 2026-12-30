@@ -187,7 +187,7 @@
       modes: ['classic'],
       supportsSaveCode: true,
       styleHref: './modules/chess/styles.css',
-      topbarControls: [],
+      topbarControls: ['chessDiffSelect', 'chessThemeGroup', 'chessPiecesGroup', 'btnChessUndo', 'btnChessFlip'],
       validationPills: []
     }
   ];

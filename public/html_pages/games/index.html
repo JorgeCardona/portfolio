@@ -41,7 +41,7 @@
             <option value="tetris">🧱 Tetris</option>
             <option value="domino">🁣 Domino</option>
             <option value="rayas">⭕ Tic-Tac-Toe</option>
-            <!-- <option value="chess">♛ Chess</option> -->
+            <option value="chess">♛ Chess</option>
             <optgroup label="🃏 Cards">
               <option value="rummy">🃏 Rummy</option>
               <option value="solitaire">♠ Solitaire</option>
@@ -255,6 +255,31 @@
                   <option value="continue">Continue full board</option>
                 </select>
               </div>
+              <div class="theme-group" id="chessThemeGroup" style="display: none;">
+                <span class="theme-label">Board:</span>
+                <select class="theme-select" id="chessThemeSelect" title="Chess board theme">
+                  <option value="random">❓ Random</option>
+                  <option value="green" selected>🟩 Green</option>
+                  <option value="wood">🪵 Wood</option>
+                </select>
+              </div>
+              <div class="theme-group" id="chessPiecesGroup" style="display: none;">
+                <span class="theme-label">Pieces:</span>
+                <select class="theme-select" id="chessPiecesSelect" title="Chess piece style">
+                  <option value="random">❓ Random</option>
+                  <option value="icefire" selected>❄️🔥 Ice & Fire</option>
+                  <option value="classic">♟ Classic Staunton</option>
+                  <option value="neo">✨ Neo Modern</option>
+                  <option value="goldsilver">👑 Gold & Silver</option>
+                  <option value="neon">⚡ Cyber Neon</option>
+                  <option value="wood">🪵 Carved Wood</option>
+                  <option value="jewels">💎 Emerald & Ruby</option>
+                  <option value="flat">◾ Flat Contrast</option>
+                  <option value="gothic">🗡 Gothic</option>
+                  <option value="royalviolet">💜 Royal Violet</option>
+                  <option value="royal">🤴 Royal Emoji</option>
+                </select>
+              </div>
               <div class="theme-group" id="themeGroup">
                 <span class="theme-label" id="themeLabel">Theme:</span>
                 <select class="theme-select" id="themeSelect" title="Select the 16-item theme set or choose Random">
@@ -320,6 +345,15 @@
                   <option value="4">4</option>
                   <option value="5">5</option>
                 </select>
+                <select class="scramble-select" id="chessDiffSelect" title="Chess AI Difficulty (1 - 5)"
+                  style="display: none;">
+                  <option value="random">❓ Random</option>
+                  <option value="1">1</option>
+                  <option value="2">2</option>
+                  <option value="3" selected>3</option>
+                  <option value="4">4</option>
+                  <option value="5">5</option>
+                </select>
               </div>
             </div>
           </div>
@@ -363,6 +397,8 @@
               <button type="button" class="assist-btn" id="btnDominoSpots" style="display:none;"
                 aria-pressed="false">🎯 Show Spots: OFF</button>
               <button type="button" class="undo-btn" id="btnRayasUndo" style="display:none;" disabled>↩ Undo</button>
+              <button type="button" class="undo-btn" id="btnChessUndo" style="display:none;" disabled>↩ Undo</button>
+              <button type="button" id="btnChessFlip" style="display:none;">↕ Flip Board</button>
               <button type="button" id="btnTetrisAutoSuper"
                 style="display:none;background:linear-gradient(135deg,#7e22ce 0%,#a855f7 100%);border-color:#d8b4fe;color:#ffffff;"
                 title="Solves all levels up to 249">⚡ Solve Tetris</button>

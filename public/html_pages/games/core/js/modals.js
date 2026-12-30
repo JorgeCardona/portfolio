@@ -226,6 +226,7 @@
       if (wTetrisSizeLbl) wTetrisSizeLbl.textContent = isEs ? 'Tamaño' : 'Size';
       if (wTetrisSizeSel) {
         const curSizeSel = qs('tetrisDiffSelect');
+        if (curSizeSel) wTetrisSizeSel.innerHTML = curSizeSel.innerHTML;
         wTetrisSizeSel.value = App.state.isWelcomeModalOpen
           ? 'random'
           : ((curSizeSel && curSizeSel.value) || 'random');
@@ -343,9 +344,39 @@
         wScrSel.value = App.state.isWelcomeModalOpen ? 'random' : ((ryDiffSel && ryDiffSel.value) || 'random');
       }
       return;
-    } else if (['chess'].includes(effectiveGame)) {
+    } else if (effectiveGame === 'chess') {
+      const chThemeSel = qs('chessThemeSelect');
+      const chPiecesSel = qs('chessPiecesSelect');
+      const chDiffSel = qs('chessDiffSelect');
       if (wModeBox) wModeBox.style.display = 'none';
-      if (wThemeBox) wThemeBox.style.display = 'none';
+      if (wThemeBox) wThemeBox.style.display = '';
+      if (wThemeSel) {
+        wThemeSel.innerHTML = [
+          `<option value="random">${isEs ? '❓ Al azar' : '❓ Random'}</option>`,
+          `<option value="green">${isEs ? '🟩 Verde' : '🟩 Green'}</option>`,
+          `<option value="wood">${isEs ? '🪵 Madera' : '🪵 Wood'}</option>`
+        ].join('');
+        wThemeSel.value = App.state.isWelcomeModalOpen ? 'random' : ((chThemeSel && chThemeSel.value) || 'random');
+      }
+      if (wTetrisSizeBox) wTetrisSizeBox.style.display = '';
+      if (wTetrisSizeLbl) wTetrisSizeLbl.textContent = isEs ? 'Piezas' : 'Pieces';
+      if (wTetrisSizeSel && chPiecesSel) {
+        wTetrisSizeSel.innerHTML = chPiecesSel.innerHTML;
+        wTetrisSizeSel.value = App.state.isWelcomeModalOpen ? 'random' : (chPiecesSel.value || 'icefire');
+      }
+      const wScrSel = qs('winScrambleSelect');
+      if (wScrSel) {
+        wScrSel.innerHTML = [
+          `<option value="random">${isEs ? '❓ Al azar' : '❓ Random'}</option>`,
+          `<option value="1">1</option>`,
+          `<option value="2">2</option>`,
+          `<option value="3">3</option>`,
+          `<option value="4">4</option>`,
+          `<option value="5">5</option>`
+        ].join('');
+        wScrSel.value = App.state.isWelcomeModalOpen ? 'random' : ((chDiffSel && chDiffSel.value) || 'random');
+      }
+      return;
     } else if (effectiveGame === 'sudoku') {
       if (wModeBox) wModeBox.style.display = '';
       if (sudokuModeSel) {
