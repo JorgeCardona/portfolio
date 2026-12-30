@@ -40,7 +40,7 @@
             <option value="nanograms">▦ Nanograms</option>
             <option value="tetris">🧱 Tetris</option>
             <option value="domino">🁣 Domino</option>
-            <!-- <option value="rayas">⭕ Tic-Tac-Toe / Connect</option> -->
+            <option value="rayas">⭕ Tic-Tac-Toe</option>
             <!-- <option value="chess">♛ Chess</option> -->
             <optgroup label="🃏 Cards">
               <option value="rummy">🃏 Rummy</option>
@@ -195,6 +195,12 @@
                   <option value="tri6">▲ Triomino (0–6)</option>
                   <option value="tri7">▲ Triomino (0–7)</option>
                 </select>
+                <select class="theme-select" id="rayasModeSelect" title="Select Tic-Tac-Toe / Connect mode" style="display: none;">
+                  <option value="random">❓ Random</option>
+                  <option value="3" selected>⭕ Tic-Tac-Toe (3×3)</option>
+                  <option value="4">⭕ Connect 4 (7×6)</option>
+                  <option value="5">⭕ Connect 5 (9×7)</option>
+                </select>
               </div>
               <div class="theme-group" id="pokerChipsGroup" style="display: none;">
                 <span class="theme-label" id="pokerChipsLabel">Starting Chips:</span>
@@ -230,6 +236,23 @@
                   <option value="ocean">🌊 Abyss Ocean</option>
                   <option value="sakura">🌸 Sakura Night</option>
                   <option value="arctic">❄️ Arctic Ice</option>
+                </select>
+              </div>
+              <div class="theme-group" id="rayasThemeGroup" style="display: none;">
+                <span class="theme-label">Theme:</span>
+                <select class="theme-select" id="rayasThemeSelect" title="Tic-Tac-Toe visual theme">
+                  <option value="random">❓ Random</option>
+                  <option value="classic" selected>🎨 Classic</option>
+                  <option value="wood">🪵 Wood</option>
+                  <option value="royal">🤴 Royal</option>
+                </select>
+              </div>
+              <div class="theme-group" id="rayasEndModeGroup" style="display: none;">
+                <span class="theme-label">End Mode:</span>
+                <select class="theme-select" id="rayasEndModeSelect" title="End mode">
+                  <option value="stop">End on 1st line</option>
+                  <option value="ask" selected>Ask to continue</option>
+                  <option value="continue">Continue full board</option>
                 </select>
               </div>
               <div class="theme-group" id="themeGroup">
@@ -288,6 +311,15 @@
                   <option value="4">4 AIs</option>
                   <option value="5">5 AIs</option>
                 </select>
+                <select class="scramble-select" id="rayasDiffSelect" title="AI Difficulty (1 - 5)"
+                  style="display: none;">
+                  <option value="random">❓ Random</option>
+                  <option value="1">1</option>
+                  <option value="2">2</option>
+                  <option value="3" selected>3</option>
+                  <option value="4">4</option>
+                  <option value="5">5</option>
+                </select>
               </div>
             </div>
           </div>
@@ -330,6 +362,7 @@
                 aria-pressed="false">📡 Radar: OFF</button>
               <button type="button" class="assist-btn" id="btnDominoSpots" style="display:none;"
                 aria-pressed="false">🎯 Show Spots: OFF</button>
+              <button type="button" class="undo-btn" id="btnRayasUndo" style="display:none;" disabled>↩ Undo</button>
               <button type="button" id="btnTetrisAutoSuper"
                 style="display:none;background:linear-gradient(135deg,#7e22ce 0%,#a855f7 100%);border-color:#d8b4fe;color:#ffffff;"
                 title="Solves all levels up to 249">⚡ Solve Tetris</button>

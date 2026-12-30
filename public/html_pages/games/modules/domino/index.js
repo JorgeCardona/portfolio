@@ -510,7 +510,7 @@
       }
       renderDominoAll();
       if (dominoState.turn !== 'player') {
-        aiTimer = setTimeout(runDominoAITurn, 850);
+        aiTimer = setTimeout(runDominoAITurn, 1000);
       }
     }
 
@@ -593,7 +593,7 @@
       }
       dominoState.turn = getNextTurn(who);
       renderDominoAll();
-      if (dominoState.turn !== 'player') aiTimer = setTimeout(runDominoAITurn, 800);
+      if (dominoState.turn !== 'player') aiTimer = setTimeout(runDominoAITurn, 1000);
     }
 
     function drawDominoFor(who) {
@@ -629,7 +629,7 @@
       }
       dominoState.turn = getNextTurn(who);
       renderDominoAll();
-      if (dominoState.turn !== 'player') aiTimer = setTimeout(runDominoAITurn, 800);
+      if (dominoState.turn !== 'player') aiTimer = setTimeout(runDominoAITurn, 1000);
     }
 
     function runDominoAITurn() {
@@ -1543,7 +1543,7 @@
         openingTileId: d.openingTileId || null
       };
       renderDominoAll();
-      if (!dominoState.over && dominoState.turn !== 'player') aiTimer = setTimeout(runDominoAITurn, 800);
+      if (!dominoState.over && dominoState.turn !== 'player') aiTimer = setTimeout(runDominoAITurn, 1000);
     }
 
     function mount(stageHost) {

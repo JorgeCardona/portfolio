@@ -145,6 +145,14 @@
         if (opp === 'random' || /^[1-5]$/.test(opp)) qs('dominoOpponentsSelect').value = opp;
       }
     }
+    if (step.game === 'rayas') {
+      if (qs('rayasModeSelect') && step.mode) qs('rayasModeSelect').value = step.mode;
+      if (qs('rayasThemeSelect') && step.theme) qs('rayasThemeSelect').value = step.theme;
+      if (qs('rayasDiffSelect') && step.difficulty) {
+        const diff = String(step.difficulty);
+        if (diff === 'random' || /^[1-5]$/.test(diff)) qs('rayasDiffSelect').value = diff;
+      }
+    }
     if (step.game === 'tetris') {
       if (qs('tetrisModeSelect') && (step.mode === 'supertetris' || step.mode === 'tetris')) {
         qs('tetrisModeSelect').value = step.mode;
@@ -228,9 +236,9 @@
       'btnToggleViews', 'btnToggleSideCubes', 'btnToggleRubikSliceGuides', 'btnToggleTileCounts', 'btnToggleControls', 'btnUndo',
       'btnToggleRubikSolutionPause', 'btnSudokuRadar', 'btnPokerRadar', 'btnSudokuUndo', 'btnSudokuControls',
       'btnSlidingGuide', 'btnSlidingNumbers', 'btnSlidingArrows', 'btnSlidingUndo', 'btnSlidingControls',
-      'btnSolitaireAuto', 'btnSolitaireUndo', 'btnNanoUndo', 'btnRummyUndo', 'btnRummyHighlight', 'btnRummyControls', 'btnDominoRadar', 'btnDominoSpots',
+      'btnSolitaireAuto', 'btnSolitaireUndo', 'btnNanoUndo', 'btnRummyUndo', 'btnRummyHighlight', 'btnRummyControls', 'btnDominoRadar', 'btnDominoSpots', 'btnRayasUndo',
       'btnTetrisAutoSuper', 'btnTetrisExtraControls', 'btnTetrisNextHint', 'btnTetrisGhost', 'btnTetrisAidCredits', 'btnTetrisCodesHint', 'btnTetrisSfx', 'sfxVolumeGroup', 'btnTetrisLeftPanel', 'btnTetrisShopPanel',
-      'gameModeSelect', 'sudokuModeSelect', 'slidingModeSelect', 'solitaireModeSelect', 'pokerModeSelect', 'pokerChipsGroup', 'nanogramsModeSelect', 'rummyModeSelect', 'rummyDiffSelect', 'tetrisModeSelect', 'tetrisRaritySelect', 'tetrisSizeGroup', 'tetrisThemeGroup', 'dominoModeSelect', 'dominoOpponentsSelect'
+      'gameModeSelect', 'sudokuModeSelect', 'slidingModeSelect', 'solitaireModeSelect', 'pokerModeSelect', 'pokerChipsGroup', 'nanogramsModeSelect', 'rummyModeSelect', 'rummyDiffSelect', 'tetrisModeSelect', 'tetrisRaritySelect', 'tetrisSizeGroup', 'tetrisThemeGroup', 'dominoModeSelect', 'dominoOpponentsSelect', 'rayasModeSelect', 'rayasDiffSelect', 'rayasThemeGroup', 'rayasEndModeGroup'
     ];
     const allowedControls = new Set((entry && entry.topbarControls) || []);
     const defaultOnControls = new Set([
@@ -300,6 +308,11 @@
       if (scrambleCount) scrambleCount.style.display = 'none';
       if (themeGroup) themeGroup.style.display = 'none';
     } else if (entry && entry.id === 'domino') {
+      if (btnScramble) btnScramble.style.display = 'none';
+      if (scrambleGroup) scrambleGroup.style.display = '';
+      if (scrambleCount) scrambleCount.style.display = 'none';
+      if (themeGroup) themeGroup.style.display = 'none';
+    } else if (entry && entry.id === 'rayas') {
       if (btnScramble) btnScramble.style.display = 'none';
       if (scrambleGroup) scrambleGroup.style.display = '';
       if (scrambleCount) scrambleCount.style.display = 'none';
@@ -620,13 +633,13 @@
     const wTetrisSizeSel = qs('winTetrisSizeSelect');
     const manualStep = {
       game: targetGame,
-      mode: ((targetGame === 'tetris' || targetGame === 'rummy' || targetGame === 'domino') && wModeSel)
+      mode: ((targetGame === 'tetris' || targetGame === 'rummy' || targetGame === 'domino' || targetGame === 'rayas') && wModeSel)
         ? (wModeSel.value || 'random')
         : ((wModeSel && wModeSel.value !== 'random') ? wModeSel.value : (fallbackCombo.mode || 'random')),
-      theme: ((targetGame === 'tetris' || targetGame === 'rummy') && wThemeSel)
+      theme: ((targetGame === 'tetris' || targetGame === 'rummy' || targetGame === 'rayas') && wThemeSel)
         ? (wThemeSel.value || 'random')
         : ((wThemeSel && wThemeSel.value !== 'random') ? wThemeSel.value : (fallbackCombo.theme || 'random')),
-      difficulty: ((targetGame === 'tetris' || targetGame === 'rummy' || targetGame === 'domino') && wScrSel)
+      difficulty: ((targetGame === 'tetris' || targetGame === 'rummy' || targetGame === 'domino' || targetGame === 'rayas') && wScrSel)
         ? (wScrSel.value || 'random')
         : ((wScrSel && wScrSel.value !== 'random') ? wScrSel.value : (fallbackCombo.difficulty || '20')),
       ...(targetGame === 'domino' && wScrSel ? { opponents: wScrSel.value || 'random' } : {}),

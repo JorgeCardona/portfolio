@@ -268,7 +268,7 @@
         aiTimer = setTimeout(() => {
           const aiMv = pickAiMove(S, S.aiLevel);
           if (aiMv) commitMove(aiMv, 'Q');
-        }, 320);
+        }, 950);
       }
     }
 

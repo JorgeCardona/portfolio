@@ -11,6 +11,29 @@
     return App.games.solitaire || {};
   }
 
+  const RANK_HIGH = { '2': 2, '3': 3, '4': 4, '5': 5, '6': 6, '7': 7, '8': 8, '9': 9, '10': 10, 'J': 11, 'Q': 12, 'K': 13, 'A': 14 };
+  const RANK_LOW  = { 'A': 1, '2': 2, '3': 3, '4': 4, '5': 5, '6': 6, '7': 7, '8': 8, '9': 9, '10': 10, 'J': 11, 'Q': 12, 'K': 13 };
+  const SUIT_ORD  = { '♠': 0, '♥': 1, '♦': 2, '♣': 3 };
+
+  function sortCardsForDisplay(cards, variant, respectFaceUp = false) {
+    const isLow = (variant === 'razz');
+    const tbl = isLow ? RANK_LOW : RANK_HIGH;
+    const items = cards.map((card, origIdx) => ({ card, origIdx }));
+    items.sort((a, b) => {
+      if (respectFaceUp) {
+        const aUp = a.card.faceUp ? 1 : 0;
+        const bUp = b.card.faceUp ? 1 : 0;
+        if (aUp !== bUp) return bUp - aUp;
+        if (!aUp && !bUp) return a.origIdx - b.origIdx;
+      }
+      const ra = tbl[a.card.rank] || 0;
+      const rb = tbl[b.card.rank] || 0;
+      if (ra !== rb) return isLow ? (ra - rb) : (rb - ra);
+      return (SUIT_ORD[a.card.suit] ?? 9) - (SUIT_ORD[b.card.suit] ?? 9);
+    });
+    return items;
+  }
+
   function renderCardHtml(card, theme, opts = {}) {
     const sol = getSolitaireHelpers();
     const isRed = typeof sol.isRed === 'function' ? sol.isRed(card.suit) : (card.suit === '♥' || card.suit === '♦');
@@ -108,7 +131,7 @@
       const isSide = (posKey === 'left' || posKey === 'right');
       const cardsHtml = isOut
         ? `<div class="pk-out-tag">${isEs ? '❌ ELIMINADO' : '❌ OUT'}</div>`
-        : p.hole.map(c => {
+        : sortCardsForDisplay(p.hole, S.variant, true).map(({ card: c }) => {
             const cHtml = renderCardHtml(c, S.activeTheme, { forceHidden: !c.faceUp });
             return isSide ? `<div class="pk-card-rot-slot">${cHtml}</div>` : cHtml;
           }).join('');
@@ -213,7 +236,7 @@
     const heroEvalTxt = (S.phase === 'showdown' && hero.evalHigh)
       ? `<span class="pk-seat-badge">${isEs ? hero.evalHigh.nameEs : hero.evalHigh.nameEn}</span>`
       : (hero.bet > 0 ? `<span class="pk-seat-badge">${isEs ? 'Apuesta' : 'Bet'}: ${hero.bet}</span>` : '');
-    const heroCardsHtml = hero.hole.map((c, idx) => renderCardHtml(c, S.activeTheme, {
+    const heroCardsHtml = sortCardsForDisplay(hero.hole, S.variant, false).map(({ card: c, origIdx: idx }) => renderCardHtml(c, S.activeTheme, {
       idx,
       clickable: (S.phase === 'draw' && !hero.folded),
       selected: S.selectedDiscards.has(idx),

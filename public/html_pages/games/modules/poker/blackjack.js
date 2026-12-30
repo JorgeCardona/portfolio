@@ -154,7 +154,7 @@
         }
         callbacks.onUpdate();
         if (bj.turnOwner === 'luna' || bj.turnOwner === 'iris') {
-          bj.turnTimer = setTimeout(step, 520);
+          bj.turnTimer = setTimeout(step, 950);
         }
         return;
       }
@@ -170,11 +170,11 @@
         }
         callbacks.onUpdate();
         if (bj.turnOwner === 'iris') {
-          bj.turnTimer = setTimeout(step, 520);
+          bj.turnTimer = setTimeout(step, 950);
         }
       }
     };
-    bj.turnTimer = setTimeout(step, 480);
+    bj.turnTimer = setTimeout(step, 950);
   }
 
   function dealRound(bj, callbacks) {

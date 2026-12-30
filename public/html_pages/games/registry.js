@@ -172,11 +172,11 @@
       id: 'rayas',
       icon: '⭕',
       labelKey: 'rayas',
-      defaultMode: '4',
-      modes: ['3', '4', '5'],
+      defaultMode: '3',
+      modes: ['random', '3', '4', '5'],
       supportsSaveCode: true,
       styleHref: './modules/rayas/styles.css',
-      topbarControls: [],
+      topbarControls: ['rayasModeSelect', 'rayasDiffSelect', 'rayasThemeGroup', 'rayasEndModeGroup', 'btnRayasUndo'],
       validationPills: []
     },
     {

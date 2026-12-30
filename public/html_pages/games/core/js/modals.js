@@ -306,7 +306,44 @@
         wScrSel.value = App.state.isWelcomeModalOpen ? 'random' : ((dmOppSel && dmOppSel.value) || 'random');
       }
       return;
-    } else if (['rayas', 'chess'].includes(effectiveGame)) {
+    } else if (effectiveGame === 'rayas') {
+      const ryModeSel = qs('rayasModeSelect');
+      const ryThemeSel = qs('rayasThemeSelect');
+      const ryDiffSel = qs('rayasDiffSelect');
+      if (wModeBox) wModeBox.style.display = '';
+      if (wModeSel) {
+        wModeSel.innerHTML = [
+          `<option value="random">${isEs ? '❓ Al azar' : '❓ Random'}</option>`,
+          `<option value="3">⭕ Tic-Tac-Toe (3×3)</option>`,
+          `<option value="4">${isEs ? '⭕ Conecta 4 (7×6)' : '⭕ Connect 4 (7×6)'}</option>`,
+          `<option value="5">${isEs ? '⭕ Conecta 5 (9×7)' : '⭕ Connect 5 (9×7)'}</option>`
+        ].join('');
+        wModeSel.value = App.state.isWelcomeModalOpen ? 'random' : ((ryModeSel && ryModeSel.value) || 'random');
+      }
+      if (wThemeBox) wThemeBox.style.display = '';
+      if (wThemeSel) {
+        wThemeSel.innerHTML = [
+          `<option value="random">${isEs ? '❓ Al azar' : '❓ Random'}</option>`,
+          `<option value="classic">${isEs ? '🎨 Clásico' : '🎨 Classic'}</option>`,
+          `<option value="wood">${isEs ? '🪵 Madera' : '🪵 Wood'}</option>`,
+          `<option value="royal">🤴 Royal</option>`
+        ].join('');
+        wThemeSel.value = App.state.isWelcomeModalOpen ? 'random' : ((ryThemeSel && ryThemeSel.value) || 'random');
+      }
+      const wScrSel = qs('winScrambleSelect');
+      if (wScrSel) {
+        wScrSel.innerHTML = [
+          `<option value="random">${isEs ? '❓ Al azar' : '❓ Random'}</option>`,
+          `<option value="1">1</option>`,
+          `<option value="2">2</option>`,
+          `<option value="3">3</option>`,
+          `<option value="4">4</option>`,
+          `<option value="5">5</option>`
+        ].join('');
+        wScrSel.value = App.state.isWelcomeModalOpen ? 'random' : ((ryDiffSel && ryDiffSel.value) || 'random');
+      }
+      return;
+    } else if (['chess'].includes(effectiveGame)) {
       if (wModeBox) wModeBox.style.display = 'none';
       if (wThemeBox) wThemeBox.style.display = 'none';
     } else if (effectiveGame === 'sudoku') {
