@@ -4136,6 +4136,240 @@
       stageEl = null;
     }
 
+    function serializeState() {
+      const slowRem = Math.max(0, tSlowUntil - Date.now());
+      return {
+        mode: currentGameMode,
+        theme: currentThemeKey,
+        rows: tRows,
+        cols: tCols,
+        difficulty: tDifficulty,
+        board: tBoard.map(row => row.slice()),
+        piece: tPiece ? {
+          x: tPiece.x,
+          y: tPiece.y,
+          color: tPiece.color,
+          shape: tPiece.shape.map(r => r.slice()),
+          ...(tPiece.specialSkill ? { specialSkill: tPiece.specialSkill, specialIcon: tPiece.specialIcon } : {})
+        } : null,
+        nextQueue: tNextQueue.slice(),
+        bags: {
+          classic: tClassicBag.slice(),
+          basicCrazy: tBasicCrazyBag.slice(),
+          rare: tRareBag.slice(),
+          ghostBar: tGhostBarBag.slice()
+        },
+        counters: {
+          sinceRare: tPiecesSinceRare,
+          sinceBasicCrazy: tPiecesSinceBasicCrazy,
+          sinceVara: tPiecesSinceVara,
+          sinceVaraUltra: tPiecesSinceVaraUltra,
+          sinceGhostBar: tPiecesSinceGhostBar,
+          sincePunto: tPiecesSincePunto,
+          specialBarCooldown: tSpecialBarCooldown,
+          forceClassicAfterRare: tForceClassicAfterRare,
+          lastWasComplex: tLastWasComplex
+        },
+        stats: {
+          score: tScore,
+          lines: tLines,
+          level: tLevel,
+          over: tOver,
+          paused: tPaused,
+          piecesPlayed: tPiecesPlayed,
+          movesMade: tMovesMade,
+          lineStats: { ...tLineStats },
+          lineStatsAssisted: { ...tLineStatsAssisted }
+        },
+        economy: {
+          coins: tCoins,
+          lastClearBucket: tLastClearBucket,
+          streakCount: tStreakCount,
+          maxZoneReached: tMaxZoneReached,
+          milestonesClaimed: Array.from(tMilestonesClaimed),
+          lastMilestoneVal: { ...tLastMilestoneVal },
+          next5kPiecesBonus: tNext5kPiecesBonus,
+          nextPiecesRoulette: tNextPiecesRoulette
+        },
+        codes: {
+          konamiUsed: tKonamiUsed,
+          rouletteCodeUsed: tRouletteCodeUsed,
+          nextRouletteEvery50: tNextRouletteEvery50,
+          fastMegaCodeUsed: tFastMegaCodeUsed,
+          fastMegaNext: { ...tFastMegaNext },
+          piecesRouletteCodeUsed: tPiecesRouletteCodeUsed
+        },
+        boosts: {
+          slowRemainingMs: slowRem,
+          goldClearsLeft: tGoldClearsLeft,
+          goldMult: tGoldMult,
+          creditBoostLeft: tCreditBoostLeft,
+          creditBoostMult: tCreditBoostMult,
+          classicCalmLeft: tClassicCalmLeft,
+          forcedPieceIdx: tForcedPieceIdx,
+          forcedPieceLeft: tForcedPieceLeft
+        },
+        ui: {
+          showExtraControls,
+          showGameSummary,
+          showGhostPiece,
+          showNextHint,
+          showCodesHint,
+          allowAidCredits
+        }
+      };
+    }
+
+    function deserializeState(data) {
+      if (!data || typeof data !== 'object') return;
+      stopTetris();
+      cancelActiveSkill(false);
+      tBonusQueue = [];
+
+      currentGameMode = normalizeMode(data.mode || 'supertetris');
+      currentThemeKey = TETRIS_THEMES[data.theme] ? data.theme : 'emerald';
+      tRows = Math.max(10, Math.min(80, Number(data.rows) || 50));
+      tCols = Math.max(8, Math.min(60, Number(data.cols) || 40));
+      tDifficulty = normalizeDifficulty(data.difficulty ?? 3);
+
+      const isSuper = currentGameMode === 'supertetris';
+      tActiveShapes = isSuper ? SUPER_SHAPES : CLASSIC_SHAPES;
+      syncActiveColors();
+
+      if (Array.isArray(data.board) && data.board.length === tRows && Array.isArray(data.board[0]) && data.board[0].length === tCols) {
+        tBoard = data.board.map(row => row.slice());
+      } else {
+        tBoard = Array.from({ length: tRows }, () => Array(tCols).fill(null));
+      }
+
+      if (data.piece && Array.isArray(data.piece.shape) && data.piece.shape.length > 0) {
+        tPiece = {
+          x: Number(data.piece.x) || 0,
+          y: Number(data.piece.y) || 0,
+          color: data.piece.color || '#38bdf8',
+          shape: data.piece.shape.map(r => r.slice()),
+          ...(data.piece.specialSkill ? { specialSkill: data.piece.specialSkill, specialIcon: data.piece.specialIcon } : {})
+        };
+      } else {
+        tPiece = null;
+      }
+
+      tNextQueue = Array.isArray(data.nextQueue) ? data.nextQueue.slice() : [];
+      const b = data.bags || {};
+      tClassicBag = Array.isArray(b.classic) ? b.classic.slice() : [];
+      tBasicCrazyBag = Array.isArray(b.basicCrazy) ? b.basicCrazy.slice() : [];
+      tRareBag = Array.isArray(b.rare) ? b.rare.slice() : RARE_INDICES.map((_, i) => i);
+      tGhostBarBag = Array.isArray(b.ghostBar) ? b.ghostBar.slice() : [];
+
+      const cn = data.counters || {};
+      tPiecesSinceRare = Number(cn.sinceRare) || 0;
+      tPiecesSinceBasicCrazy = Number(cn.sinceBasicCrazy) || 0;
+      tPiecesSinceVara = Number(cn.sinceVara) || 0;
+      tPiecesSinceVaraUltra = Number(cn.sinceVaraUltra) || 0;
+      tPiecesSinceGhostBar = Number(cn.sinceGhostBar) || 0;
+      tPiecesSincePunto = Number(cn.sincePunto) || 0;
+      tSpecialBarCooldown = Number(cn.specialBarCooldown) || 0;
+      tForceClassicAfterRare = Boolean(cn.forceClassicAfterRare);
+      tLastWasComplex = Boolean(cn.lastWasComplex);
+
+      const st = data.stats || {};
+      tScore = Number(st.score) || 0;
+      tLines = Number(st.lines) || 0;
+      tLevel = Number(st.level) || 0;
+      tOver = Boolean(st.over);
+      tPaused = Boolean(st.paused);
+      tPiecesPlayed = Number(st.piecesPlayed) || 0;
+      tMovesMade = Number(st.movesMade) || 0;
+      const blankStats = { s1: 0, s2: 0, s3: 0, s4: 0, s5: 0, s6: 0, s7: 0, s8: 0, s9: 0 };
+      tLineStats = Object.assign({}, blankStats, st.lineStats || {});
+      tLineStatsAssisted = Object.assign({}, blankStats, st.lineStatsAssisted || {});
+
+      const ec = data.economy || {};
+      tCoins = Number(ec.coins) || 0;
+      tLastClearBucket = Number(ec.lastClearBucket) || 0;
+      tStreakCount = Number(ec.streakCount) || 0;
+      tMaxZoneReached = Math.max(1, Number(ec.maxZoneReached) || 1);
+      tMilestonesClaimed = new Set(Array.isArray(ec.milestonesClaimed) ? ec.milestonesClaimed : []);
+      tLastMilestoneVal = Object.assign({ score: 0, pieces: 0, lines: 0, level: 0 }, ec.lastMilestoneVal || {});
+      tNext5kPiecesBonus = Number(ec.next5kPiecesBonus) || 5000;
+      tNextPiecesRoulette = Number(ec.nextPiecesRoulette) || 1000;
+
+      const cd = data.codes || {};
+      tKonamiUsed = Boolean(cd.konamiUsed);
+      tRouletteCodeUsed = Boolean(cd.rouletteCodeUsed);
+      tNextRouletteEvery50 = Number(cd.nextRouletteEvery50) || 0;
+      tFastMegaCodeUsed = Boolean(cd.fastMegaCodeUsed);
+      tFastMegaNext = Object.assign({ s9: 1, s8: 2, s7: 3, s6: 5, s5: 8, s4: 10 }, cd.fastMegaNext || {});
+      tPiecesRouletteCodeUsed = Boolean(cd.piecesRouletteCodeUsed);
+
+      const bo = data.boosts || {};
+      const slowRem = Number(bo.slowRemainingMs) || 0;
+      tSlowUntil = slowRem > 0 ? Date.now() + slowRem : 0;
+      tGoldClearsLeft = Number(bo.goldClearsLeft) || 0;
+      tGoldMult = Math.max(1, Number(bo.goldMult) || 1);
+      tCreditBoostLeft = Number(bo.creditBoostLeft) || 0;
+      tCreditBoostMult = Math.max(1, Number(bo.creditBoostMult) || 1);
+      tClassicCalmLeft = Number(bo.classicCalmLeft) || 0;
+      tForcedPieceIdx = (bo.forcedPieceIdx === null || bo.forcedPieceIdx === undefined) ? null : Number(bo.forcedPieceIdx);
+      tForcedPieceLeft = Number(bo.forcedPieceLeft) || 0;
+
+      if (data.ui && typeof data.ui === 'object') {
+        if (typeof data.ui.showExtraControls === 'boolean') showExtraControls = data.ui.showExtraControls;
+        if (typeof data.ui.showGameSummary === 'boolean') showGameSummary = data.ui.showGameSummary;
+        if (typeof data.ui.showGhostPiece === 'boolean') showGhostPiece = data.ui.showGhostPiece;
+        if (typeof data.ui.showNextHint === 'boolean') showNextHint = data.ui.showNextHint;
+        if (typeof data.ui.showCodesHint === 'boolean') showCodesHint = data.ui.showCodesHint;
+        if (typeof data.ui.allowAidCredits === 'boolean') allowAidCredits = data.ui.allowAidCredits;
+      }
+
+      tClearing = false;
+      tClearingRows = [];
+      tClearFlash = 0;
+      tHint = null;
+      tAutoSuper = false;
+
+      if (tCanvas) {
+        tBlock = Math.max(9, Math.floor(480 / tRows));
+        tCanvas.width = tCols * tBlock;
+        tCanvas.height = tRows * tBlock;
+      }
+      applyTheme(currentThemeKey);
+      const modeSel = qs('tetrisModeSelect');
+      if (modeSel) modeSel.value = currentGameMode;
+      const diffSel = qs('tetrisRaritySelect');
+      if (diffSel) diffSel.value = String(tDifficulty);
+      if (tetrisDiffSelect) tetrisDiffSelect.value = `${tRows}x${tCols}`;
+      if (tetrisThemeSelect) tetrisThemeSelect.value = currentThemeKey;
+
+      fillNextQueue();
+      if (!tPiece && !tOver) tPiece = tNewPiece();
+
+      if (pauseOverlay) pauseOverlay.style.display = tPaused ? 'flex' : 'none';
+      if (pauseBadgeEl) pauseBadgeEl.style.display = tPaused ? 'inline-block' : 'none';
+      syncSectionVisibility();
+      updateTetrisHud();
+      renderNextQueue();
+      updateShopUI();
+      if (typeof renderSecretCodesUI === 'function') renderSecretCodesUI();
+      tDraw();
+
+      if (tSlowUntil > Date.now()) {
+        if (tSlowTimer) clearInterval(tSlowTimer);
+        tSlowTimer = setInterval(() => {
+          if (Date.now() >= tSlowUntil) {
+            clearInterval(tSlowTimer);
+            tSlowTimer = null;
+            startTetrisLoop();
+          }
+          updateShopUI();
+        }, 500);
+      }
+
+      if (!tPaused && !tOver) {
+        startTetrisLoop();
+      }
+    }
+
     return {
       id: 'tetris',
       mount,
@@ -4146,6 +4380,8 @@
       resetCurrent: () => initTetris({}),
       showSolution: () => handleAutoSuperClick(),
       requestAssist: () => handleHintClick(),
+      serializeState,
+      deserializeState,
       onPauseToggle: (paused) => {
         if (typeof paused === 'boolean' && paused !== tPaused) togglePause();
       },

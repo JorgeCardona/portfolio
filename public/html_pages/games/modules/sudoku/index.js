@@ -508,7 +508,7 @@
     }
 
     function deserializeState(data) {
-      const s = data && data.sudoku;
+      const s = (data && data.sudoku) ? data.sudoku : data;
       if (!s || !Array.isArray(s.initialBoard) || !Array.isArray(s.currentBoard) || !Array.isArray(s.regionColorMap)) {
         throw new Error('Incomplete Sudoku data.');
       }

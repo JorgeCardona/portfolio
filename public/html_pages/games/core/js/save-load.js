@@ -94,11 +94,15 @@
     });
   }
 
+  const GAME_CODE_TO_ID = ['rubik', 'sudoku', 'sliding', 'tetris', 'nanograms', 'solitaire', 'poker', 'rummy', 'domino', 'rayas', 'chess'];
+  const GAME_ID_TO_CODE = Object.fromEntries(GAME_CODE_TO_ID.map((id, idx) => [id, idx]));
+
   function buildCompactV2Array(p) {
     const isSdk = p.game === 'sudoku';
+    const gameCode = Object.prototype.hasOwnProperty.call(GAME_ID_TO_CODE, p.game) ? GAME_ID_TO_CODE[p.game] : 0;
     const meta = [
       2,
-      isSdk ? 1 : (p.game === 'sliding' ? 2 : 0),
+      gameCode,
       p.lang,
       p.theme,
       p.difficulty,
@@ -121,7 +125,7 @@
       ]);
     } else if (p.game === 'sliding' && p.sliding) {
       meta.push(p.sliding);
-    } else if (p.rubik) {
+    } else if (p.game === 'rubik' && p.rubik) {
       const r = p.rubik;
       const snap = r.initialSnapshot ? [
         packCubies(r.initialSnapshot.cubies),
@@ -139,6 +143,8 @@
         r.playerMoveCount,
         r.assistedMoveCount
       ]);
+    } else if (p.game && p[p.game]) {
+      meta.push(p[p.game]);
     }
     return meta;
   }
@@ -146,7 +152,7 @@
   function expandCompactV2Array(a) {
     if (!Array.isArray(a) || a[0] !== 2) throw new Error('Invalid v2 array');
     const gameCode = a[1];
-    const game = gameCode === 1 ? 'sudoku' : (gameCode === 2 ? 'sliding' : 'rubik');
+    const game = GAME_CODE_TO_ID[gameCode] || 'rubik';
     const p = {
       v: 1,
       game,
@@ -175,7 +181,7 @@
       };
     } else if (game === 'sliding' && d) {
       p.sliding = d;
-    } else if (Array.isArray(d)) {
+    } else if (game === 'rubik' && Array.isArray(d)) {
       p.rubik = {
         cubeMode: d[0],
         gridN: d[1],
@@ -195,6 +201,8 @@
         playerMoveCount: d[9],
         assistedMoveCount: d[10]
       };
+    } else if (game && d) {
+      p[game] = d;
     }
     return p;
   }
@@ -254,7 +262,13 @@
 
     const inst = App.utils.getActiveGameInstance();
     if (inst && typeof inst.serializeState === 'function') {
-      base[activeGame] = inst.serializeState();
+      const serialized = inst.serializeState();
+      // Support modules returning either flat state or { [activeGame]: state }
+      if (serialized && typeof serialized === 'object' && serialized[activeGame] && typeof serialized[activeGame] === 'object' && Object.keys(serialized).length === 1) {
+        base[activeGame] = serialized[activeGame];
+      } else {
+        base[activeGame] = serialized;
+      }
     }
     return base;
   }
@@ -263,7 +277,7 @@
     if (!data || typeof data !== 'object' || data.v !== 1) {
       throw new Error('Invalid or unsupported save version.');
     }
-    if (!['rubik', 'sudoku', 'sliding'].includes(data.game)) {
+    if (!GAME_CODE_TO_ID.includes(data.game)) {
       throw new Error('Unknown game type in code.');
     }
 
@@ -273,12 +287,12 @@
       const langSel = qs('langSelect');
       if (langSel) langSel.value = data.lang;
     }
-    if (data.theme && App.core.themes && App.core.themes.THEMES[data.theme]) {
+    if (data.game !== 'tetris' && data.theme && App.core.themes && App.core.themes.THEMES[data.theme]) {
       App.core.themes.setCurrentTheme(data.theme);
       App.core.themes.setThemeMode('fixed');
     }
     const scrSel = qs('scrambleCount');
-    if (scrSel && data.difficulty) scrSel.value = data.difficulty;
+    if (data.game !== 'tetris' && scrSel && data.difficulty) scrSel.value = data.difficulty;
 
     App.state.usedShowSolution = Boolean(data.usedShowSolution);
 
@@ -355,7 +369,7 @@
     btnDl?.addEventListener('click', () => {
       if (!saveOut || !saveOut.value) return;
       const active = App.state.activeGame || 'rubik';
-      const prefix = active === 'sudoku' ? 'sudoku_save' : (active === 'sliding' ? 'sliding_save' : 'rubik_save');
+      const prefix = active === 'sudoku' ? 'sudoku_save' : (active === 'sliding' ? 'sliding_save' : (active === 'tetris' ? 'tetris_save' : 'rubik_save'));
       const blob = new Blob([saveOut.value], { type: 'text/plain;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
