@@ -245,7 +245,7 @@
       'btnToggleViews', 'btnToggleSideCubes', 'btnToggleRubikSliceGuides', 'btnToggleTileCounts', 'btnToggleControls', 'btnUndo',
       'btnToggleRubikSolutionPause', 'btnSudokuRadar', 'btnPokerRadar', 'btnSudokuUndo', 'btnSudokuControls',
       'btnSlidingGuide', 'btnSlidingNumbers', 'btnSlidingArrows', 'btnSlidingUndo', 'btnSlidingControls',
-      'btnSolitaireAuto', 'btnSolitaireUndo', 'btnNanoUndo', 'btnRummyUndo', 'btnRummyHighlight', 'btnRummyControls', 'btnDominoRadar', 'btnDominoSpots', 'btnRayasUndo', 'btnChessUndo', 'btnChessFlip',
+      'btnSolitaireAuto', 'btnSolitaireUndo', 'btnNanoUndo', 'btnRummyUndo', 'btnRummyHighlight', 'btnRummyControls', 'btnDominoRadar', 'btnDominoSpots', 'btnRayasUndo', 'btnChessUndo', 'btnChessHints', 'btnChessFlip',
       'btnTetrisAutoSuper', 'btnTetrisExtraControls', 'btnTetrisNextHint', 'btnTetrisGhost', 'btnTetrisAidCredits', 'btnTetrisCodesHint', 'btnTetrisSfx', 'sfxVolumeGroup', 'btnTetrisLeftPanel', 'btnTetrisShopPanel',
       'gameModeSelect', 'sudokuModeSelect', 'slidingModeSelect', 'solitaireModeSelect', 'pokerModeSelect', 'pokerChipsGroup', 'nanogramsModeSelect', 'rummyModeSelect', 'rummyDiffSelect', 'tetrisModeSelect', 'tetrisRaritySelect', 'tetrisSizeGroup', 'tetrisThemeGroup', 'dominoModeSelect', 'dominoOpponentsSelect', 'rayasModeSelect', 'rayasDiffSelect', 'rayasThemeGroup', 'rayasEndModeGroup', 'chessModeSelect', 'chessDiffSelect', 'chessThemeGroup', 'chessPiecesGroup'
     ];

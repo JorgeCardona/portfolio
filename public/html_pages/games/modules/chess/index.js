@@ -93,7 +93,7 @@
   }
 
   let _svgUid = 0;
-  function renderPieceHTML(pc, pieceSet, gameMode = 'classic', delaySec = 0) {
+  function renderPieceHTML(pc, pieceSet, gameMode = 'classic', delaySec = 0, mirrorX = false) {
     const color = pc === pc.toUpperCase() ? 'w' : 'b';
     const type = pc.toLowerCase();
     const isW = color === 'w';
@@ -101,10 +101,9 @@
       const key = `${color}${type}`;
       const ds = delaySec ? `animation-delay:-${delaySec.toFixed(2)}s;` : '';
       if (ANIM_SPRITES.has(key)) {
-        const spriteKey = key === 'wp' ? 'bp' : key;
-        const extraCls = key === 'wp' ? ' ice-recolor' : '';
-        const queenOrbs = type === 'q' ? buildIdleAuraHTML(pc, delaySec) : '';
-        return `<div class="ch-sprite-anim ${isW ? 'white' : 'black'}${extraCls}" style="background-image:url('./modules/chess/assets/sprites/${spriteKey}_idle.jpg');${ds}"></div>${queenOrbs}`;
+        const cacheBust = '?v=8';
+        const mCls = mirrorX ? ' mirror-x' : '';
+        return `<div class="ch-sprite-anim ${isW ? 'white' : 'black'} sp-${key}${mCls}" style="background-image:url('./modules/chess/assets/sprites/${key}_idle.png${cacheBust}');${ds}"></div>`;
       }
       return `<img class="ch-super-piece ${isW ? 'white' : 'black'} pt-${type}"${ds ? ` style="${ds}"` : ''} src="./modules/chess/assets/${key}.png" alt="${key}" draggable="false" />${buildIdleAuraHTML(pc, delaySec)}`;
     }
@@ -373,6 +372,7 @@
     let lastAnnouncedTurn = null;
     let endData = null;
     let endOverlayDismissed = false;
+    let showMovesHint = false;
     let lastCaptureFx = null;
     let cinemaTimer = null;
     let cinemaAfterCb = null;
@@ -589,6 +589,12 @@
       }
       const undoBtn = qs('btnChessUndo');
       if (undoBtn) undoBtn.disabled = S.history.length === 0 || S.turn !== 'w';
+      const hintBtn = qs('btnChessHints');
+      if (hintBtn) {
+        hintBtn.setAttribute('aria-pressed', String(showMovesHint));
+        hintBtn.classList.toggle('active', showMovesHint);
+        hintBtn.textContent = showMovesHint ? (es ? '🎯 Ver Jugadas: ON' : '🎯 Show Moves: ON') : (es ? '🎯 Ver Jugadas: OFF' : '🎯 Show Moves: OFF');
+      }
     }
 
     function resetGame(opts = {}) {
@@ -596,6 +602,7 @@
       lastAnnouncedTurn = null;
       endData = null;
       endOverlayDismissed = false;
+      showMovesHint = false;
       if (opts.mode !== undefined) {
         S.chessMode = opts.mode === 'random'
           ? CHESS_MODES[Math.floor(Math.random() * CHESS_MODES.length)]
@@ -795,6 +802,12 @@
         S.flipped = !S.flipped;
         render();
       }, sig);
+      qs('btnChessHints')?.addEventListener('click', () => {
+        if (App.state.activeGame !== 'chess') return;
+        showMovesHint = !showMovesHint;
+        syncTopbarControls();
+        render();
+      }, sig);
     }
 
     function render() {
@@ -883,7 +896,15 @@
           btn.style.width = `${colW}px`;
           btn.style.height = `${rowH}px`;
           const idleDelay = ((r * 3 + c * 5) % 11) * 0.27;
-          let html = pc ? renderPieceHTML(pc, S.pieceSet, S.chessMode, idleDelay) : '';
+          const mirrorSide = pc && (
+            pc === 'K' ||
+            ((pc.toLowerCase() === 'n' || pc.toLowerCase() === 'p') && ci >= 4) ||
+            (pc.toLowerCase() === 'b' && ci < 4)
+          );
+          let html = pc ? renderPieceHTML(pc, S.pieceSet, S.chessMode, idleDelay, mirrorSide) : '';
+          if (showMovesHint && legalSet.has(`${r},${c}`)) {
+            html += `<svg class="ch-legal-svg" viewBox="0 0 100 100" preserveAspectRatio="none"><rect class="fill-tint" x="2" y="2" width="96" height="96" fill="rgba(239,68,68,0.12)" stroke="#ef4444" stroke-width="5"/><rect class="ch-legal-dash" x="2" y="2" width="96" height="96" fill="none" stroke="#ffffff" stroke-width="5" stroke-dasharray="10 10"/></svg>`;
+          }
           if (lastCaptureFx && lastCaptureFx.tr === r && lastCaptureFx.tc === c) {
             html += buildCaptureFxHTML(lastCaptureFx);
           }
@@ -919,12 +940,15 @@
           if (pt) pt.textContent = es ? 'Coronar peón:' : 'Promote pawn:';
           const pr = qs('chPromoRow');
           if (pr) {
+            const pNames = es
+              ? { Q: 'Dama', R: 'Torre', B: 'Alfil', N: 'Caballo' }
+              : { Q: 'Queen', R: 'Rook', B: 'Bishop', N: 'Knight' };
             pr.innerHTML = '';
             ['Q', 'R', 'B', 'N'].forEach(p => {
               const b = document.createElement('button');
               b.type = 'button';
               b.className = 'ch-promo-btn';
-              b.innerHTML = renderPieceHTML(p, S.pieceSet, S.chessMode);
+              b.innerHTML = `<div class="ch-promo-piece-box">${renderPieceHTML(p, S.pieceSet, S.chessMode)}</div><span class="ch-promo-label">${pNames[p]}</span>`;
               b.addEventListener('click', () => {
                 if (S.pendingPromo) commitMove(S.pendingPromo, p);
               });
@@ -986,6 +1010,7 @@
       lastAnnouncedTurn = null;
       endData = null;
       endOverlayDismissed = false;
+      showMovesHint = false;
       S.board = d.board.map(r => r.slice());
       S.turn = d.turn === 'b' ? 'b' : 'w';
       S.castling = Object.assign({ wK: true, wQ: true, bK: true, bQ: true }, d.castling || {});
