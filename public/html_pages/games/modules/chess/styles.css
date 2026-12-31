@@ -187,9 +187,11 @@
   width: 100%;
   height: 100%;
   background-size: 400% auto;
-  background-position-y: 58%;
-  -webkit-mask-image: radial-gradient(ellipse 66% 72% at 50% 50%, #000 58%, transparent 98%);
-  mask-image: radial-gradient(ellipse 66% 72% at 50% 50%, #000 58%, transparent 98%);
+  background-position-y: 54%;
+  /* Smoothly melt away the flat #1e2530 sprite background — NO rectangular card box! */
+  -webkit-mask-image: radial-gradient(ellipse 46% 52% at 50% 48%, #000 62%, transparent 98%);
+  mask-image: radial-gradient(ellipse 46% 52% at 50% 48%, #000 62%, transparent 98%);
+  mix-blend-mode: lighten;
 }
 
 #chessStageArea .ch-super-piece {
@@ -547,45 +549,38 @@
   100% { transform: scale(0.9) translateY(-10px); opacity: 0; }
 }
 
-/* 3-hit rapid attacker dash sequence */
+/* 3-hit rapid attacker dash sequence (no brightness filter on bg rectangle!) */
 #chessStageArea .ch-fighter.attacker .ch-sprite-anim {
-  animation: chSpriteSteps4 0.55s steps(4) infinite, chAttackerCombo 3.8s cubic-bezier(0.22, 0.85, 0.25, 1) forwards;
+  animation: chSpriteSteps4 0.7s steps(4) infinite, chAttackerCombo 2.4s cubic-bezier(0.22, 0.85, 0.25, 1) forwards;
 }
 
 @keyframes chAttackerCombo {
-  0%   { transform: translateX(-90px) scale(0.9); opacity: 0; }
-  12%  { transform: translateX(0) scale(1); opacity: 1; }
-  /* Hit 1 */
-  24%  { transform: translateX(130px) scale(1.12) rotate(4deg); }
-  31%  { transform: translateX(65px) scale(1.04); }
-  /* Hit 2 */
-  42%  { transform: translateX(155px) scale(1.16) rotate(-5deg); }
-  49%  { transform: translateX(80px) scale(1.06); }
-  /* Finisher Hit 3 */
-  60%  { transform: translateX(25px) scale(1.1) rotate(-8deg); filter: brightness(1.5) drop-shadow(0 0 26px var(--fx-col, #f97316)); }
-  66%  { transform: translateX(185px) scale(1.24) rotate(8deg); filter: brightness(1.8) drop-shadow(0 0 38px var(--fx-col, #f97316)); }
-  82%  { transform: translateX(110px) scale(1.05); opacity: 1; }
-  100% { transform: translateX(110px) scale(1.05); opacity: 1; }
+  0%   { transform: translateX(-60px) scale(0.92); opacity: 0; }
+  14%  { transform: translateX(0) scale(1); opacity: 1; }
+  30%  { transform: translateX(95px) scale(1.1); }
+  40%  { transform: translateX(50px) scale(1.03); }
+  54%  { transform: translateX(120px) scale(1.14); }
+  66%  { transform: translateX(150px) scale(1.2); }
+  100% { transform: translateX(90px) scale(1.05); opacity: 1; }
 }
 
+/* Victim stays on Frame 0 (does NOT fight back!) — only trembles, gets hit & shatters */
 #chessStageArea .ch-fighter.victim .ch-sprite-anim {
-  animation: chSpriteSteps4 2.4s steps(4) infinite, chVictimCombo 3.8s ease-out forwards;
+  background-position-x: 0% !important;
+  animation: chVictimTakeHit 2.4s ease-out forwards;
 }
 
-@keyframes chVictimCombo {
-  0%   { transform: translateX(90px) scale(0.9); opacity: 0; }
-  12%  { transform: translateX(0) scale(1); opacity: 1; }
-  /* Hit 1 recoil */
-  25%  { transform: translateX(26px) rotate(10deg); filter: brightness(2.8); }
-  32%  { transform: translateX(8px) rotate(-4deg); filter: brightness(1); }
-  /* Hit 2 recoil */
-  43%  { transform: translateX(48px) rotate(16deg) translateY(-10px); filter: brightness(3.0); }
-  50%  { transform: translateX(22px) rotate(-6deg); filter: brightness(1); }
-  /* Finisher K.O. launch */
-  66%  { transform: translateX(52px) scale(1.18) rotate(22deg); filter: brightness(4.0) saturate(0.1); opacity: 1; }
-  80%  { transform: translateX(180px) translateY(-38px) scale(0.45) rotate(68deg); filter: brightness(2.4) drop-shadow(0 0 28px var(--fx-col, #f97316)); opacity: 0.65; }
-  92%  { transform: translateX(240px) translateY(20px) scale(0.05) rotate(110deg); opacity: 0; }
-  100% { opacity: 0; }
+@keyframes chVictimTakeHit {
+  0%   { transform: translateX(60px) scale(0.92); opacity: 0; }
+  14%  { transform: translateX(0) scale(1); opacity: 1; }
+  22%  { transform: translateX(-5px); }
+  26%  { transform: translateX(5px); }
+  31%  { transform: translateX(24px) rotate(8deg) scale(0.96); }
+  42%  { transform: translateX(10px) rotate(-3deg); }
+  55%  { transform: translateX(40px) rotate(14deg) scale(0.92); }
+  68%  { transform: translateX(65px) rotate(22deg) scale(0.88); opacity: 0.9; }
+  84%  { transform: translateX(155px) translateY(-28px) rotate(52deg) scale(0.28); opacity: 0.35; }
+  100% { transform: translateX(190px) scale(0.02); opacity: 0; }
 }
 
 /* Rapid slash hit flashes */
@@ -600,9 +595,9 @@
   opacity: 0;
 }
 
-#chessStageArea .ch-combo-hit.h1 { animation: chHitFlash 0.42s ease-out 0.9s forwards; }
-#chessStageArea .ch-combo-hit.h2 { animation: chHitFlash 0.42s ease-out 1.55s forwards; }
-#chessStageArea .ch-combo-hit.h3 { animation: chHitFlash 0.85s ease-out 2.45s forwards; }
+#chessStageArea .ch-combo-hit.h1 { animation: chHitFlash 0.32s ease-out 0.65s forwards; }
+#chessStageArea .ch-combo-hit.h2 { animation: chHitFlash 0.32s ease-out 1.15s forwards; }
+#chessStageArea .ch-combo-hit.h3 { animation: chHitFlash 0.65s ease-out 1.55s forwards; }
 
 @keyframes chHitFlash {
   0% { opacity: 0; transform: scale(0.5); }

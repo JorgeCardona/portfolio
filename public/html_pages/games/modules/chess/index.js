@@ -491,9 +491,9 @@
           <div class="ch-combo-hit h1"><div class="ch-fx-slash"></div></div>
           <div class="ch-combo-hit h2"><div class="ch-fx-slash cross"></div></div>
           <div class="ch-combo-hit h3">${fxBody}${sparks}</div>
-          <div class="ch-combo-count" style="animation-delay:0.9s;">1 HIT!</div>
-          <div class="ch-combo-count" style="animation-delay:1.55s;">2 HITS!</div>
-          <div class="ch-combo-count" style="animation-delay:2.45s;">3 HITS · K.O.!</div>
+          <div class="ch-combo-count" style="animation-delay:0.65s;">1 HIT!</div>
+          <div class="ch-combo-count" style="animation-delay:1.15s;">2 HITS!</div>
+          <div class="ch-combo-count" style="animation-delay:1.55s;">K.O.!</div>
           <div class="ch-cinema-flash"></div>
           <div class="ch-cinema-ko">${es ? '💀 ¡DESTRUIDO!' : '💀 DESTROYED!'}</div>
         </div>
@@ -502,7 +502,7 @@
       ov.style.display = 'flex';
       cinemaAfterCb = onDone || null;
       if (cinemaTimer) clearTimeout(cinemaTimer);
-      cinemaTimer = setTimeout(() => hideCinema(), 4100);
+      cinemaTimer = setTimeout(() => hideCinema(), 2550);
     }
 
     function buildCaptureFxHTML(fx) {
