@@ -195,8 +195,155 @@
   background-position-y: 51%;
 }
 
+/* Promoted piece color tiers: 8 pure, unmistakable colors (NO purple/magenta/fuchsia, NO grayscale white/black).
+   For Queens, ONLY the 4 outer orbiting orbs are recolored via .ch-queen-orb-tint while keeping the Queen 100% original! */
+#chessStageArea .promo-tier-1 {
+  /* 1. Amarillo brillante */
+  --tier-filter: sepia(1) saturate(3.6) hue-rotate(18deg);
+}
+#chessStageArea .promo-tier-2 {
+  /* 2. Azul rey / cobalto */
+  --tier-filter: sepia(1) saturate(3.8) hue-rotate(184deg);
+}
+#chessStageArea .promo-tier-3 {
+  /* 3. Rojo puro / carmesí */
+  --tier-filter: sepia(1) saturate(4.0) hue-rotate(-38deg);
+}
+#chessStageArea .promo-tier-4 {
+  /* 4. Verde esmeralda / bandera */
+  --tier-filter: sepia(1) saturate(3.4) hue-rotate(94deg);
+}
+#chessStageArea .promo-tier-5 {
+  /* 5. Naranja intenso */
+  --tier-filter: sepia(1) saturate(3.9) hue-rotate(-14deg);
+}
+#chessStageArea .promo-tier-6 {
+  /* 6. Rosado pastel claro */
+  --tier-filter: sepia(1) saturate(1.9) hue-rotate(306deg) brightness(1.18);
+}
+#chessStageArea .promo-tier-7 {
+  /* 7. Café / chocolate */
+  --tier-filter: sepia(1) saturate(1.75) hue-rotate(-10deg) brightness(0.92) contrast(1.08);
+}
+#chessStageArea .promo-tier-8 {
+  /* 8. Turquesa / cian */
+  --tier-filter: sepia(1) saturate(3.2) hue-rotate(142deg);
+}
+
+/* Queen orbs-only overlay: leaves face/body/armor 100% original, tints ONLY the 4 outer orbs */
+#chessStageArea .ch-sprite-anim.queen-orbs-only {
+  position: relative;
+}
+#chessStageArea .ch-queen-orb-tint {
+  position: absolute;
+  inset: 0;
+  background-repeat: no-repeat;
+  background-size: 400% auto;
+  background-position: 0% 44%;
+  animation: chSpriteSteps4 2.1s steps(4) infinite;
+  pointer-events: none;
+  user-select: none;
+  filter: var(--tier-filter) brightness(1.18) saturate(1.25);
+}
+#chessStageArea .ch-fighter .ch-queen-orb-tint {
+  background-position-y: 50%;
+}
+
+#chessStageArea .ch-sprite-anim.white[class*="promo-tier-"] {
+  filter: var(--tier-filter) brightness(1.12) drop-shadow(0 6px 8px rgba(0, 0, 0, 0.78));
+}
+#chessStageArea .ch-sprite-anim.black[class*="promo-tier-"] {
+  filter: var(--tier-filter) brightness(1.22) contrast(1.06) drop-shadow(0 6px 8px rgba(0, 0, 0, 0.85));
+}
+
 #chessStageArea .ch-sprite-anim.mirror-x {
   transform: scaleX(-1);
+}
+
+#chessStageArea .ch-sprite-anim.sp-bk.mirror-x {
+  transform: scale(-1.06, 1.06);
+}
+
+/* Secret Codes floating card (Tetris-style) */
+#chessStageArea .ch-codes-card {
+  position: absolute;
+  top: 48px;
+  right: 12px;
+  width: 228px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.94);
+  border: 1.5px solid rgba(250, 204, 21, 0.55);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.72);
+  z-index: 25;
+  color: #f8fafc;
+}
+
+#chessStageArea .ch-codes-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: #fde047;
+}
+
+#chessStageArea .ch-codes-close {
+  border: none;
+  background: rgba(255, 255, 255, 0.1);
+  color: #e2e8f0;
+  border-radius: 6px;
+  width: 22px;
+  height: 22px;
+  cursor: pointer;
+  font-size: 0.75rem;
+  line-height: 1;
+}
+
+#chessStageArea .ch-codes-close:hover {
+  background: rgba(239, 68, 68, 0.55);
+}
+
+#chessStageArea .ch-codes-sub {
+  font-size: 0.72rem;
+  color: #94a3b8;
+  margin-bottom: 2px;
+}
+
+#chessStageArea .ch-code-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 9px;
+  border-radius: 8px;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  background: rgba(30, 41, 59, 0.92);
+  color: #f8fafc;
+  cursor: pointer;
+  font-size: 0.76rem;
+  font-weight: 700;
+  transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+}
+
+#chessStageArea .ch-code-item:hover {
+  border-color: #fde047;
+  background: rgba(51, 65, 85, 0.98);
+  transform: translateY(-1px);
+}
+
+#chessStageArea .ch-code-seq {
+  font-family: monospace;
+  font-size: 0.68rem;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: rgba(15, 23, 42, 0.85);
+  color: #38bdf8;
+  border: 1px solid rgba(56, 189, 248, 0.3);
 }
 
 #chessStageArea .ch-sprite-anim.ice-recolor {
@@ -212,8 +359,21 @@
 #chessStageArea .ch-fighter .ch-sprite-anim {
   width: 100%;
   height: 100%;
+  background-size: contain;
   background-size: 400% auto;
-  background-position-y: 54%;
+  background-position-y: 50%;
+}
+
+/* Keep every fighter (Queen vs Queen, Bishop vs Bishop, etc.) fully visible head-to-toe */
+#chessStageArea .ch-fighter {
+  position: relative;
+  width: min(44%, 290px);
+  height: 92%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 4;
+  overflow: visible;
 }
 
 #chessStageArea .ch-super-piece {
@@ -587,6 +747,29 @@
 }
 
 /* Victim stays on Frame 0 (does NOT fight back!) — only trembles, gets hit & shatters */
+#chessStageArea .ch-fighter .ch-sprite-anim.sp-wq,
+#chessStageArea .ch-fighter .ch-sprite-anim.sp-bq {
+  background-position-y: 50%;
+}
+
+#chessStageArea .ch-fighter .ch-sprite-anim.sp-bk {
+  transform: none;
+  background-position-y: 50%;
+}
+
+#chessStageArea .ch-fighter .ch-face-left,
+#chessStageArea .ch-fighter .ch-face-normal {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#chessStageArea .ch-fighter .ch-face-left {
+  transform: scaleX(-1);
+}
+
 #chessStageArea .ch-fighter.victim .ch-sprite-anim {
   background-position-x: 0% !important;
   animation: chVictimTakeHit 2.4s ease-out forwards;
@@ -1147,7 +1330,8 @@
   box-shadow: inset 0 0 0 3px #ef4444;
 }
 
-#chessStageArea .ch-sq.legal .ch-legal-svg {
+#chessStageArea .ch-sq.legal .ch-legal-svg,
+#chessStageArea .ch-sq.danger .ch-danger-svg {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -1156,12 +1340,13 @@
   z-index: 9;
 }
 
-#chessStageArea .ch-sq.legal .ch-legal-dash {
+#chessStageArea .ch-sq.legal .ch-legal-dash,
+#chessStageArea .ch-sq.danger .ch-danger-dash {
   animation: chMarchDash 0.75s linear infinite;
 }
 
 #chessStageArea .ch-sq.legal.capture .ch-legal-svg rect.fill-tint {
-  fill: rgba(239, 68, 68, 0.28);
+  fill: rgba(34, 197, 94, 0.28);
 }
 
 @keyframes chMarchDash {
@@ -1169,32 +1354,32 @@
   to   { stroke-dashoffset: -20; }
 }
 
-/* Turn banner (top, non-blocking, <= 950ms) */
+/* Turn banner (centered, large & bold, <= 900ms) */
 #chessStageArea .ch-turn-banner {
   position: absolute;
-  top: 48px;
+  top: 50%;
   left: 50%;
-  transform: translate(-50%, 0) scale(0.92);
+  transform: translate(-50%, -50%) scale(0.9);
   pointer-events: none;
   z-index: 25;
-  padding: 8px 18px;
+  padding: 14px 32px;
   border-radius: 999px;
-  font-size: 1.02rem;
+  font-size: clamp(1.4rem, 3.2vw, 2.25rem);
   font-weight: 900;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   white-space: nowrap;
   opacity: 0;
-  background: rgba(2, 6, 23, 0.9);
-  border: 2.5px solid #38bdf8;
+  background: rgba(2, 6, 23, 0.92);
+  border: 3px solid #38bdf8;
   color: #7dd3fc;
-  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.6), 0 0 24px rgba(56, 189, 248, 0.5);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.72), 0 0 36px rgba(56, 189, 248, 0.6);
   transition: opacity 0.18s ease, transform 0.18s ease;
 }
 
 #chessStageArea .ch-turn-banner.show {
   opacity: 1;
-  transform: translate(-50%, 0) scale(1);
+  transform: translate(-50%, -50%) scale(1);
 }
 
 #chessStageArea .ch-turn-banner.player {

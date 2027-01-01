@@ -195,7 +195,8 @@
                   <option value="tri6">▲ Triomino (0–6)</option>
                   <option value="tri7">▲ Triomino (0–7)</option>
                 </select>
-                <select class="theme-select" id="rayasModeSelect" title="Select Tic-Tac-Toe / Connect mode" style="display: none;">
+                <select class="theme-select" id="rayasModeSelect" title="Select Tic-Tac-Toe / Connect mode"
+                  style="display: none;">
                   <option value="random">❓ Random</option>
                   <option value="3" selected>⭕ Tic-Tac-Toe (3×3)</option>
                   <option value="4">⭕ Connect 4 (7×6)</option>
@@ -283,6 +284,14 @@
                   <option value="gothic">🗡 Gothic</option>
                   <option value="royalviolet">💜 Royal Violet</option>
                   <option value="royal">🤴 Royal Emoji</option>
+                </select>
+              </div>
+              <div class="theme-group" id="chessSideGroup" style="display: none;">
+                <span class="theme-label">Side:</span>
+                <select class="theme-select" id="chessSideSelect" title="Play as White or Black">
+                  <option value="random">❓ Random</option>
+                  <option value="w" selected>⚪ White</option>
+                  <option value="b">⚫ Black</option>
                 </select>
               </div>
               <div class="theme-group" id="themeGroup">
@@ -397,14 +406,20 @@
               <button type="button" class="undo-btn" id="btnRummyUndo" style="display:none;" disabled>↩ Undo</button>
               <button type="button" class="assist-btn" id="btnRummyHighlight" style="display:none;"
                 aria-pressed="false">💚 Highlight Cards: OFF</button>
-              <button type="button" class="assist-btn" id="btnDominoRadar" style="display:none;"
-                aria-pressed="false">📡 Radar: OFF</button>
-              <button type="button" class="assist-btn" id="btnDominoSpots" style="display:none;"
-                aria-pressed="false">🎯 Show Spots: OFF</button>
+              <button type="button" class="assist-btn" id="btnDominoRadar" style="display:none;" aria-pressed="false">📡
+                Radar: OFF</button>
+              <button type="button" class="assist-btn" id="btnDominoSpots" style="display:none;" aria-pressed="false">🎯
+                Show Spots: OFF</button>
               <button type="button" class="undo-btn" id="btnRayasUndo" style="display:none;" disabled>↩ Undo</button>
               <button type="button" class="undo-btn" id="btnChessUndo" style="display:none;" disabled>↩ Undo</button>
-              <button type="button" class="assist-btn" id="btnChessHints" style="display:none;"
-                aria-pressed="false">🎯 Show Moves: OFF</button>
+              <button type="button" class="assist-btn" id="btnChessHints" style="display:none;" aria-pressed="false">🎯
+                Show Moves: OFF</button>
+              <button type="button" class="assist-btn" id="btnChessDanger" style="display:none;" aria-pressed="false">⚠️
+                Show Danger: OFF</button>
+              <button type="button" class="assist-btn" id="btnChessLastMove" style="display:none;"
+                aria-pressed="false">👣 Last Move: OFF</button>
+              <button type="button" class="assist-btn" id="btnChessCodes" style="display:none;"
+                aria-pressed="false">🔑 Codes: OFF</button>
               <button type="button" id="btnChessFlip" style="display:none;">↕ Flip Board</button>
               <button type="button" id="btnTetrisAutoSuper"
                 style="display:none;background:linear-gradient(135deg,#7e22ce 0%,#a855f7 100%);border-color:#d8b4fe;color:#ffffff;"
@@ -435,7 +450,9 @@
                 <div style="display:flex;align-items:center;gap:6px;width:100%;justify-content:space-between;">
                   <button id="btnMusic" style="padding: 4px 10px; font-size: 12px;" title="Toggle music">🎵 Music:
                     ON</button>
-                  <button type="button" class="assist-btn" id="btnTetrisSfx" style="display:none;padding: 4px 10px; font-size: 12px; width: auto;" aria-pressed="true" title="Toggle sound effects">🔊 SFX: ON</button>
+                  <button type="button" class="assist-btn" id="btnTetrisSfx"
+                    style="display:none;padding: 4px 10px; font-size: 12px; width: auto;" aria-pressed="true"
+                    title="Toggle sound effects">🔊 SFX: ON</button>
                   <button id="btnRandomMusic" style="padding: 4px 8px; font-size: 12px;"
                     title="Pick another random song">❓</button>
                 </div>
@@ -529,11 +546,21 @@
             <div class="menu-grid-btns">
               <button type="button" id="btnToggleControls" title="Show/Hide cube controls panel">🎛️ Controls:
                 ON</button>
-              <button type="button" class="assist-btn active" id="btnRummyControls" style="display:none;padding:5px 10px;font-size:12px;" aria-pressed="true" title="Show/hide controls bar">🎛 Controls: ON</button>
-              <button type="button" class="assist-btn active" id="btnSlidingControls" style="display:none;padding:5px 10px;font-size:12px;" aria-pressed="true" title="Show/hide controls bar">🎛 Controls: ON</button>
-              <button type="button" class="assist-btn active" id="btnSudokuControls" style="display:none;padding:5px 10px;font-size:12px;" aria-pressed="true" title="Show/hide controls bar">🎛 Controls: ON</button>
-              <button type="button" class="assist-btn active" id="btnTetrisLeftPanel" style="display:none;padding:5px 10px;font-size:12px;" aria-pressed="true" title="Show/hide left menu bar">📊 Left Menu Bar: ON</button>
-              <button type="button" class="assist-btn active" id="btnTetrisShopPanel" style="display:none;padding:5px 10px;font-size:12px;" aria-pressed="true" title="Show/hide shop bar">🛒 Shop Bar: ON</button>
+              <button type="button" class="assist-btn active" id="btnRummyControls"
+                style="display:none;padding:5px 10px;font-size:12px;" aria-pressed="true"
+                title="Show/hide controls bar">🎛 Controls: ON</button>
+              <button type="button" class="assist-btn active" id="btnSlidingControls"
+                style="display:none;padding:5px 10px;font-size:12px;" aria-pressed="true"
+                title="Show/hide controls bar">🎛 Controls: ON</button>
+              <button type="button" class="assist-btn active" id="btnSudokuControls"
+                style="display:none;padding:5px 10px;font-size:12px;" aria-pressed="true"
+                title="Show/hide controls bar">🎛 Controls: ON</button>
+              <button type="button" class="assist-btn active" id="btnTetrisLeftPanel"
+                style="display:none;padding:5px 10px;font-size:12px;" aria-pressed="true"
+                title="Show/hide left menu bar">📊 Left Menu Bar: ON</button>
+              <button type="button" class="assist-btn active" id="btnTetrisShopPanel"
+                style="display:none;padding:5px 10px;font-size:12px;" aria-pressed="true" title="Show/hide shop bar">🛒
+                Shop Bar: ON</button>
               <button class="help-btn" id="btnHelp" title="How to play"
                 style="width:auto;padding:5px 10px;font-size:12px;">? Help</button>
             </div>
@@ -615,6 +642,22 @@
             <option value="25x15">25 × 15 (Amplio • ×6 pts)</option>
             <option value="20x10">20 × 10 (Clásico • ×7 pts)</option>
             <option value="15x10">15 × 10 (Compacto • ×8 pts)</option>
+          </select>
+        </div>
+        <div class="win-opt-box" id="winChessSideBox" style="display: none;">
+          <span class="win-opt-label" id="winChessSideLabel">Side</span>
+          <select class="win-opt-select" id="winChessSideSelect">
+            <option value="random" selected>❓ Random</option>
+            <option value="w">⚪ White</option>
+            <option value="b">⚫ Black</option>
+          </select>
+        </div>
+        <div class="win-opt-box" id="winChessSideBox" style="display: none;">
+          <span class="win-opt-label" id="winChessSideLabel">Side</span>
+          <select class="win-opt-select" id="winChessSideSelect">
+            <option value="random" selected>❓ Random</option>
+            <option value="w">⚪ White</option>
+            <option value="b">⚫ Black</option>
           </select>
         </div>
         <div class="win-opt-box" id="winMusicBox">

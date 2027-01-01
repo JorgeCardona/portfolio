@@ -245,9 +245,9 @@
       'btnToggleViews', 'btnToggleSideCubes', 'btnToggleRubikSliceGuides', 'btnToggleTileCounts', 'btnToggleControls', 'btnUndo',
       'btnToggleRubikSolutionPause', 'btnSudokuRadar', 'btnPokerRadar', 'btnSudokuUndo', 'btnSudokuControls',
       'btnSlidingGuide', 'btnSlidingNumbers', 'btnSlidingArrows', 'btnSlidingUndo', 'btnSlidingControls',
-      'btnSolitaireAuto', 'btnSolitaireUndo', 'btnNanoUndo', 'btnRummyUndo', 'btnRummyHighlight', 'btnRummyControls', 'btnDominoRadar', 'btnDominoSpots', 'btnRayasUndo', 'btnChessUndo', 'btnChessHints', 'btnChessFlip',
+      'btnSolitaireAuto', 'btnSolitaireUndo', 'btnNanoUndo', 'btnRummyUndo', 'btnRummyHighlight', 'btnRummyControls', 'btnDominoRadar', 'btnDominoSpots', 'btnRayasUndo', 'btnChessUndo', 'btnChessHints', 'btnChessDanger', 'btnChessLastMove', 'btnChessCodes', 'btnChessFlip',
       'btnTetrisAutoSuper', 'btnTetrisExtraControls', 'btnTetrisNextHint', 'btnTetrisGhost', 'btnTetrisAidCredits', 'btnTetrisCodesHint', 'btnTetrisSfx', 'sfxVolumeGroup', 'btnTetrisLeftPanel', 'btnTetrisShopPanel',
-      'gameModeSelect', 'sudokuModeSelect', 'slidingModeSelect', 'solitaireModeSelect', 'pokerModeSelect', 'pokerChipsGroup', 'nanogramsModeSelect', 'rummyModeSelect', 'rummyDiffSelect', 'tetrisModeSelect', 'tetrisRaritySelect', 'tetrisSizeGroup', 'tetrisThemeGroup', 'dominoModeSelect', 'dominoOpponentsSelect', 'rayasModeSelect', 'rayasDiffSelect', 'rayasThemeGroup', 'rayasEndModeGroup', 'chessModeSelect', 'chessDiffSelect', 'chessThemeGroup', 'chessPiecesGroup'
+      'gameModeSelect', 'sudokuModeSelect', 'slidingModeSelect', 'solitaireModeSelect', 'pokerModeSelect', 'pokerChipsGroup', 'nanogramsModeSelect', 'rummyModeSelect', 'rummyDiffSelect', 'tetrisModeSelect', 'tetrisRaritySelect', 'tetrisSizeGroup', 'tetrisThemeGroup', 'dominoModeSelect', 'dominoOpponentsSelect', 'rayasModeSelect', 'rayasDiffSelect', 'rayasThemeGroup', 'rayasEndModeGroup', 'chessModeSelect', 'chessDiffSelect', 'chessThemeGroup', 'chessPiecesGroup', 'chessSideGroup'
     ];
     const allowedControls = new Set((entry && entry.topbarControls) || []);
     const defaultOnControls = new Set([
@@ -645,6 +645,7 @@
     }
 
     const wTetrisSizeSel = qs('winTetrisSizeSelect');
+    const wChessSideSel = qs('winChessSideSelect');
     const manualStep = {
       game: targetGame,
       mode: ((targetGame === 'tetris' || targetGame === 'rummy' || targetGame === 'domino' || targetGame === 'rayas' || targetGame === 'chess') && wModeSel)
@@ -658,6 +659,7 @@
         : ((wScrSel && wScrSel.value !== 'random') ? wScrSel.value : (fallbackCombo.difficulty || '20')),
       ...(targetGame === 'domino' && wScrSel ? { opponents: wScrSel.value || 'random' } : {}),
       ...(targetGame === 'chess' && wTetrisSizeSel ? { pieces: wTetrisSizeSel.value || 'random' } : {}),
+      ...(targetGame === 'chess' && wChessSideSel ? { side: wChessSideSel.value || 'random' } : {}),
       ...(targetGame === 'tetris' && wTetrisSizeSel ? { size: wTetrisSizeSel.value || 'random' } : {})
     };
     recordPlayedSignature(manualStep.game, manualStep.mode, manualStep.theme, manualStep.difficulty);

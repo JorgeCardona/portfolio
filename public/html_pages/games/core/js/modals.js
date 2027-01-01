@@ -137,6 +137,10 @@
     const wTetrisSizeSel = qs('winTetrisSizeSelect');
     const wTetrisSizeLbl = qs('winTetrisSizeLabel');
     if (wTetrisSizeBox) wTetrisSizeBox.style.display = 'none';
+    const wChessSideBox = qs('winChessSideBox');
+    const wChessSideSel = qs('winChessSideSelect');
+    const wChessSideLbl = qs('winChessSideLabel');
+    if (wChessSideBox) wChessSideBox.style.display = 'none';
 
     const activeGame = App.state.activeGame || 'rubik';
     const effectiveGame = (modalGame === 'random') ? activeGame : modalGame;
@@ -348,6 +352,7 @@
       const chModeSel = qs('chessModeSelect');
       const chThemeSel = qs('chessThemeSelect');
       const chPiecesSel = qs('chessPiecesSelect');
+      const chSideSel = qs('chessSideSelect');
       const chDiffSel = qs('chessDiffSelect');
       if (wModeBox) wModeBox.style.display = '';
       if (wModeSel) {
@@ -372,6 +377,16 @@
       if (wTetrisSizeSel && chPiecesSel) {
         wTetrisSizeSel.innerHTML = chPiecesSel.innerHTML;
         wTetrisSizeSel.value = App.state.isWelcomeModalOpen ? 'random' : (chPiecesSel.value || 'icefire');
+      }
+      if (wChessSideBox) wChessSideBox.style.display = '';
+      if (wChessSideLbl) wChessSideLbl.textContent = isEs ? 'Lado' : 'Side';
+      if (wChessSideSel) {
+        wChessSideSel.innerHTML = [
+          `<option value="random">${isEs ? '❓ Al azar' : '❓ Random'}</option>`,
+          `<option value="w">${isEs ? '⚪ Blancas' : '⚪ White'}</option>`,
+          `<option value="b">${isEs ? '⚫ Negras' : '⚫ Black'}</option>`
+        ].join('');
+        wChessSideSel.value = App.state.isWelcomeModalOpen ? 'random' : ((chSideSel && chSideSel.value) || 'random');
       }
       const wScrSel = qs('winScrambleSelect');
       if (wScrSel) {
@@ -551,24 +566,29 @@
     if (wEffort) wEffort.style.display = 'none';
     if (shareFb) shareFb.textContent = '';
 
-    const isSdk = resolvedGame === 'sudoku';
-    const isSl = resolvedGame === 'sliding';
-    const isSol = resolvedGame === 'solitaire';
-    const isPk = resolvedGame === 'poker';
-    const isNg = resolvedGame === 'nanograms';
+    const SETUP_META = {
+      rubik:     { emojis: '🧊 ✨ 🎮', esTitle: '🧊 Nuevo Juego Rubik',    enTitle: '🧊 New Rubik Game',       esSub: 'Configura tu nueva partida de Rubik.',          enSub: 'Configure your new Rubik game.' },
+      sudoku:    { emojis: '🧩 ✨ 🎮', esTitle: '🧩 Nuevo Juego Sudoku',   enTitle: '🧩 New Sudoku Game',      esSub: 'Configura tu nueva partida de Sudoku.',         enSub: 'Configure your new Sudoku game.' },
+      sliding:   { emojis: '🔢 ✨ 🎮', esTitle: '🔢 Nuevo Juego Sliding',  enTitle: '🔢 New Sliding Game',     esSub: 'Configura tu nueva partida de Sliding Puzzle.', enSub: 'Configure your new Sliding Puzzle game.' },
+      solitaire: { emojis: '♠ ✨ 🎮',  esTitle: '♠ Nuevo Solitario',       enTitle: '♠ New Solitaire Game',    esSub: 'Configura tu nueva partida de Solitario.',      enSub: 'Configure your new Solitaire game.' },
+      poker:     { emojis: '🃏 ✨ 🎮', esTitle: '🃏 Nuevo Póker',          enTitle: '🃏 New Poker Game',       esSub: 'Configura tu nueva partida de Póker.',          enSub: 'Configure your new Poker game.' },
+      nanograms: { emojis: '▦ ✨ 🎮',  esTitle: '▦ Nuevo Nanograms',       enTitle: '▦ New Nanograms Game',    esSub: 'Configura tu nuevo puzzle Nanograms.',          enSub: 'Configure your new Nanograms puzzle.' },
+      rummy:     { emojis: '🃏 ✨ 🎮', esTitle: '🃏 Nuevo Rummy',          enTitle: '🃏 New Rummy Game',       esSub: 'Configura tu nueva partida de Rummy.',          enSub: 'Configure your new Rummy game.' },
+      tetris:    { emojis: '🧱 ✨ 🎮', esTitle: '🧱 Nuevo Tetris',         enTitle: '🧱 New Tetris Game',      esSub: 'Configura tu nueva partida de Tetris.',         enSub: 'Configure your new Tetris game.' },
+      domino:    { emojis: '🁣 ✨ 🎮', esTitle: '🁣 Nuevo Dominó',         enTitle: '🁣 New Domino Game',      esSub: 'Configura tu nueva partida de Dominó.',         enSub: 'Configure your new Domino game.' },
+      rayas:     { emojis: '⭕ ✨ 🎮', esTitle: '⭕ Nuevo Tic-Tac-Toe',    enTitle: '⭕ New Tic-Tac-Toe Game', esSub: 'Configura tu nueva partida de Tic-Tac-Toe.',    enSub: 'Configure your new Tic-Tac-Toe game.' },
+      chess:     { emojis: '♛ ✨ 🎮',  esTitle: '♛ Nuevo Ajedrez',         enTitle: '♛ New Chess Game',        esSub: 'Configura tu nueva partida de Ajedrez.',        enSub: 'Configure your new Chess game.' }
+    };
+    const meta = SETUP_META[resolvedGame] || SETUP_META.rubik;
     if (wEmojis) {
       wEmojis.style.display = '';
-      wEmojis.textContent = isSdk ? '🧩 ✨ 🎮' : (isSl ? '🔢 ✨ 🎮' : (isSol ? '♠ ✨ 🎮' : (isPk ? '🃏 ✨ 🎮' : (isNg ? '▦ ✨ 🎮' : '🧊 ✨ 🎮'))));
+      wEmojis.textContent = meta.emojis;
     }
     if (wTitle) {
-      wTitle.textContent = isEs
-        ? (isSdk ? '🧩 Nuevo Juego Sudoku' : (isSl ? '🔢 Nuevo Juego Sliding' : (isSol ? '♠ Nuevo Solitario' : (isPk ? '🃏 Nuevo Póker' : (isNg ? '▦ Nuevo Nanograms' : '🧊 Nuevo Juego Rubik')))))
-        : (isSdk ? '🧩 New Sudoku Game' : (isSl ? '🔢 New Sliding Game' : (isSol ? '♠ New Solitaire Game' : (isPk ? '🃏 New Poker Game' : (isNg ? '▦ New Nanograms Game' : '🧊 New Rubik Game')))));
+      wTitle.textContent = isEs ? meta.esTitle : meta.enTitle;
     }
     if (wSub) {
-      wSub.textContent = isEs
-        ? (isSdk ? 'Configura tu nueva partida de Sudoku.' : (isSl ? 'Configura tu nueva partida de Sliding Puzzle.' : (isSol ? 'Configura tu nueva partida de Solitario.' : (isPk ? 'Configura tu nueva partida de Póker.' : (isNg ? 'Configura tu nuevo puzzle Nanograms.' : 'Configura tu nueva partida de Rubik.')))))
-        : (isSdk ? 'Configure your new Sudoku game.' : (isSl ? 'Configure your new Sliding Puzzle game.' : (isSol ? 'Configure your new Solitaire game.' : (isPk ? 'Configure your new Poker game.' : (isNg ? 'Configure your new Nanograms puzzle.' : 'Configure your new Rubik game.')))));
+      wSub.textContent = isEs ? meta.esSub : meta.enSub;
     }
     if (wAgain) wAgain.textContent = isEs ? '▶ Comenzar' : '▶ Start Game';
     if (wShare) wShare.style.display = 'none';

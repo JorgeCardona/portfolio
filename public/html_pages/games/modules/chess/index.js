@@ -25,6 +25,8 @@
   // Pieces that have real 4-frame fighting-game idle sprite sheets
   // ('wp' reuses 'bp_idle.jpg' tinted to Ice/Silver until image quota resets for native wp_idle.jpg)
   const ANIM_SPRITES = new Set(['bk', 'bq', 'br', 'bb', 'bn', 'bp', 'wk', 'wq', 'wr', 'wb', 'wn', 'wp']);
+  // Sprites whose native frame art faces LEFT (all others face RIGHT / forward-right)
+  const NATURALLY_FACES_LEFT = new Set(['bb']);
 
   function getPieceSetLabels(es) {
     return {
@@ -93,17 +95,23 @@
   }
 
   let _svgUid = 0;
-  function renderPieceHTML(pc, pieceSet, gameMode = 'classic', delaySec = 0, mirrorX = false) {
+  function renderPieceHTML(pc, pieceSet, gameMode = 'classic', delaySec = 0, mirrorX = false, promoTier = 0) {
     const color = pc === pc.toUpperCase() ? 'w' : 'b';
     const type = pc.toLowerCase();
     const isW = color === 'w';
+    const tierCls = promoTier > 0 ? ` promo-tier-${((promoTier - 1) % 8) + 1}` : '';
     if (gameMode === 'super') {
       const key = `${color}${type}`;
       const ds = delaySec ? `animation-delay:-${delaySec.toFixed(2)}s;` : '';
       if (ANIM_SPRITES.has(key)) {
         const cacheBust = '?v=8';
         const mCls = mirrorX ? ' mirror-x' : '';
-        return `<div class="ch-sprite-anim ${isW ? 'white' : 'black'} sp-${key}${mCls}" style="background-image:url('./modules/chess/assets/sprites/${key}_idle.png${cacheBust}');${ds}"></div>`;
+        const url = `./modules/chess/assets/sprites/${key}_idle.png${cacheBust}`;
+        if (type === 'q' && promoTier > 0) {
+          const maskUrl = `./modules/chess/assets/sprites/${key}_orb_mask.png?v=1`;
+          return `<div class="ch-sprite-anim ${isW ? 'white' : 'black'} sp-${key}${mCls} queen-orbs-only" style="background-image:url('${url}');${ds}"><div class="ch-queen-orb-tint${tierCls}" style="background-image:url('${maskUrl}');${ds}"></div></div>`;
+        }
+        return `<div class="ch-sprite-anim ${isW ? 'white' : 'black'} sp-${key}${mCls}${tierCls}" style="background-image:url('${url}');${ds}"></div>`;
       }
       return `<img class="ch-super-piece ${isW ? 'white' : 'black'} pt-${type}"${ds ? ` style="${ds}"` : ''} src="./modules/chess/assets/${key}.png" alt="${key}" draggable="false" />${buildIdleAuraHTML(pc, delaySec)}`;
     }
@@ -180,9 +188,15 @@
     ];
   }
 
+  function initPromoTiers() {
+    return Array.from({ length: 8 }, () => Array(8).fill(0));
+  }
+
   function cloneState(S) {
     return {
       board: S.board.map(r => r.slice()),
+      promoTiers: S.promoTiers ? S.promoTiers.map(r => r.slice()) : initPromoTiers(),
+      promoCounts: S.promoCounts ? { ...S.promoCounts } : {},
       turn: S.turn,
       castling: { ...S.castling },
       ep: S.ep ? { ...S.ep } : null,
@@ -348,17 +362,19 @@
     }
   }
 
-  function pickAiMove(S, level) {
-    const mvs = legalMoves(S, 'b');
+  function pickAiMove(S, level, aiColor = 'b') {
+    const mvs = legalMoves(S, aiColor);
     if (!mvs.length) return null;
     if (level === 1) return mvs[Math.floor(Math.random() * mvs.length)];
     const depth = level >= 4 ? 2 : 1;
-    let bestScore = Infinity;
+    const isMax = aiColor === 'w';
+    let bestScore = isMax ? -Infinity : Infinity;
     let bestMove = mvs[0];
     for (const mv of mvs) {
-      const sc = alphaBeta(applyMove(S, mv), depth - 1, -Infinity, Infinity, true);
+      const sc = alphaBeta(applyMove(S, mv), depth - 1, -Infinity, Infinity, !isMax);
       const jitter = level <= 2 ? (Math.random() * 80 - 40) : 0;
-      if (sc + jitter < bestScore) { bestScore = sc + jitter; bestMove = mv; }
+      const tot = sc + jitter;
+      if (isMax ? (tot > bestScore) : (tot < bestScore)) { bestScore = tot; bestMove = mv; }
     }
     return bestMove;
   }
@@ -373,12 +389,17 @@
     let endData = null;
     let endOverlayDismissed = false;
     let showMovesHint = false;
+    let showDangerHint = false;
+    let showLastMoveHint = false;
+    let showCodesCard = false;
     let lastCaptureFx = null;
     let cinemaTimer = null;
     let cinemaAfterCb = null;
 
     const S = {
       board: initBoard(),
+      promoTiers: initPromoTiers(),
+      promoCounts: {},
       turn: 'w',
       castling: { wK: true, wQ: true, bK: true, bQ: true },
       ep: null,
@@ -387,6 +408,7 @@
       selected: null,
       aiLevel: 3,
       chessMode: 'super',
+      playerColor: 'w',
       woodBoard: false,
       pieceSet: 'icefire',
       flipped: false,
@@ -404,9 +426,10 @@
       const el = qs('chTurnBanner');
       if (!el || S.over) return;
       const es = isEs();
-      const isPlayer = turn === 'w';
+      const isPlayer = turn === S.playerColor;
+      const sideLabel = turn === 'w' ? (es ? 'Blancas' : 'White') : (es ? 'Negras' : 'Black');
       if (isPlayer) {
-        el.textContent = es ? '⭐ TU TURNO (Blancas)' : '⭐ YOUR TURN (White)';
+        el.textContent = es ? `⭐ TU TURNO (${sideLabel})` : `⭐ YOUR TURN (${sideLabel})`;
       } else {
         const bot = getBotLabel(S.aiLevel);
         el.textContent = es ? `TURNO DE ${bot.toUpperCase()}` : `${bot.toUpperCase()} TURN`;
@@ -476,16 +499,23 @@
         ? `<div class="ch-sky-strike"><svg viewBox="0 0 80 220" width="100%" height="100%" style="filter:drop-shadow(0 0 14px ${col});"><polygon points="48,0 14,104 42,104 22,220 72,88 44,88" fill="#ffffff" stroke="${col}" stroke-width="5"/></svg></div>`
         : '';
 
+      const attKey = fx.attacker.toLowerCase() === fx.attacker ? `b${fx.attacker}` : `w${fx.attacker.toLowerCase()}`;
+      const vicKey = fx.victim.toLowerCase() === fx.victim ? `b${fx.victim}` : `w${fx.victim.toLowerCase()}`;
+      const attFlip = NATURALLY_FACES_LEFT.has(attKey);
+      const vicFlip = !NATURALLY_FACES_LEFT.has(vicKey);
+
       ov.style.setProperty('--fx-col', col);
       ov.innerHTML = `
         <div class="ch-cinema-title">${titles[type] || '💥!'}</div>
         <div class="ch-cinema-arena ch-cinema-shake">
           <div class="ch-stage-spot left"></div>
           <div class="ch-stage-spot right"></div>
-          <div class="ch-fighter attacker${isCaster ? ' caster' : ''}">${renderPieceHTML(fx.attacker, S.pieceSet, S.chessMode)}</div>
+          <div class="ch-fighter attacker${isCaster ? ' caster' : ''}">
+            <div class="${attFlip ? 'ch-face-left' : 'ch-face-normal'}">${renderPieceHTML(fx.attacker, S.pieceSet, S.chessMode, 0, false, fx.attackerTier || 0)}</div>
+          </div>
           <div class="ch-fighter victim">
             <span class="ch-panic-bubble">${panicIcon}</span>
-            ${renderPieceHTML(fx.victim, S.pieceSet, S.chessMode)}
+            <div class="${vicFlip ? 'ch-face-left' : 'ch-face-normal'}">${renderPieceHTML(fx.victim, S.pieceSet, S.chessMode, 0, false, fx.victimTier || 0)}</div>
           </div>
           ${skyStrike}
           <div class="ch-combo-hit h1"><div class="ch-fx-slash"></div></div>
@@ -588,13 +618,146 @@
         diffSel.value = String(S.aiLevel);
       }
       const undoBtn = qs('btnChessUndo');
-      if (undoBtn) undoBtn.disabled = S.history.length === 0 || S.turn !== 'w';
+      if (undoBtn) undoBtn.disabled = S.history.length === 0 || S.turn !== S.playerColor;
+      const sideSel = qs('chessSideSelect');
+      if (sideSel) {
+        Array.from(sideSel.options).forEach(opt => {
+          if (opt.value === 'random') opt.textContent = es ? '❓ Al azar' : '❓ Random';
+          else if (opt.value === 'w') opt.textContent = es ? '⚪ Blancas' : '⚪ White';
+          else if (opt.value === 'b') opt.textContent = es ? '⚫ Negras' : '⚫ Black';
+        });
+        if (App.state.activeGame === 'chess' && sideSel.value !== 'random') sideSel.value = S.playerColor;
+      }
       const hintBtn = qs('btnChessHints');
       if (hintBtn) {
         hintBtn.setAttribute('aria-pressed', String(showMovesHint));
         hintBtn.classList.toggle('active', showMovesHint);
         hintBtn.textContent = showMovesHint ? (es ? '🎯 Ver Jugadas: ON' : '🎯 Show Moves: ON') : (es ? '🎯 Ver Jugadas: OFF' : '🎯 Show Moves: OFF');
       }
+      const dangerBtn = qs('btnChessDanger');
+      if (dangerBtn) {
+        dangerBtn.setAttribute('aria-pressed', String(showDangerHint));
+        dangerBtn.classList.toggle('active', showDangerHint);
+        dangerBtn.textContent = showDangerHint ? (es ? '⚠️ Peligro: ON' : '⚠️ Show Danger: ON') : (es ? '⚠️ Peligro: OFF' : '⚠️ Show Danger: OFF');
+      }
+      const lastBtn = qs('btnChessLastMove');
+      if (lastBtn) {
+        lastBtn.setAttribute('aria-pressed', String(showLastMoveHint));
+        lastBtn.classList.toggle('active', showLastMoveHint);
+        lastBtn.textContent = showLastMoveHint ? (es ? '👣 Última Jugada: ON' : '👣 Last Move: ON') : (es ? '👣 Última Jugada: OFF' : '👣 Last Move: OFF');
+      }
+      const codesBtn = qs('btnChessCodes');
+      if (codesBtn) {
+        codesBtn.setAttribute('aria-pressed', String(showCodesCard));
+        codesBtn.classList.toggle('active', showCodesCard);
+        codesBtn.textContent = showCodesCard ? (es ? '🔑 Códigos: ON' : '🔑 Codes: ON') : (es ? '🔑 Códigos: OFF' : '🔑 Codes: OFF');
+      }
+    }
+
+    function scheduleAiIfNeeded() {
+      if (S.over || S.turn === S.playerColor || App.state.activeGame !== 'chess') return;
+      if (aiTimer || cinemaTimer) return;
+      aiTimer = setTimeout(() => {
+        aiTimer = null;
+        if (S.over || S.turn === S.playerColor || App.state.activeGame !== 'chess') return;
+        try {
+          const aiMv = pickAiMove(S, S.aiLevel, S.turn);
+          if (aiMv) commitMove(aiMv, 'Q');
+          else render();
+        } catch (err) {
+          console.error('[Chess AI error]', err);
+        }
+      }, 950);
+    }
+
+    function applyPawnTransformCode(targetType) {
+      if (S.over) return;
+      const es = isEs();
+      const t = targetType.toLowerCase();
+      if (!['q', 'n', 'b', 'r'].includes(t)) return;
+      const pawnChar = S.playerColor === 'w' ? 'P' : 'p';
+      const newChar = S.playerColor === 'w' ? t.toUpperCase() : t;
+      let changed = 0;
+      const nextBoard = S.board.map(r => r.slice());
+      const nextTiers = (S.promoTiers || initPromoTiers()).map(r => r.slice());
+      const nextCounts = { ...(S.promoCounts || {}) };
+      const countKey = `${S.playerColor}${t}`;
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          if (nextBoard[r][c] === pawnChar) {
+            nextBoard[r][c] = newChar;
+            const nextTier = (nextCounts[countKey] || 0) + 1;
+            nextCounts[countKey] = nextTier;
+            nextTiers[r][c] = nextTier;
+            changed++;
+          }
+        }
+      }
+      if (!changed) {
+        const el = qs('chTurnBanner');
+        if (el) {
+          el.textContent = es ? '⚠️ No tienes peones para cambiar' : '⚠️ No pawns left to transform';
+          el.classList.add('show');
+          if (turnBannerTimer) clearTimeout(turnBannerTimer);
+          turnBannerTimer = setTimeout(() => { el.classList.remove('show'); turnBannerTimer = null; }, 1100);
+        }
+        return;
+      }
+      S.history.push(cloneState(S));
+      S.board = nextBoard;
+      S.promoTiers = nextTiers;
+      S.promoCounts = nextCounts;
+      S.selected = null;
+      const names = es
+        ? { q: 'Reinas 👑', n: 'Caballos 🐴', b: 'Alfiles 🧙', r: 'Torres 🏰' }
+        : { q: 'Queens 👑', n: 'Knights 🐴', b: 'Bishops 🧙', r: 'Rooks 🏰' };
+      const el = qs('chTurnBanner');
+      if (el) {
+        el.textContent = es ? `🔑 ¡${changed} peones → ${names[t]}!` : `🔑 ${changed} pawns → ${names[t]}!`;
+        el.classList.add('player', 'show');
+        if (turnBannerTimer) clearTimeout(turnBannerTimer);
+        turnBannerTimer = setTimeout(() => { el.classList.remove('show'); turnBannerTimer = null; }, 1200);
+      }
+      render();
+    }
+
+    function updateCodesCardUI() {
+      const card = qs('chCodesCard');
+      if (!card) return;
+      card.style.display = showCodesCard ? 'flex' : 'none';
+      if (!showCodesCard) return;
+      const es = isEs();
+      card.innerHTML = `
+        <div class="ch-codes-header">
+          <span>${es ? '🔑 Códigos Secretos' : '🔑 Secret Codes'}</span>
+          <button type="button" class="ch-codes-close" id="chCodesCloseBtn" title="${es ? 'Cerrar' : 'Close'}">✕</button>
+        </div>
+        <div class="ch-codes-sub">${es ? 'Clic para transformar tus peones:' : 'Click to transform your pawns:'}</div>
+        <button type="button" class="ch-code-item" data-ch-code="q">
+          <span class="ch-code-name">👑 ${es ? 'Peones → Reinas' : 'Pawns → Queens'}</span>
+          <span class="ch-code-seq">Q-Q-Q</span>
+        </button>
+        <button type="button" class="ch-code-item" data-ch-code="n">
+          <span class="ch-code-name">🐴 ${es ? 'Peones → Caballos' : 'Pawns → Knights'}</span>
+          <span class="ch-code-seq">N-N-N</span>
+        </button>
+        <button type="button" class="ch-code-item" data-ch-code="b">
+          <span class="ch-code-name">🧙 ${es ? 'Peones → Alfiles' : 'Pawns → Bishops'}</span>
+          <span class="ch-code-seq">B-B-B</span>
+        </button>
+        <button type="button" class="ch-code-item" data-ch-code="r">
+          <span class="ch-code-name">🏰 ${es ? 'Peones → Torres' : 'Pawns → Rooks'}</span>
+          <span class="ch-code-seq">R-R-R</span>
+        </button>
+      `;
+      card.querySelector('#chCodesCloseBtn')?.addEventListener('click', () => {
+        showCodesCard = false;
+        syncTopbarControls();
+        updateCodesCardUI();
+      });
+      card.querySelectorAll('[data-ch-code]').forEach(btn => {
+        btn.addEventListener('click', () => applyPawnTransformCode(btn.dataset.chCode));
+      });
     }
 
     function resetGame(opts = {}) {
@@ -603,6 +766,9 @@
       endData = null;
       endOverlayDismissed = false;
       showMovesHint = false;
+      showDangerHint = false;
+      showLastMoveHint = false;
+      showCodesCard = false;
       if (opts.mode !== undefined) {
         S.chessMode = opts.mode === 'random'
           ? CHESS_MODES[Math.floor(Math.random() * CHESS_MODES.length)]
@@ -623,7 +789,13 @@
           ? PIECE_SETS[Math.floor(Math.random() * PIECE_SETS.length)]
           : (PIECE_SETS.includes(opts.pieces) ? opts.pieces : 'icefire');
       }
+      if (opts.side !== undefined) {
+        S.playerColor = opts.side === 'random' ? (Math.random() < 0.5 ? 'w' : 'b') : (opts.side === 'b' ? 'b' : 'w');
+      }
+      S.flipped = (S.playerColor === 'b');
       S.board = initBoard();
+      S.promoTiers = initPromoTiers();
+      S.promoCounts = {};
       S.turn = 'w';
       S.castling = { wK: true, wQ: true, bK: true, bQ: true };
       S.ep = null;
@@ -636,6 +808,7 @@
         App.core.timer.resetTimer();
       }
       render();
+      scheduleAiIfNeeded();
     }
 
     function commitMove(mv, promo = 'Q') {
@@ -644,12 +817,16 @@
       }
       const attackerPc = S.board[mv.fr][mv.fc];
       const victimPc = mv.enPassant ? S.board[mv.fr][mv.tc] : S.board[mv.tr][mv.tc];
+      const attackerTier = (S.promoTiers && S.promoTiers[mv.fr]) ? (S.promoTiers[mv.fr][mv.fc] || 0) : 0;
+      const victimTier = victimPc && S.promoTiers ? (mv.enPassant ? S.promoTiers[mv.fr][mv.tc] : S.promoTiers[mv.tr][mv.tc]) : 0;
       if (victimPc) {
         lastCaptureFx = {
           tr: mv.tr,
           tc: mv.tc,
           attacker: attackerPc,
           victim: victimPc,
+          attackerTier,
+          victimTier,
           by: colorOf(attackerPc)
         };
         if (fxTimer) clearTimeout(fxTimer);
@@ -666,8 +843,23 @@
         lastCaptureFx = null;
       }
       S.history.push(cloneState(S));
+      const isPromo = attackerPc.toLowerCase() === 'p' && (mv.tr === 0 || mv.tr === 7);
+      const nextTiers = S.promoTiers.map(r => r.slice());
+      const movingTier = nextTiers[mv.fr][mv.fc] || 0;
+      nextTiers[mv.fr][mv.fc] = 0;
+      if (mv.enPassant) nextTiers[mv.fr][mv.tc] = 0;
+      if (isPromo) {
+        const key = `${colorOf(attackerPc)}${promo.toLowerCase()}`;
+        const nextCount = (S.promoCounts[key] || 0) + 1;
+        S.promoCounts[key] = nextCount;
+        nextTiers[mv.tr][mv.tc] = nextCount;
+      } else {
+        nextTiers[mv.tr][mv.tc] = movingTier;
+      }
+      if (mv.castle === 'K') { nextTiers[mv.tr][5] = nextTiers[mv.tr][7]; nextTiers[mv.tr][7] = 0; }
+      else if (mv.castle === 'Q') { nextTiers[mv.tr][3] = nextTiers[mv.tr][0]; nextTiers[mv.tr][0] = 0; }
       const next = applyMove(S, mv, promo);
-      S.board = next.board; S.turn = next.turn; S.castling = next.castling; S.ep = next.ep; S.lastMove = next.lastMove;
+      S.board = next.board; S.promoTiers = nextTiers; S.turn = next.turn; S.castling = next.castling; S.ep = next.ep; S.lastMove = next.lastMove;
       S.selected = null; S.pendingPromo = null;
       const es = isEs();
       const mvs = legalMoves(S, S.turn);
@@ -676,12 +868,12 @@
         if (App.core.timer && typeof App.core.timer.completeTimerIfRunning === 'function') {
           App.core.timer.completeTimerIfRunning();
         }
-        if (isInCheck(S, S.turn)) {
-          const whiteWon = S.turn === 'b';
-          if (whiteWon && App.core.fireworks) App.core.fireworks.startCelebration();
+      const playerWon = S.turn !== S.playerColor;
+      if (isInCheck(S, S.turn)) {
+          if (playerWon && App.core.fireworks) App.core.fireworks.startCelebration();
           endData = {
-            title: whiteWon ? (es ? '🏆 ¡Jaque mate!' : '🏆 Checkmate!') : (es ? '♛ Jaque mate' : '♛ Checkmate'),
-            msg: whiteWon
+            title: playerWon ? (es ? '🏆 ¡Jaque mate!' : '🏆 Checkmate!') : (es ? '♛ Jaque mate' : '♛ Checkmate'),
+            msg: playerWon
               ? (es ? `Ganaste a ${getBotLabel(S.aiLevel)}.` : `You defeated ${getBotLabel(S.aiLevel)}.`)
               : (es ? `Gana ${getBotLabel(S.aiLevel)}.` : `${getBotLabel(S.aiLevel)} wins.`)
           };
@@ -698,14 +890,9 @@
       const afterMove = () => {
         if (S.over) { render(); return; }
         render();
-        if (S.turn === 'b') {
+        if (S.turn !== S.playerColor) {
           clearAi();
-          aiTimer = setTimeout(() => {
-            aiTimer = null;
-            if (S.over || App.state.activeGame !== 'chess') return;
-            const aiMv = pickAiMove(S, S.aiLevel);
-            if (aiMv) commitMove(aiMv, 'Q');
-          }, 950);
+          scheduleAiIfNeeded();
         }
       };
 
@@ -721,10 +908,11 @@
       if (!S.history.length) return;
       clearAi();
       const prev = S.history.pop();
-      const target = (prev.turn === 'b' && S.history.length) ? S.history.pop() : prev;
-      S.board = target.board; S.turn = target.turn; S.castling = target.castling; S.ep = target.ep; S.lastMove = target.lastMove;
+      const target = (prev.turn !== S.playerColor && S.history.length) ? S.history.pop() : prev;
+      S.board = target.board; S.promoTiers = target.promoTiers ? target.promoTiers.map(r => r.slice()) : initPromoTiers(); S.promoCounts = target.promoCounts ? { ...target.promoCounts } : {}; S.turn = target.turn; S.castling = target.castling; S.ep = target.ep; S.lastMove = target.lastMove;
       S.selected = null; S.pendingPromo = null; S.over = false; endData = null; endOverlayDismissed = false;
       render();
+      scheduleAiIfNeeded();
     }
 
     function buildMarkup() {
@@ -742,6 +930,7 @@
             <div class="ch-board" id="chBoard"></div>
           </div>
           <div class="ch-turn-banner" id="chTurnBanner" role="status" aria-live="polite"></div>
+          <div class="ch-codes-card" id="chCodesCard" style="display:none;"></div>
           <div class="ch-cinema-overlay" id="chCinemaOverlay" style="display:none;"></div>
           <div class="ch-promo-backdrop" id="chPromoModal" style="display:none;">
             <div class="ch-promo-card">
@@ -793,6 +982,10 @@
           : (PIECE_SETS.includes(v) ? v : 'icefire');
         render();
       }, sig);
+      qs('chessSideSelect')?.addEventListener('change', (e) => {
+        if (App.state.activeGame !== 'chess') return;
+        resetGame({ side: e.target.value || 'w' });
+      }, sig);
       qs('btnChessUndo')?.addEventListener('click', () => {
         if (App.state.activeGame !== 'chess') return;
         undo();
@@ -807,6 +1000,24 @@
         showMovesHint = !showMovesHint;
         syncTopbarControls();
         render();
+      }, sig);
+      qs('btnChessDanger')?.addEventListener('click', () => {
+        if (App.state.activeGame !== 'chess') return;
+        showDangerHint = !showDangerHint;
+        syncTopbarControls();
+        render();
+      }, sig);
+      qs('btnChessLastMove')?.addEventListener('click', () => {
+        if (App.state.activeGame !== 'chess') return;
+        showLastMoveHint = !showLastMoveHint;
+        syncTopbarControls();
+        render();
+      }, sig);
+      qs('btnChessCodes')?.addEventListener('click', () => {
+        if (App.state.activeGame !== 'chess') return;
+        showCodesCard = !showCodesCard;
+        syncTopbarControls();
+        updateCodesCardUI();
       }, sig);
     }
 
@@ -832,11 +1043,13 @@
       const inCheckNow = !S.over && isInCheck(S, S.turn);
       const dot = qs('chStatusDot');
       const stTxt = qs('chStatusText');
+      const aiColor = S.playerColor === 'w' ? 'b' : 'w';
+      const playerSideTxt = S.playerColor === 'w' ? (es ? 'Blancas' : 'White') : (es ? 'Negras' : 'Black');
       if (dot && stTxt) {
-        dot.className = 'ch-status-dot' + (S.over ? '' : (inCheckNow ? ' check' : (S.turn === 'b' ? ' thinking' : '')));
+        dot.className = 'ch-status-dot' + (S.over ? '' : (inCheckNow ? ' check' : (S.turn !== S.playerColor ? ' thinking' : '')));
         if (S.over) stTxt.textContent = es ? 'Partida finalizada' : 'Game over';
-        else if (inCheckNow) stTxt.textContent = S.turn === 'w' ? (es ? '⚠ Jaque — tu turno' : '⚠ Check — your turn') : (es ? `⚠ Jaque a ${getBotName(S.aiLevel)}` : `⚠ Check on ${getBotName(S.aiLevel)}`);
-        else if (S.turn === 'w') stTxt.textContent = es ? 'Tu turno (Blancas)' : 'Your turn (White)';
+        else if (inCheckNow) stTxt.textContent = S.turn === S.playerColor ? (es ? '⚠ Jaque — tu turno' : '⚠ Check — your turn') : (es ? `⚠ Jaque a ${getBotName(S.aiLevel)}` : `⚠ Check on ${getBotName(S.aiLevel)}`);
+        else if (S.turn === S.playerColor) stTxt.textContent = es ? `Tu turno (${playerSideTxt})` : `Your turn (${playerSideTxt})`;
         else stTxt.textContent = es ? `${getBotName(S.aiLevel)} pensando...` : `${getBotName(S.aiLevel)} thinking...`;
       }
 
@@ -862,9 +1075,20 @@
       boardEl.style.gridTemplateRows = `repeat(8, ${rowH}px)`;
       boardEl.style.setProperty('--ch-col-w', `${colW}px`);
 
-      const legalList = S.selected ? legalMoves(S, 'w').filter(m => m.fr === S.selected.r && m.fc === S.selected.c) : [];
+      const legalList = S.selected ? legalMoves(S, S.playerColor).filter(m => m.fr === S.selected.r && m.fc === S.selected.c) : [];
       const legalSet = new Set(legalList.map(m => `${m.tr},${m.tc}`));
+      const dangerSet = new Set();
+      if (showDangerHint && !S.over) {
+        for (const m of pseudoMoves(S, aiColor)) {
+          if (S.board[m.tr][m.tc] && colorOf(S.board[m.tr][m.tc]) === S.playerColor) {
+            dangerSet.add(`${m.tr},${m.tc}`);
+          }
+        }
+      }
       const kingPos = inCheckNow ? findKing(S, S.turn) : null;
+      const whiteKing = findKing(S, 'w');
+      const blackKing = findKing(S, 'b');
+      const toVisC = (col) => (S.flipped ? 7 - col : col);
 
       boardEl.classList.toggle('ch-shake', Boolean(lastCaptureFx));
       boardEl.innerHTML = '';
@@ -881,7 +1105,10 @@
             cls.push('legal');
             if (pc) cls.push('capture');
           }
-          if (S.lastMove) {
+          if (dangerSet.has(`${r},${c}`)) {
+            cls.push('danger');
+          }
+          if (showLastMoveHint && S.lastMove) {
             if (S.lastMove.fr === r && S.lastMove.fc === c) cls.push('last');
             if (S.lastMove.tr === r && S.lastMove.tc === c) {
               cls.push('last', 'last-to');
@@ -896,14 +1123,23 @@
           btn.style.width = `${colW}px`;
           btn.style.height = `${rowH}px`;
           const idleDelay = ((r * 3 + c * 5) % 11) * 0.27;
-          const mirrorSide = pc && (
-            pc === 'K' ||
-            ((pc.toLowerCase() === 'n' || pc.toLowerCase() === 'p') && ci >= 4) ||
-            (pc.toLowerCase() === 'b' && ci < 4)
-          );
-          let html = pc ? renderPieceHTML(pc, S.pieceSet, S.chessMode, idleDelay, mirrorSide) : '';
+          let mirrorSide = false;
+          if (pc) {
+            const enemyKing = colorOf(pc) === 'w' ? blackKing : whiteKing;
+            if (enemyKing && c !== enemyKing.c) {
+              const shouldFaceRight = toVisC(enemyKing.c) > ci;
+              const pcKey = `${colorOf(pc)}${pc.toLowerCase()}`;
+              const facesLeftNaturally = NATURALLY_FACES_LEFT.has(pcKey);
+              mirrorSide = shouldFaceRight ? facesLeftNaturally : !facesLeftNaturally;
+            }
+          }
+          const tier = (S.promoTiers && S.promoTiers[r]) ? (S.promoTiers[r][c] || 0) : 0;
+          let html = pc ? renderPieceHTML(pc, S.pieceSet, S.chessMode, idleDelay, mirrorSide, tier) : '';
           if (showMovesHint && legalSet.has(`${r},${c}`)) {
-            html += `<svg class="ch-legal-svg" viewBox="0 0 100 100" preserveAspectRatio="none"><rect class="fill-tint" x="2" y="2" width="96" height="96" fill="rgba(239,68,68,0.12)" stroke="#ef4444" stroke-width="5"/><rect class="ch-legal-dash" x="2" y="2" width="96" height="96" fill="none" stroke="#ffffff" stroke-width="5" stroke-dasharray="10 10"/></svg>`;
+            html += `<svg class="ch-legal-svg" viewBox="0 0 100 100" preserveAspectRatio="none"><rect class="fill-tint" x="2" y="2" width="96" height="96" fill="rgba(34,197,94,0.14)" stroke="#22c55e" stroke-width="5"/><rect class="ch-legal-dash" x="2" y="2" width="96" height="96" fill="none" stroke="#ffffff" stroke-width="5" stroke-dasharray="10 10"/></svg>`;
+          }
+          if (showDangerHint && dangerSet.has(`${r},${c}`)) {
+            html += `<svg class="ch-danger-svg" viewBox="0 0 100 100" preserveAspectRatio="none"><rect x="2" y="2" width="96" height="96" fill="rgba(239,68,68,0.16)" stroke="#ef4444" stroke-width="5"/><rect class="ch-danger-dash" x="2" y="2" width="96" height="96" fill="none" stroke="#ffffff" stroke-width="5" stroke-dasharray="10 10"/></svg>`;
           }
           if (lastCaptureFx && lastCaptureFx.tr === r && lastCaptureFx.tc === c) {
             html += buildCaptureFxHTML(lastCaptureFx);
@@ -912,11 +1148,12 @@
           if (ci === 0) html += `<span class="ch-coord-rank">${8 - r}</span>`;
           btn.innerHTML = html;
           btn.addEventListener('click', () => {
-            if (S.over || S.turn !== 'w' || S.pendingPromo) return;
+            if (S.over || S.turn !== S.playerColor || S.pendingPromo) return;
             if (S.selected) {
-              const mv = legalMoves(S, 'w').find(m => m.fr === S.selected.r && m.fc === S.selected.c && m.tr === r && m.tc === c);
+              const mv = legalMoves(S, S.playerColor).find(m => m.fr === S.selected.r && m.fc === S.selected.c && m.tr === r && m.tc === c);
               if (mv) {
-                if (S.board[mv.fr][mv.fc] === 'P' && mv.tr === 0) {
+                const mvPc = S.board[mv.fr][mv.fc];
+                if (mvPc.toLowerCase() === 'p' && (mv.tr === 0 || mv.tr === 7)) {
                   S.pendingPromo = mv;
                   render();
                   return;
@@ -925,7 +1162,7 @@
                 return;
               }
             }
-            if (pc && isW(pc)) { S.selected = { r, c }; render(); }
+            if (pc && colorOf(pc) === S.playerColor) { S.selected = { r, c }; render(); }
             else { S.selected = null; render(); }
           });
           boardEl.appendChild(btn);
@@ -945,10 +1182,12 @@
               : { Q: 'Queen', R: 'Rook', B: 'Bishop', N: 'Knight' };
             pr.innerHTML = '';
             ['Q', 'R', 'B', 'N'].forEach(p => {
+              const promoPc = S.playerColor === 'w' ? p : p.toLowerCase();
+              const previewTier = (S.promoCounts[`${S.playerColor}${p.toLowerCase()}`] || 0) + 1;
               const b = document.createElement('button');
               b.type = 'button';
               b.className = 'ch-promo-btn';
-              b.innerHTML = `<div class="ch-promo-piece-box">${renderPieceHTML(p, S.pieceSet, S.chessMode)}</div><span class="ch-promo-label">${pNames[p]}</span>`;
+              b.innerHTML = `<div class="ch-promo-piece-box">${renderPieceHTML(promoPc, S.pieceSet, S.chessMode, 0, false, previewTier)}</div><span class="ch-promo-label">${pNames[p]}</span>`;
               b.addEventListener('click', () => {
                 if (S.pendingPromo) commitMove(S.pendingPromo, p);
               });
@@ -972,6 +1211,8 @@
           ov.style.display = 'none';
         }
       }
+      updateCodesCardUI();
+      scheduleAiIfNeeded();
     }
 
     function mount(stageHost) {
@@ -990,12 +1231,15 @@
     function serializeState() {
       return {
         board: S.board.map(r => r.slice()),
+        promoTiers: S.promoTiers ? S.promoTiers.map(r => r.slice()) : initPromoTiers(),
+        promoCounts: S.promoCounts ? { ...S.promoCounts } : {},
         turn: S.turn,
         castling: { ...S.castling },
         ep: S.ep ? { ...S.ep } : null,
         lastMove: S.lastMove ? { ...S.lastMove } : null,
         history: Array.isArray(S.history) ? S.history.slice(-20) : [],
         aiLevel: S.aiLevel,
+        playerColor: S.playerColor,
         flipped: Boolean(S.flipped),
         woodBoard: Boolean(S.woodBoard),
         chessMode: S.chessMode,
@@ -1011,13 +1255,19 @@
       endData = null;
       endOverlayDismissed = false;
       showMovesHint = false;
+      showDangerHint = false;
+      showLastMoveHint = false;
+      showCodesCard = false;
       S.board = d.board.map(r => r.slice());
+      S.promoTiers = Array.isArray(d.promoTiers) ? d.promoTiers.map(r => r.slice()) : initPromoTiers();
+      S.promoCounts = d.promoCounts && typeof d.promoCounts === 'object' ? { ...d.promoCounts } : {};
       S.turn = d.turn === 'b' ? 'b' : 'w';
       S.castling = Object.assign({ wK: true, wQ: true, bK: true, bQ: true }, d.castling || {});
       S.ep = d.ep || null;
       S.lastMove = d.lastMove || null;
       S.history = Array.isArray(d.history) ? d.history : [];
       if (d.aiLevel) S.aiLevel = Number(d.aiLevel);
+      S.playerColor = d.playerColor === 'b' ? 'b' : 'w';
       S.flipped = Boolean(d.flipped);
       S.woodBoard = Boolean(d.woodBoard);
       S.chessMode = CHESS_MODES.includes(d.chessMode) ? d.chessMode : 'classic';
