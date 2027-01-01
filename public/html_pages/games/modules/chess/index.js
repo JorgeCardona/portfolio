@@ -107,7 +107,7 @@
         const cacheBust = '?v=8';
         const mCls = mirrorX ? ' mirror-x' : '';
         const url = `./modules/chess/assets/sprites/${key}_idle.png${cacheBust}`;
-        if (type === 'q' && promoTier > 0) {
+        if ((type === 'q' || key === 'wb') && promoTier > 0) {
           const maskUrl = `./modules/chess/assets/sprites/${key}_orb_mask.png?v=1`;
           return `<div class="ch-sprite-anim ${isW ? 'white' : 'black'} sp-${key}${mCls} queen-orbs-only" style="background-image:url('${url}');${ds}"><div class="ch-queen-orb-tint${tierCls}" style="background-image:url('${maskUrl}');${ds}"></div></div>`;
         }

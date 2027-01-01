@@ -245,6 +245,10 @@
   user-select: none;
   filter: var(--tier-filter) brightness(1.18) saturate(1.25);
 }
+#chessStageArea .ch-sprite-anim.sp-wb .ch-queen-orb-tint {
+  background-position-y: 54%;
+  animation-duration: 5.2s;
+}
 #chessStageArea .ch-fighter .ch-queen-orb-tint {
   background-position-y: 50%;
 }
