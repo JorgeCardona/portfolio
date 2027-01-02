@@ -173,10 +173,10 @@
       icon: '⭕',
       labelKey: 'rayas',
       defaultMode: '3',
-      modes: ['random', '3', '4', '5'],
+      modes: ['random', '3', '4', '5', 'escalation', 'matryoshka'],
       supportsSaveCode: true,
       styleHref: './modules/rayas/styles.css',
-      topbarControls: ['rayasModeSelect', 'rayasDiffSelect', 'rayasThemeGroup', 'rayasEndModeGroup', 'btnRayasUndo'],
+      topbarControls: ['rayasModeSelect', 'rayasDiffSelect', 'rayasThemeGroup', 'rayasSideGroup', 'rayasEndModeGroup', 'btnRayasUndo', 'btnRayasHint', 'btnRayasSwapSide'],
       validationPills: []
     },
     {

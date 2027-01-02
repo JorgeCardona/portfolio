@@ -1,0 +1,1382 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Tic-Tac-Toe: Matryoshka & Infinite Escalation v9</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --panel-2: #334155;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --p1: #f43f5e;
+    --p1-glow: rgba(244, 63, 94, 0.35);
+    --p2: #22d3ee;
+    --p2-glow: rgba(34, 211, 238, 0.35);
+    --warn: #f59e0b;
+    --win: #10b981;
+    --lock: #a855f7;
+    --border: rgba(255,255,255,0.1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+  body {
+    background: radial-gradient(circle at top, #1e293b 0%, #0f172a 75%);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 18px 14px 40px;
+  }
+  .container {
+    width: 100%;
+    max-width: 540px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    position: relative;
+  }
+  header {
+    text-align: center;
+  }
+  header h1 {
+    font-size: 1.45rem;
+    letter-spacing: 0.5px;
+    background: linear-gradient(90deg, #f43f5e, #38bdf8);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  header p {
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .controls-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .control-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .control-group.full {
+    grid-column: span 2;
+  }
+  label {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  select, button {
+    background: var(--panel-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 8px 10px;
+    font-size: 0.88rem;
+    cursor: pointer;
+    outline: none;
+    transition: all 0.15s ease;
+  }
+  select:hover, button:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: #3e4e66;
+  }
+  button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .btn-row {
+    display: flex;
+    gap: 8px;
+  }
+  .btn-row button {
+    flex: 1;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #0284c7, #2563eb);
+    border-color: transparent;
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: linear-gradient(135deg, #0ea5e9, #3b82f6);
+  }
+
+  /* Status & Phase Bar */
+  .status-banner {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    text-align: center;
+  }
+  .status-banner.veto-mode {
+    border-color: var(--lock);
+    box-shadow: 0 0 16px rgba(168, 85, 247, 0.25);
+  }
+  .phase-pill {
+    display: inline-block;
+    align-self: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.15);
+    color: var(--accent);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+  }
+  .phase-pill.phase-2 { background: rgba(245, 158, 11, 0.15); color: var(--warn); border-color: rgba(245, 158, 11, 0.35); }
+  .phase-pill.phase-3 { background: rgba(168, 85, 247, 0.2); color: #d8b4fe; border-color: rgba(168, 85, 247, 0.45); }
+  .turn-text {
+    font-size: 1rem;
+    font-weight: 700;
+  }
+  .turn-text.veto-alert {
+    color: #e9d5ff;
+  }
+  .sub-hint {
+    font-size: 0.81rem;
+    color: var(--muted);
+  }
+
+  /* Board Wrapper & Centered Board Popup */
+  .board-wrapper {
+    position: relative;
+    width: 100%;
+    max-width: 380px;
+    margin: 0 auto;
+    aspect-ratio: 1 / 1;
+  }
+  .board-popup {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0.85);
+    z-index: 50;
+    width: 86%;
+    background: rgba(30, 27, 75, 0.96);
+    backdrop-filter: blur(8px);
+    color: #f3e8ff;
+    border: 2px solid #c084fc;
+    border-radius: 18px;
+    padding: 18px 16px;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.75), 0 0 28px rgba(168, 85, 247, 0.55);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 8px;
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+  }
+  .board-popup.show {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .board-popup-icon {
+    font-size: 2.1rem;
+  }
+  .board-popup-title {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: #fff;
+  }
+  .board-popup-desc {
+    font-size: 0.82rem;
+    color: #ddd6fe;
+    line-height: 1.35;
+  }
+  .board-popup-btn {
+    margin-top: 4px;
+    background: linear-gradient(135deg, #9333ea, #7e22ce);
+    color: #fff;
+    border: 1px solid #d8b4fe;
+    padding: 7px 18px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 0.85rem;
+    cursor: pointer;
+  }
+  .board-popup-btn:hover {
+    background: linear-gradient(135deg, #a855f7, #9333ea);
+  }
+
+  /* Matryoshka Inventory */
+  .inventory-wrap {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .inv-box {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .inv-box.active-turn {
+    border-color: var(--accent);
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.18);
+  }
+  .inv-title {
+    font-size: 0.75rem;
+    font-weight: 700;
+    display: flex;
+    justify-content: space-between;
+    color: var(--muted);
+  }
+  .inv-pieces {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    gap: 4px;
+  }
+  .inv-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 5px 8px;
+    border-radius: 8px;
+    background: rgba(15, 23, 42, 0.6);
+    border: 1px solid transparent;
+    min-width: 52px;
+  }
+  .inv-btn.selected {
+    border-color: var(--accent);
+    background: rgba(56, 189, 248, 0.18);
+    transform: translateY(-2px);
+  }
+  .inv-btn .count {
+    font-size: 0.7rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  /* Board */
+  .board {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    width: 100%;
+    height: 100%;
+    background: var(--panel);
+    padding: 12px;
+    border-radius: 18px;
+    border: 1px solid var(--border);
+    box-shadow: 0 12px 30px rgba(0,0,0,0.4);
+  }
+  .cell {
+    background: #0f172a;
+    border: 2px solid rgba(255,255,255,0.07);
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    user-select: none;
+  }
+  .cell:hover {
+    border-color: rgba(56, 189, 248, 0.5);
+    background: #162238;
+  }
+  .cell.selected-board-piece {
+    border-color: var(--warn);
+    box-shadow: 0 0 14px rgba(245, 158, 11, 0.4);
+  }
+  .cell.valid-target {
+    border-color: rgba(16, 185, 129, 0.55);
+  }
+  .cell.veto-candidate {
+    border-color: rgba(168, 85, 247, 0.55);
+    box-shadow: inset 0 0 10px rgba(168, 85, 247, 0.2);
+  }
+  .cell.veto-candidate:hover {
+    border-color: var(--lock);
+    background: rgba(168, 85, 247, 0.25);
+  }
+  .cell.blocked-cell {
+    background: repeating-linear-gradient(
+      45deg,
+      rgba(168, 85, 247, 0.16),
+      rgba(168, 85, 247, 0.16) 10px,
+      rgba(15, 23, 42, 0.9) 10px,
+      rgba(15, 23, 42, 0.9) 20px
+    );
+    border-color: var(--lock);
+    cursor: not-allowed;
+  }
+  .cell.win-cell {
+    background: rgba(16, 185, 129, 0.2);
+    border-color: var(--win);
+    box-shadow: 0 0 18px rgba(16, 185, 129, 0.4);
+  }
+  .cell.hint-cell {
+    border-color: #fde047;
+    box-shadow: inset 0 0 14px rgba(253, 224, 71, 0.45);
+  }
+
+  /* Pieces */
+  .piece {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    border-radius: 50%;
+    transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease;
+    position: relative;
+  }
+  .piece.p1 {
+    color: var(--p1);
+    text-shadow: 0 0 12px var(--p1-glow);
+  }
+  .piece.p2 {
+    color: var(--p2);
+    text-shadow: 0 0 12px var(--p2-glow);
+  }
+  .piece.size-1 { font-size: 1.55rem; width: 42px; height: 42px; border: 2px dashed currentColor; }
+  .piece.size-2 { font-size: 2.3rem; width: 64px; height: 64px; border: 3px solid currentColor; background: rgba(15,23,42,0.85); }
+  .piece.size-3 { font-size: 3.1rem; width: 86px; height: 86px; border: 4px solid currentColor; background: rgba(15,23,42,0.92); box-shadow: 0 6px 16px rgba(0,0,0,0.6); }
+
+  .piece.inf-piece {
+    font-size: 3rem;
+  }
+  .piece.expiring {
+    opacity: 0.38;
+    animation: pulseExpire 1.1s infinite ease-in-out;
+  }
+  @keyframes pulseExpire {
+    0%, 100% { opacity: 0.32; transform: scale(0.94); }
+    50% { opacity: 0.62; transform: scale(1.0); }
+  }
+  .stack-badge {
+    position: absolute;
+    bottom: 5px;
+    right: 7px;
+    font-size: 0.65rem;
+    color: var(--muted);
+    background: rgba(30,41,59,0.9);
+    padding: 1px 5px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+  }
+  .lock-icon {
+    font-size: 1.45rem;
+    filter: drop-shadow(0 0 8px rgba(168, 85, 247, 0.6));
+  }
+
+  /* Rules Accordion */
+  details.rules {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+  details.rules summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--text);
+  }
+  details.rules ul {
+    margin-top: 8px;
+    padding-left: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    line-height: 1.4;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>Tic-Tac-Toe: Modos Especiales</h1>
+    <p>Prototipo v9 · Purga Doble (4→2) + 22 Mov. (3) + Bloqueo Previo 🔒</p>
+  </header>
+
+  <div class="controls-card">
+    <div class="control-group">
+      <label for="modeSelect">Modo de Juego</label>
+      <select id="modeSelect">
+        <option value="escalation">Infinite Purga & Bloqueo 3×3</option>
+        <option value="matryoshka">Matryoshka 3×3 (Fichas S / M / L)</option>
+      </select>
+    </div>
+
+    <div class="control-group">
+      <label for="diffSelect">Dificultad IA</label>
+      <select id="diffSelect">
+        <option value="1">1 — Muy Fácil (Aleatorio)</option>
+        <option value="2">2 — Fácil</option>
+        <option value="3" selected>3 — Medio</option>
+        <option value="4">4 — Difícil</option>
+        <option value="5">5 — Extremo (Minimax)</option>
+      </select>
+    </div>
+
+    <div class="control-group">
+      <label for="opponentSelect">Rival</label>
+      <select id="opponentSelect">
+        <option value="ai" selected>Vs Inteligencia Artificial</option>
+        <option value="pvp">2 Jugadores (Local)</option>
+      </select>
+    </div>
+
+    <div class="control-group">
+      <label>Acciones</label>
+      <div class="btn-row">
+        <button id="undoBtn" title="Deshacer jugada">↩ Undo</button>
+        <button id="hintBtn" title="Sugerir mejor jugada">💡 Pista</button>
+      </div>
+    </div>
+
+    <div class="control-group full">
+      <button id="newGameBtn" class="btn-primary">🎮 Nueva Partida</button>
+    </div>
+  </div>
+
+  <div id="statusBanner" class="status-banner">
+    <div id="phaseBadge" class="phase-pill">Fase 1 · Apertura hasta 4 fichas</div>
+    <div id="turnText" class="turn-text">Turno: Jugador 1 (X)</div>
+    <div id="subHint" class="sub-hint">Coloca una ficha en cualquier casilla libre.</div>
+  </div>
+
+  <div id="matryoshkaInv" class="inventory-wrap" style="display:none;">
+    <div id="invP1" class="inv-box active-turn">
+      <div class="inv-title"><span>Jugador 1 (X)</span><span id="p1Total">6 fichas</span></div>
+      <div class="inv-pieces" id="p1Pieces"></div>
+    </div>
+    <div id="invP2" class="inv-box">
+      <div class="inv-title"><span id="p2Label">IA (O)</span><span id="p2Total">6 fichas</span></div>
+      <div class="inv-pieces" id="p2Pieces"></div>
+    </div>
+  </div>
+
+  <div class="board-wrapper">
+    <!-- Popup centrado en la mitad del tablero -->
+    <div id="boardPopup" class="board-popup" role="dialog" aria-live="assertive">
+      <div class="board-popup-icon" id="boardPopupIcon">🔒</div>
+      <div class="board-popup-title" id="boardPopupTitle">¡Bloquea una casilla vacía!</div>
+      <div class="board-popup-desc" id="boardPopupDesc">Antes de hacer tu jugada, elige 1 casilla vacía para bloquearla.</div>
+      <button id="boardPopupBtn" class="board-popup-btn">Entendido</button>
+    </div>
+
+    <div id="board" class="board"></div>
+  </div>
+
+  <details class="rules">
+    <summary>📖 Ver reglas exactas de cada modo</summary>
+    <ul>
+      <li><strong>Infinite Purga & Bloqueo 3×3:</strong>
+        <br>• <em>Fase 1 (Apertura — primeros 8 movimientos):</em> Cada jugador coloca hasta <strong>4 fichas</strong>. Si alguien hace 3 en raya, gana al instante. Si ambos llegan a 4 fichas sin ganador, <strong>se borran automáticamente las 2 fichas más antiguas de cada jugador</strong> (quedando 2 y 2).
+        <br>• <em>Fase 2 (Siguientes 22 movimientos — Mov. 9 al 30):</em> Se juega con desvanecimiento de máximo <strong>3 fichas activas</strong> por jugador (al poner la 4.ª, desaparece la más antigua).
+        <br>• <em>Fase 3 (Muerte Súbita — Mov. 31+):</em> Al iniciar tu turno, sale un mensaje en la mitad del tablero avisándote que debes <strong>bloquear 1 casilla vacía (🔒)</strong> primero (nunca una casilla ya ocupada ni donde va a desaparecer una ficha), y acto seguido haces tu jugada en otra casilla libre.
+      </li>
+      <li><strong>Matryoshka 3×3:</strong>
+        <br>• Cada jugador tiene 2 Pequeñas (S), 2 Medianas (M) y 2 Grandes (L).
+        <br>• Puedes poner una ficha nueva en una casilla vacía o encima de una más pequeña (tuya o del rival), o mover una ficha tuya ya colocada en el tablero.
+      </li>
+    </ul>
+  </details>
+</div>
+
+<script>
+(() => {
+  // --- Audio SFX via WebAudio ---
+  const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  function playTone(freq, type = 'sine', dur = 0.09, vol = 0.08) {
+    try {
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + dur);
+    } catch (e) {}
+  }
+
+  const WIN_LINES = [
+    [0,1,2],[3,4,5],[6,7,8],
+    [0,3,6],[1,4,7],[2,5,8],
+    [0,4,8],[2,4,6]
+  ];
+
+  // --- State ---
+  let state = {};
+  let history = [];
+  let hintMove = null;
+  let aiTimer = null;
+  let popupTimer = null;
+
+  const modeSelect = document.getElementById('modeSelect');
+  const diffSelect = document.getElementById('diffSelect');
+  const opponentSelect = document.getElementById('opponentSelect');
+  const boardEl = document.getElementById('board');
+  const statusBanner = document.getElementById('statusBanner');
+  const phaseBadge = document.getElementById('phaseBadge');
+  const turnText = document.getElementById('turnText');
+  const subHint = document.getElementById('subHint');
+  const matryoshkaInv = document.getElementById('matryoshkaInv');
+  const undoBtn = document.getElementById('undoBtn');
+  const hintBtn = document.getElementById('hintBtn');
+  const newGameBtn = document.getElementById('newGameBtn');
+
+  const boardPopup = document.getElementById('boardPopup');
+  const boardPopupIcon = document.getElementById('boardPopupIcon');
+  const boardPopupTitle = document.getElementById('boardPopupTitle');
+  const boardPopupDesc = document.getElementById('boardPopupDesc');
+  const boardPopupBtn = document.getElementById('boardPopupBtn');
+
+  function showBoardPopup(icon, title, desc, autoHideMs = 2200) {
+    clearTimeout(popupTimer);
+    boardPopupIcon.textContent = icon;
+    boardPopupTitle.textContent = title;
+    boardPopupDesc.textContent = desc;
+    boardPopup.classList.add('show');
+    if (autoHideMs > 0) {
+      popupTimer = setTimeout(() => {
+        boardPopup.classList.remove('show');
+      }, autoHideMs);
+    }
+  }
+
+  function hideBoardPopup() {
+    clearTimeout(popupTimer);
+    boardPopup.classList.remove('show');
+  }
+
+  boardPopupBtn.addEventListener('click', hideBoardPopup);
+
+  function cloneState(s) {
+    return JSON.parse(JSON.stringify(s));
+  }
+
+  function initGame() {
+    clearTimeout(aiTimer);
+    hideBoardPopup();
+    hintMove = null;
+    history = [];
+    const mode = modeSelect.value;
+    state = {
+      mode,
+      turn: 1, // 1 = X, 2 = O
+      winner: null,
+      winLine: null,
+      plies: 0,
+      queues: { 1: [], 2: [] },
+      blockedCell: null,
+      subStep: 'place', // In Phase 3, each player's turn starts in 'block', then goes to 'place'
+      stacks: Array.from({ length: 9 }, () => []),
+      inv: {
+        1: { 1: 2, 2: 2, 3: 2 },
+        2: { 1: 2, 2: 2, 3: 2 }
+      },
+      selectedSource: null
+    };
+
+    if (mode === 'matryoshka') {
+      state.selectedSource = { type: 'inv', size: 3 };
+    }
+    render();
+  }
+
+  // --- Helpers for Escalation ---
+  function getEscalationPhase(plies) {
+    if (plies < 8) {
+      return {
+        phase: 1,
+        maxPieces: 4,
+        hasBlock: false,
+        label: `Fase 1 · Apertura hasta 4 fichas (Mov. ${plies + 1}/8)`
+      };
+    }
+    if (plies < 30) {
+      const phase2Move = plies - 8 + 1;
+      return {
+        phase: 2,
+        maxPieces: 3,
+        hasBlock: false,
+        label: `Fase 2 · Máx 3 fichas (Mov. ${phase2Move}/22)`
+      };
+    }
+    return {
+      phase: 3,
+      maxPieces: 3,
+      hasBlock: true,
+      label: `Fase 3 · Bloqueo Previo 🔒 + Máx 3 fichas (Mov. #${plies + 1})`
+    };
+  }
+
+  // Valid cells to block: strictly empty cells (never occupied cells, which also excludes any vanishing piece)
+  function getValidBlockCells(s) {
+    const occupied = new Set([...s.queues[1], ...s.queues[2]]);
+    const valid = [];
+    for (let i = 0; i < 9; i++) {
+      if (!occupied.has(i)) valid.push(i);
+    }
+    return valid;
+  }
+
+  function checkWinnerEscalation(queues) {
+    for (const p of [1, 2]) {
+      const set = new Set(queues[p]);
+      for (const line of WIN_LINES) {
+        if (line.every(idx => set.has(idx))) {
+          return { winner: p, winLine: line };
+        }
+      }
+    }
+    return null;
+  }
+
+  // --- Helpers for Matryoshka ---
+  function getTop(stacks, idx) {
+    const st = stacks[idx];
+    return st.length ? st[st.length - 1] : null;
+  }
+
+  function checkWinnerMatryoshka(stacks) {
+    for (const line of WIN_LINES) {
+      const tops = line.map(i => getTop(stacks, i));
+      if (tops[0] && tops[1] && tops[2] &&
+          tops[0].player === tops[1].player &&
+          tops[1].player === tops[2].player) {
+        return { winner: tops[0].player, winLine: line };
+      }
+    }
+    return null;
+  }
+
+  function getLegalMatryoshkaMoves(s, player) {
+    const moves = [];
+    for (const size of [1, 2, 3]) {
+      if (s.inv[player][size] > 0) {
+        for (let idx = 0; idx < 9; idx++) {
+          const top = getTop(s.stacks, idx);
+          if (!top || top.size < size) {
+            moves.push({ type: 'inv', size, to: idx });
+          }
+        }
+      }
+    }
+    const opp = player === 1 ? 2 : 1;
+    for (let from = 0; from < 9; from++) {
+      const top = getTop(s.stacks, from);
+      if (top && top.player === player) {
+        const tempStacks = s.stacks.map(st => [...st]);
+        const piece = tempStacks[from].pop();
+        let exposedLines = [];
+        for (const line of WIN_LINES) {
+          const tops = line.map(i => getTop(tempStacks, i));
+          if (tops[0] && tops[1] && tops[2] &&
+              tops[0].player === opp && tops[1].player === opp && tops[2].player === opp) {
+            exposedLines.push(line);
+          }
+        }
+        for (let to = 0; to < 9; to++) {
+          if (to === from) continue;
+          const destTop = getTop(tempStacks, to);
+          if (!destTop || destTop.size < piece.size) {
+            if (exposedLines.length > 0) {
+              const coversAll = exposedLines.every(l => l.includes(to));
+              if (!coversAll) continue;
+            }
+            moves.push({ type: 'board', from, to });
+          }
+        }
+      }
+    }
+    return moves;
+  }
+
+  // --- Apply Moves ---
+  // In Phase 3 (plies >= 30):
+  // When it becomes Player `p`'s turn:
+  //   1) `s.subStep === 'block'`: Player `p` blocks 1 empty cell BEFORE making their move.
+  //   2) `s.subStep === 'place'`: Player `p` places their own piece in another empty cell (neither occupied nor `blockedCell`), then clears `blockedCell` and passes turn to `opp` (whose turn starts in `subStep === 'block'`).
+  function applyEscalationAction(s, cellIdx, triggerUI = false) {
+    const info = getEscalationPhase(s.plies);
+    const p = s.turn;
+    const opp = p === 1 ? 2 : 1;
+    const isAI = opponentSelect.value === 'ai';
+    const nextPlayerName = opp === 1 ? 'Jugador 1 (X)' : (isAI ? 'IA (O)' : 'Jugador 2 (O)');
+
+    // Step 1 (Phase 3): Active player `p` blocks 1 empty cell BEFORE placing their own piece
+    if (info.hasBlock && s.subStep === 'block') {
+      const validBlocks = getValidBlockCells(s);
+      if (!validBlocks.includes(cellIdx)) return false;
+      s.blockedCell = cellIdx;
+      s.subStep = 'place';
+      return true;
+    }
+
+    // Step 2: Active player `p` places their piece
+    const occupied = new Set([...s.queues[1], ...s.queues[2]]);
+    if (occupied.has(cellIdx)) return false;
+    if (info.hasBlock && cellIdx === s.blockedCell) return false;
+
+    if (info.phase === 1) {
+      s.queues[p].push(cellIdx);
+      const res = checkWinnerEscalation(s.queues);
+      if (res) {
+        s.winner = res.winner;
+        s.winLine = res.winLine;
+        return true;
+      }
+      s.plies += 1;
+      s.turn = opp;
+      if (s.plies === 8) {
+        s.queues[1].splice(0, 2);
+        s.queues[2].splice(0, 2);
+        if (triggerUI) {
+          showBoardPopup('✨', '¡Purga Doble Aplicada!', 'Se borraron las 2 fichas más antiguas de cada jugador. Ahora máximo 3 activas.', 2600);
+        }
+      }
+      s.subStep = 'place';
+      return true;
+    }
+
+    // Phase 2 & Phase 3: vanishing limit of 3 pieces
+    if (s.queues[p].length >= info.maxPieces) {
+      s.queues[p].shift();
+    }
+    s.queues[p].push(cellIdx);
+
+    const res = checkWinnerEscalation(s.queues);
+    if (res) {
+      s.winner = res.winner;
+      s.winLine = res.winLine;
+      s.blockedCell = null;
+      return true;
+    }
+
+    s.blockedCell = null;
+    s.plies += 1;
+    s.turn = opp;
+
+    const nextInfo = getEscalationPhase(s.plies);
+    if (nextInfo.hasBlock) {
+      s.subStep = 'block';
+      // Show centered board popup when it's a human player's turn to block before playing!
+      if (triggerUI && !(isAI && opp === 2)) {
+        showBoardPopup(
+          '🔒',
+          `Turno de ${nextPlayerName}: ¡Bloquea una casilla vacía!`,
+          'Antes de hacer tu jugada, selecciona 1 casilla vacía para bloquearla y luego coloca tu ficha.',
+          2500
+        );
+      }
+    } else {
+      s.subStep = 'place';
+    }
+    return true;
+  }
+
+  function applyMatryoshkaMove(s, move) {
+    const p = s.turn;
+    const opp = p === 1 ? 2 : 1;
+    if (move.type === 'inv') {
+      if (s.inv[p][move.size] <= 0) return false;
+      const top = getTop(s.stacks, move.to);
+      if (top && top.size >= move.size) return false;
+      s.inv[p][move.size] -= 1;
+      s.stacks[move.to].push({ player: p, size: move.size });
+    } else {
+      const topFrom = getTop(s.stacks, move.from);
+      if (!topFrom || topFrom.player !== p || move.from === move.to) return false;
+      const topTo = getTop(s.stacks, move.to);
+      if (topTo && topTo.size >= topFrom.size) return false;
+      const piece = s.stacks[move.from].pop();
+      const uncoveredWin = checkWinnerMatryoshka(s.stacks);
+      s.stacks[move.to].push(piece);
+      const afterWin = checkWinnerMatryoshka(s.stacks);
+      if (afterWin) {
+        s.winner = afterWin.winner;
+        s.winLine = afterWin.winLine;
+        s.plies += 1;
+        return true;
+      }
+      if (uncoveredWin && uncoveredWin.winner === opp) {
+        s.winner = opp;
+        s.winLine = uncoveredWin.winLine;
+        s.plies += 1;
+        return true;
+      }
+    }
+
+    s.plies += 1;
+    const res = checkWinnerMatryoshka(s.stacks);
+    if (res) {
+      s.winner = res.winner;
+      s.winLine = res.winLine;
+      return true;
+    }
+
+    s.turn = opp;
+    if (getLegalMatryoshkaMoves(s, opp).length === 0) {
+      s.winner = p;
+      s.winLine = [];
+    }
+    return true;
+  }
+
+  // --- AI Logic (5 Difficulty Levels) ---
+  function getBestEscalationAction(s, diff) {
+    const info = getEscalationPhase(s.plies);
+    const validCells = (info.hasBlock && s.subStep === 'block')
+      ? getValidBlockCells(s)
+      : (() => {
+          const occ = new Set([...s.queues[1], ...s.queues[2]]);
+          const arr = [];
+          for (let i = 0; i < 9; i++) {
+            if (!occ.has(i) && !(info.hasBlock && i === s.blockedCell)) arr.push(i);
+          }
+          return arr;
+        })();
+
+    if (!validCells.length) return null;
+    if (diff === 1) return validCells[Math.floor(Math.random() * validCells.length)];
+
+    const actor = s.turn;
+    const maxDepth = diff === 2 ? 1 : diff === 3 ? 3 : diff === 4 ? 5 : 7;
+
+    function evalEsc(sim) {
+      if (sim.winner === actor) return 1000;
+      if (sim.winner && sim.winner !== actor) return -1000;
+      let score = 0;
+      const mySet = new Set(sim.queues[actor]);
+      const oppSet = new Set(sim.queues[actor === 1 ? 2 : 1]);
+      for (const line of WIN_LINES) {
+        const myC = line.filter(i => mySet.has(i)).length;
+        const opC = line.filter(i => oppSet.has(i)).length;
+        if (myC === 2 && opC === 0) score += 25;
+        if (opC === 2 && myC === 0) score -= 30;
+      }
+      if (mySet.has(4)) score += 12;
+      if (oppSet.has(4)) score -= 12;
+      return score;
+    }
+
+    function minimax(sim, depth, alpha, beta) {
+      if (sim.winner || depth === 0) return evalEsc(sim);
+      const inf = getEscalationPhase(sim.plies);
+      const moves = (inf.hasBlock && sim.subStep === 'block')
+        ? getValidBlockCells(sim)
+        : (() => {
+            const occ = new Set([...sim.queues[1], ...sim.queues[2]]);
+            const arr = [];
+            for (let i = 0; i < 9; i++) {
+              if (!occ.has(i) && !(inf.hasBlock && i === sim.blockedCell)) arr.push(i);
+            }
+            return arr;
+          })();
+      if (!moves.length) return 0;
+
+      const isMax = sim.turn === actor;
+
+      if (isMax) {
+        let best = -Infinity;
+        for (const m of moves) {
+          const next = cloneState(sim);
+          applyEscalationAction(next, m, false);
+          const val = minimax(next, depth - 1, alpha, beta);
+          best = Math.max(best, val);
+          alpha = Math.max(alpha, best);
+          if (beta <= alpha) break;
+        }
+        return best;
+      } else {
+        let best = Infinity;
+        for (const m of moves) {
+          const next = cloneState(sim);
+          applyEscalationAction(next, m, false);
+          const val = minimax(next, depth - 1, alpha, beta);
+          best = Math.min(best, val);
+          beta = Math.min(beta, best);
+          if (beta <= alpha) break;
+        }
+        return best;
+      }
+    }
+
+    let bestScore = -Infinity;
+    let bestMoves = [];
+    for (const m of validCells) {
+      const next = cloneState(s);
+      applyEscalationAction(next, m, false);
+      let val = minimax(next, maxDepth - 1, -Infinity, Infinity);
+      if (diff === 2) val += (Math.random() - 0.5) * 40;
+      if (diff === 3) val += (Math.random() - 0.5) * 12;
+      if (val > bestScore) {
+        bestScore = val;
+        bestMoves = [m];
+      } else if (val === bestScore) {
+        bestMoves.push(m);
+      }
+    }
+    return bestMoves[Math.floor(Math.random() * bestMoves.length)];
+  }
+
+  function getBestMatryoshkaMove(s, diff) {
+    const p = s.turn;
+    const moves = getLegalMatryoshkaMoves(s, p);
+    if (!moves.length) return null;
+    if (diff === 1) return moves[Math.floor(Math.random() * moves.length)];
+
+    const maxDepth = diff === 2 ? 1 : diff === 3 ? 2 : diff === 4 ? 3 : 4;
+
+    function evalMat(sim) {
+      if (sim.winner === p) return 10000;
+      if (sim.winner && sim.winner !== p) return -10000;
+      const opp = p === 1 ? 2 : 1;
+      let score = 0;
+
+      for (const line of WIN_LINES) {
+        let myC = 0, opC = 0;
+        for (const idx of line) {
+          const top = getTop(sim.stacks, idx);
+          if (top) {
+            if (top.player === p) myC++;
+            else opC++;
+          }
+        }
+        if (myC === 2 && opC === 0) score += 60;
+        if (opC === 2 && myC === 0) score -= 75;
+        if (myC === 1 && opC === 0) score += 10;
+      }
+
+      const center = getTop(sim.stacks, 4);
+      if (center) {
+        score += (center.player === p ? 25 : -25) * center.size;
+      }
+      for (let i = 0; i < 9; i++) {
+        const top = getTop(sim.stacks, i);
+        if (top) score += (top.player === p ? 12 : -12) * top.size;
+      }
+      score += (sim.inv[p][3] - sim.inv[opp][3]) * 18;
+      return score;
+    }
+
+    function minimax(sim, depth, alpha, beta) {
+      if (sim.winner || depth === 0) return evalMat(sim);
+      const legal = getLegalMatryoshkaMoves(sim, sim.turn);
+      if (!legal.length) return sim.turn === p ? -10000 : 10000;
+
+      legal.sort((a, b) => (b.to === 4 ? 1 : 0) - (a.to === 4 ? 1 : 0));
+
+      if (sim.turn === p) {
+        let best = -Infinity;
+        for (const m of legal) {
+          const next = cloneState(sim);
+          applyMatryoshkaMove(next, m);
+          const val = minimax(next, depth - 1, alpha, beta);
+          best = Math.max(best, val);
+          alpha = Math.max(alpha, best);
+          if (beta <= alpha) break;
+        }
+        return best;
+      } else {
+        let best = Infinity;
+        for (const m of legal) {
+          const next = cloneState(sim);
+          applyMatryoshkaMove(next, m);
+          const val = minimax(next, depth - 1, alpha, beta);
+          best = Math.min(best, val);
+          beta = Math.min(beta, best);
+          if (beta <= alpha) break;
+        }
+        return best;
+      }
+    }
+
+    let bestScore = -Infinity;
+    let bestMoves = [];
+    for (const m of moves) {
+      const next = cloneState(s);
+      applyMatryoshkaMove(next, m);
+      let val = minimax(next, maxDepth - 1, -Infinity, Infinity);
+      if (diff === 2) val += (Math.random() - 0.5) * 80;
+      if (diff === 3) val += (Math.random() - 0.5) * 20;
+      if (val > bestScore) {
+        bestScore = val;
+        bestMoves = [m];
+      } else if (val === bestScore) {
+        bestMoves.push(m);
+      }
+    }
+    return bestMoves[Math.floor(Math.random() * bestMoves.length)];
+  }
+
+  // --- Turn & AI Scheduling ---
+  function checkAndTriggerAI() {
+    clearTimeout(aiTimer);
+    if (state.winner || opponentSelect.value !== 'ai') return;
+
+    if (state.turn === 2) {
+      aiTimer = setTimeout(() => {
+        const diff = parseInt(diffSelect.value, 10);
+        if (state.mode === 'escalation') {
+          const wasBlocking = state.subStep === 'block';
+          const cell = getBestEscalationAction(state, diff);
+          if (cell !== null) {
+            applyEscalationAction(state, cell, true);
+            playTone(wasBlocking ? 240 : 340, 'triangle');
+          }
+        } else {
+          const move = getBestMatryoshkaMove(state, diff);
+          if (move) {
+            applyMatryoshkaMove(state, move);
+            playTone(320, 'triangle');
+          }
+        }
+        hintMove = null;
+        render();
+        checkAndTriggerAI();
+      }, 380);
+    }
+  }
+
+  // --- User Interactions ---
+  function handleCellClick(idx) {
+    if (state.winner) return;
+    hideBoardPopup();
+    const isAI = opponentSelect.value === 'ai';
+
+    if (state.mode === 'escalation') {
+      if (isAI && state.turn === 2) return;
+      const snapshot = cloneState(state);
+      const wasBlocking = state.subStep === 'block';
+      const ok = applyEscalationAction(state, idx, true);
+      if (!ok) {
+        playTone(150, 'sawtooth', 0.08);
+        return;
+      }
+      history.push(snapshot);
+      hintMove = null;
+      playTone(state.winner ? 620 : (wasBlocking ? 290 : 440), 'sine');
+      render();
+      checkAndTriggerAI();
+      return;
+    }
+
+    // Matryoshka Mode
+    if (isAI && state.turn === 2) return;
+    const p = state.turn;
+    const top = getTop(state.stacks, idx);
+
+    if (top && top.player === p) {
+      const sel = state.selectedSource;
+      if (sel && sel.type === 'inv' && sel.size > top.size && state.inv[p][sel.size] > 0) {
+        const snapshot = cloneState(state);
+        if (applyMatryoshkaMove(state, { type: 'inv', size: sel.size, to: idx })) {
+          history.push(snapshot);
+          hintMove = null;
+          autoSelectNextInv(p);
+          playTone(state.winner ? 620 : 460);
+          render();
+          checkAndTriggerAI();
+        }
+        return;
+      }
+      if (sel && sel.type === 'board' && sel.idx === idx) {
+        autoSelectNextInv(p);
+      } else {
+        state.selectedSource = { type: 'board', idx };
+        playTone(520, 'sine', 0.05);
+      }
+      render();
+      return;
+    }
+
+    if (!state.selectedSource) return;
+    let move = null;
+    if (state.selectedSource.type === 'inv') {
+      move = { type: 'inv', size: state.selectedSource.size, to: idx };
+    } else {
+      move = { type: 'board', from: state.selectedSource.idx, to: idx };
+    }
+
+    const legal = getLegalMatryoshkaMoves(state, p);
+    const isValid = legal.some(m =>
+      m.type === move.type &&
+      m.to === move.to &&
+      (m.type === 'inv' ? m.size === move.size : m.from === move.from)
+    );
+
+    if (!isValid) {
+      playTone(150, 'sawtooth', 0.08);
+      return;
+    }
+
+    const snapshot = cloneState(state);
+    applyMatryoshkaMove(state, move);
+    history.push(snapshot);
+    hintMove = null;
+    autoSelectNextInv(state.turn);
+    playTone(state.winner ? 620 : 460);
+    render();
+    checkAndTriggerAI();
+  }
+
+  function autoSelectNextInv(player) {
+    for (const sz of [3, 2, 1]) {
+      if (state.inv[player][sz] > 0) {
+        state.selectedSource = { type: 'inv', size: sz };
+        return;
+      }
+    }
+    state.selectedSource = null;
+  }
+
+  // --- Render ---
+  function render() {
+    const isAI = opponentSelect.value === 'ai';
+    const p2Name = isAI ? 'IA (O)' : 'Jugador 2 (O)';
+    undoBtn.disabled = history.length === 0;
+    hintBtn.disabled = !!state.winner;
+
+    if (state.mode === 'escalation') {
+      matryoshkaInv.style.display = 'none';
+      const info = getEscalationPhase(state.plies);
+      phaseBadge.textContent = info.label;
+      phaseBadge.className = 'phase-pill' + (info.phase === 2 ? ' phase-2' : info.phase === 3 ? ' phase-3' : '');
+
+      const isVetoStep = !state.winner && info.hasBlock && state.subStep === 'block';
+      statusBanner.classList.toggle('veto-mode', isVetoStep);
+      turnText.classList.toggle('veto-alert', isVetoStep);
+
+      if (state.winner) {
+        turnText.textContent = `🏆 ¡Gana ${state.winner === 1 ? 'Jugador 1 (X)' : p2Name}!`;
+        subHint.textContent = `Partida resuelta en el movimiento #${state.plies + 1} (Fase ${info.phase}).`;
+      } else if (isVetoStep) {
+        const currentPlayer = state.turn === 1 ? 'Jugador 1 (X)' : p2Name;
+        turnText.textContent = `🔒 ${currentPlayer}: Bloquea 1 casilla vacía`;
+        subHint.textContent = 'Paso 1 de 2: bloquea una casilla vacía y luego haz tu jugada.';
+      } else {
+        turnText.textContent = `Turno: ${state.turn === 1 ? 'Jugador 1 (X)' : p2Name}`;
+        if (info.phase === 1) {
+          subHint.textContent = state.plies === 7
+            ? 'Última ficha de apertura: si nadie gana, se borrarán las 2 más antiguas de cada uno.'
+            : `Coloca hasta 4 fichas en apertura (${state.queues[state.turn].length}/4).`;
+        } else {
+          const expiring = state.queues[state.turn].length >= info.maxPieces;
+          const stepNote = info.hasBlock ? 'Paso 2 de 2 · ' : '';
+          subHint.textContent = expiring
+            ? `${stepNote}Tienes 3/3 fichas: la parpadeante desaparecerá al colocar la nueva.`
+            : `${stepNote}Coloca tu ficha (${state.queues[state.turn].length}/3 activas).`;
+        }
+      }
+
+      const validBlocks = isVetoStep ? new Set(getValidBlockCells(state)) : null;
+
+      boardEl.innerHTML = '';
+      for (let i = 0; i < 9; i++) {
+        const cell = document.createElement('div');
+        cell.className = 'cell';
+        if (info.hasBlock && state.blockedCell === i) {
+          cell.classList.add('blocked-cell');
+          cell.innerHTML = '<span class="lock-icon">🔒</span>';
+        }
+        if (isVetoStep && validBlocks.has(i)) {
+          cell.classList.add('veto-candidate');
+        }
+        if (state.winLine && state.winLine.includes(i)) cell.classList.add('win-cell');
+        if (hintMove === i) cell.classList.add('hint-cell');
+
+        const p1Idx = state.queues[1].indexOf(i);
+        const p2Idx = state.queues[2].indexOf(i);
+        if (p1Idx !== -1 || p2Idx !== -1) {
+          const owner = p1Idx !== -1 ? 1 : 2;
+          const qPos = owner === 1 ? p1Idx : p2Idx;
+          const piece = document.createElement('div');
+          piece.className = `piece inf-piece p${owner}`;
+          piece.textContent = owner === 1 ? 'X' : 'O';
+          if (!state.winner && info.phase === 1 && state.plies === 7 && qPos < 2) {
+            piece.classList.add('expiring');
+          }
+          if (!state.winner && info.phase >= 2 && state.turn === owner &&
+              qPos === 0 && state.queues[owner].length >= info.maxPieces) {
+            piece.classList.add('expiring');
+          }
+          cell.appendChild(piece);
+        }
+
+        cell.addEventListener('click', () => handleCellClick(i));
+        boardEl.appendChild(cell);
+      }
+    } else {
+      // Matryoshka Render
+      statusBanner.classList.remove('veto-mode');
+      turnText.classList.remove('veto-alert');
+      matryoshkaInv.style.display = 'grid';
+      document.getElementById('p2Label').textContent = p2Name;
+      phaseBadge.textContent = `Matryoshka 3×3 · Turno #${state.plies + 1}`;
+      phaseBadge.className = 'phase-pill';
+
+      document.getElementById('invP1').classList.toggle('active-turn', state.turn === 1 && !state.winner);
+      document.getElementById('invP2').classList.toggle('active-turn', state.turn === 2 && !state.winner);
+
+      renderInventory(1, 'p1Pieces', 'p1Total');
+      renderInventory(2, 'p2Pieces', 'p2Total');
+
+      if (state.winner) {
+        turnText.textContent = `🏆 ¡Gana ${state.winner === 1 ? 'Jugador 1 (X)' : p2Name}!`;
+        subHint.textContent = '3 fichas visibles alineadas.';
+      } else {
+        turnText.textContent = `Turno: ${state.turn === 1 ? 'Jugador 1 (X)' : p2Name}`;
+        if (state.selectedSource && state.selectedSource.type === 'board') {
+          subHint.textContent = 'Ficha del tablero seleccionada: elige destino o vuelve a tocarla para cancelar.';
+        } else {
+          subHint.textContent = 'Elige un tamaño de tu reserva o toca una ficha tuya del tablero para moverla.';
+        }
+      }
+
+      const legalMoves = !state.winner ? getLegalMatryoshkaMoves(state, state.turn) : [];
+
+      boardEl.innerHTML = '';
+      for (let i = 0; i < 9; i++) {
+        const cell = document.createElement('div');
+        cell.className = 'cell';
+        if (state.winLine && state.winLine.includes(i)) cell.classList.add('win-cell');
+        if (state.selectedSource && state.selectedSource.type === 'board' && state.selectedSource.idx === i) {
+          cell.classList.add('selected-board-piece');
+        }
+        if (hintMove && (hintMove.to === i || hintMove.from === i)) {
+          cell.classList.add('hint-cell');
+        }
+
+        if (!state.winner && state.selectedSource && !(isAI && state.turn === 2)) {
+          const isTarget = legalMoves.some(m =>
+            m.to === i && m.type === state.selectedSource.type &&
+            (m.type === 'inv' ? m.size === state.selectedSource.size : m.from === state.selectedSource.idx)
+          );
+          if (isTarget) cell.classList.add('valid-target');
+        }
+
+        const st = state.stacks[i];
+        if (st.length > 0) {
+          const top = st[st.length - 1];
+          const piece = document.createElement('div');
+          piece.className = `piece p${top.player} size-${top.size}`;
+          piece.textContent = top.player === 1 ? 'X' : 'O';
+          cell.appendChild(piece);
+
+          if (st.length > 1) {
+            const badge = document.createElement('span');
+            badge.className = 'stack-badge';
+            badge.textContent = `Capa ${st.length}`;
+            cell.appendChild(badge);
+          }
+        }
+
+        cell.addEventListener('click', () => handleCellClick(i));
+        boardEl.appendChild(cell);
+      }
+    }
+  }
+
+  function renderInventory(player, containerId, totalId) {
+    const container = document.getElementById(containerId);
+    const totalEl = document.getElementById(totalId);
+    const inv = state.inv[player];
+    const total = inv[1] + inv[2] + inv[3];
+    totalEl.textContent = `${total} fichas`;
+
+    const isAI = opponentSelect.value === 'ai';
+    const canInteract = !state.winner && state.turn === player && !(isAI && player === 2);
+
+    container.innerHTML = '';
+    const labels = { 1: 'S', 2: 'M', 3: 'L' };
+    for (const sz of [1, 2, 3]) {
+      const btn = document.createElement('button');
+      btn.className = 'inv-btn';
+      btn.disabled = !canInteract || inv[sz] === 0;
+      if (canInteract && state.selectedSource &&
+          state.selectedSource.type === 'inv' && state.selectedSource.size === sz) {
+        btn.classList.add('selected');
+      }
+      btn.innerHTML = `
+        <strong style="color: var(--p${player}); font-size: ${0.8 + sz * 0.22}rem;">
+          ${player === 1 ? 'X' : 'O'} (${labels[sz]})
+        </strong>
+        <span class="count">×${inv[sz]}</span>
+      `;
+      btn.addEventListener('click', () => {
+        state.selectedSource = { type: 'inv', size: sz };
+        playTone(480, 'sine', 0.05);
+        render();
+      });
+      container.appendChild(btn);
+    }
+  }
+
+  // --- Controls ---
+  newGameBtn.addEventListener('click', initGame);
+  modeSelect.addEventListener('change', initGame);
+  opponentSelect.addEventListener('change', initGame);
+
+  undoBtn.addEventListener('click', () => {
+    if (!history.length) return;
+    clearTimeout(aiTimer);
+    hideBoardPopup();
+    state = history.pop();
+    hintMove = null;
+    playTone(280, 'sine', 0.08);
+    render();
+  });
+
+  hintBtn.addEventListener('click', () => {
+    if (state.winner) return;
+    hideBoardPopup();
+    if (state.mode === 'escalation') {
+      hintMove = getBestEscalationAction(state, 5);
+    } else {
+      hintMove = getBestMatryoshkaMove(state, 4);
+      if (hintMove) {
+        if (hintMove.type === 'inv') {
+          state.selectedSource = { type: 'inv', size: hintMove.size };
+        } else {
+          state.selectedSource = { type: 'board', idx: hintMove.from };
+        }
+      }
+    }
+    playTone(580, 'sine', 0.08);
+    render();
+  });
+
+  initGame();
+})();
+</script>
+</body>
+</html>

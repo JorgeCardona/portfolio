@@ -52,12 +52,14 @@
       </div>
 
       <div class="topbar-center">
+        <span class="ch-topbar-bot-pill" id="chBotPill" style="display:none;"></span>
         <span class="timer-readout topbar-timer" id="timerReadout" title="Make your first move to start the clock">
           <canvas id="clockIcon" width="24" height="24"></canvas>
           <span id="timerDays">0d</span>
           <span>·</span>
           <span id="timerHMS">00:00:00</span>
         </span>
+        <button type="button" class="ch-topbar-view-btn" id="btnChessReView" style="display:none;"></button>
         <span class="timer-status topbar-timer-status" id="timerStatus">⏸ Press New Game to start</span>
         <div class="validation-bar topbar-val-bar" id="validationBar">
           <span class="val-pill warn" id="valColors">🎨 Color</span>
@@ -201,6 +203,8 @@
                   <option value="3" selected>⭕ Tic-Tac-Toe (3×3)</option>
                   <option value="4">⭕ Connect 4 (7×6)</option>
                   <option value="5">⭕ Connect 5 (9×7)</option>
+                  <option value="escalation">🔒 Infinite Purge & Lock (3×3)</option>
+                  <option value="matryoshka">🪆 Matryoshka (3×3 S/M/L)</option>
                 </select>
                 <select class="theme-select" id="chessModeSelect" title="Select Chess mode" style="display: none;">
                   <option value="random">❓ Random</option>
@@ -253,6 +257,13 @@
                   <option value="royal">🤴 Royal</option>
                 </select>
               </div>
+              <div class="theme-group" id="rayasSideGroup" style="display: none;">
+                <span class="theme-label" id="rayasSideLabel">Side:</span>
+                <select class="theme-select" id="rayasSideSelect" title="Choose which pieces you play">
+                  <option value="1" selected>◀ Side 1 (Left)</option>
+                  <option value="2">▶ Side 2 (Right)</option>
+                </select>
+              </div>
               <div class="theme-group" id="rayasEndModeGroup" style="display: none;">
                 <span class="theme-label">End Mode:</span>
                 <select class="theme-select" id="rayasEndModeSelect" title="End mode">
@@ -267,6 +278,8 @@
                   <option value="random">❓ Random</option>
                   <option value="green" selected>🟩 Green</option>
                   <option value="wood">🪵 Wood</option>
+                  <option value="rome">🏛️ Roman Marble</option>
+                  <option value="egypt">🐪 Egyptian Sandstone</option>
                 </select>
               </div>
               <div class="theme-group" id="chessPiecesGroup" style="display: none;">
@@ -274,6 +287,7 @@
                 <select class="theme-select" id="chessPiecesSelect" title="Chess piece style">
                   <option value="random">❓ Random</option>
                   <option value="icefire" selected>❄️🔥 Ice & Fire</option>
+                  <option value="roma_egipto">🏛️ Rome vs Egypt 3D</option>
                   <option value="classic">♟ Classic Staunton</option>
                   <option value="neo">✨ Neo Modern</option>
                   <option value="goldsilver">👑 Gold & Silver</option>
@@ -284,6 +298,13 @@
                   <option value="gothic">🗡 Gothic</option>
                   <option value="royalviolet">💜 Royal Violet</option>
                   <option value="royal">🤴 Royal Emoji</option>
+                </select>
+              </div>
+              <div class="theme-group" id="chessReViewGroup" style="display: none;">
+                <span class="theme-label">View:</span>
+                <select class="theme-select" id="chessReViewSelect" title="Rome vs Egypt board view">
+                  <option value="flat" selected>📐 Flat (Top-Down)</option>
+                  <option value="relief3d">🏛️ 3D Diagonal Relief</option>
                 </select>
               </div>
               <div class="theme-group" id="chessSideGroup" style="display: none;">
@@ -314,15 +335,19 @@
               </div>
               <div class="scramble-group">
                 <span class="difficulty-label" id="difficultyLabel">Difficulty:</span>
-                <select class="scramble-select" id="scrambleCount" title="Difficulty level">
+                <select class="scramble-select" id="scrambleCount" title="Difficulty level (1 - 9)">
                   <option value="random" selected>❓ Random</option>
                   <option value="10">1</option>
                   <option value="15">2</option>
                   <option value="20">3</option>
                   <option value="25">4</option>
                   <option value="30">5</option>
+                  <option value="35">6</option>
+                  <option value="40">7</option>
+                  <option value="45">8</option>
+                  <option value="50">9</option>
                 </select>
-                <select class="scramble-select" id="tetrisRaritySelect" title="Difficulty (1 - 7)"
+                <select class="scramble-select" id="tetrisRaritySelect" title="Difficulty (1 - 9)"
                   style="display: none;">
                   <option value="1">1 - 0%</option>
                   <option value="2">2 - 5%</option>
@@ -331,8 +356,10 @@
                   <option value="5">5 - 30%</option>
                   <option value="6">6 - 37%</option>
                   <option value="7">7 - 45%</option>
+                  <option value="8">8 - 52%</option>
+                  <option value="9">9 - 60%</option>
                 </select>
-                <select class="scramble-select" id="rummyDiffSelect" title="Rummy Difficulty (1 - 5)"
+                <select class="scramble-select" id="rummyDiffSelect" title="Rummy Difficulty (1 - 9)"
                   style="display: none;">
                   <option value="random">❓ Random</option>
                   <option value="1">1 — Very Easy</option>
@@ -340,8 +367,12 @@
                   <option value="3">3 — Medium</option>
                   <option value="4">4 — Hard (2 AIs)</option>
                   <option value="5">5 — Extreme (3 AIs)</option>
+                  <option value="6">6 — Master (3 AIs)</option>
+                  <option value="7">7 — Grandmaster (3 AIs)</option>
+                  <option value="8">8 — Legend (3 AIs)</option>
+                  <option value="9">9 — Impossible (3 AIs)</option>
                 </select>
-                <select class="scramble-select" id="dominoOpponentsSelect" title="Number of AI Opponents (1 - 5)"
+                <select class="scramble-select" id="dominoOpponentsSelect" title="Number of AI Opponents (1 - 9)"
                   style="display: none;">
                   <option value="random">❓ Random</option>
                   <option value="1" selected>1 AI</option>
@@ -349,8 +380,12 @@
                   <option value="3">3 AIs</option>
                   <option value="4">4 AIs</option>
                   <option value="5">5 AIs</option>
+                  <option value="6">6 AIs</option>
+                  <option value="7">7 AIs</option>
+                  <option value="8">8 AIs</option>
+                  <option value="9">9 AIs</option>
                 </select>
-                <select class="scramble-select" id="rayasDiffSelect" title="AI Difficulty (1 - 5)"
+                <select class="scramble-select" id="rayasDiffSelect" title="AI Difficulty (1 - 9)"
                   style="display: none;">
                   <option value="random">❓ Random</option>
                   <option value="1">1</option>
@@ -358,8 +393,12 @@
                   <option value="3" selected>3</option>
                   <option value="4">4</option>
                   <option value="5">5</option>
+                  <option value="6">6</option>
+                  <option value="7">7</option>
+                  <option value="8">8</option>
+                  <option value="9">9</option>
                 </select>
-                <select class="scramble-select" id="chessDiffSelect" title="Chess AI Difficulty (1 - 5)"
+                <select class="scramble-select" id="chessDiffSelect" title="Chess AI Difficulty (1 - 9)"
                   style="display: none;">
                   <option value="random">❓ Random</option>
                   <option value="1">1</option>
@@ -367,6 +406,10 @@
                   <option value="3" selected>3</option>
                   <option value="4">4</option>
                   <option value="5">5</option>
+                  <option value="6">6</option>
+                  <option value="7">7</option>
+                  <option value="8">8</option>
+                  <option value="9">9</option>
                 </select>
               </div>
             </div>
@@ -411,6 +454,8 @@
               <button type="button" class="assist-btn" id="btnDominoSpots" style="display:none;" aria-pressed="false">🎯
                 Show Spots: OFF</button>
               <button type="button" class="undo-btn" id="btnRayasUndo" style="display:none;" disabled>↩ Undo</button>
+              <button type="button" class="assist-btn" id="btnRayasHint" style="display:none;" aria-pressed="false">💡 Hint</button>
+              <button type="button" id="btnRayasSwapSide" style="display:none;">🔄 Swap Side</button>
               <button type="button" class="undo-btn" id="btnChessUndo" style="display:none;" disabled>↩ Undo</button>
               <button type="button" class="assist-btn" id="btnChessHints" style="display:none;" aria-pressed="false">🎯
                 Show Moves: OFF</button>

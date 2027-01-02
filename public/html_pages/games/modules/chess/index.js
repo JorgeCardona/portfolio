@@ -11,17 +11,18 @@
   const isEs = () => (App.core.i18n ? App.core.i18n.getLang() : (App.state.currentLang || 'en')) === 'es';
 
   const FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
-  const BOT_LABELS = ['👩 Luna', '👩 Iris', '👨 Max', '👨 Leo', '👩 Mia'];
-  const BOT_NAMES = ['Luna', 'Iris', 'Max', 'Leo', 'Mia'];
-  const getBotLabel = (lvl) => BOT_LABELS[Math.min(5, Math.max(1, Number(lvl) || 1)) - 1];
-  const getBotName = (lvl) => BOT_NAMES[Math.min(5, Math.max(1, Number(lvl) || 1)) - 1];
+  const BOT_LABELS = ['👩 Luna', '👩 Iris', '👨 Max', '👨 Leo', '👩 Mia', '👩 Zoe', '👨 Eli', '👨 Kai', '👩 Ada'];
+  const BOT_NAMES = ['Luna', 'Iris', 'Max', 'Leo', 'Mia', 'Zoe', 'Eli', 'Kai', 'Ada'];
+  const getBotLabel = (lvl) => BOT_LABELS[Math.min(9, Math.max(1, Number(lvl) || 1)) - 1];
+  const getBotName = (lvl) => BOT_NAMES[Math.min(9, Math.max(1, Number(lvl) || 1)) - 1];
 
   const ROYAL_EMOJIS = {
     k: '🤴', q: '👸', r: '🏰', b: '🧙', n: '🐴', p: '🤺'
   };
 
-  const PIECE_SETS = ['icefire', 'classic', 'neo', 'goldsilver', 'neon', 'wood', 'jewels', 'flat', 'gothic', 'royalviolet', 'royal'];
+  const PIECE_SETS = ['icefire', 'roma_egipto', 'classic', 'neo', 'goldsilver', 'neon', 'wood', 'jewels', 'flat', 'gothic', 'royalviolet', 'royal'];
   const CHESS_MODES = ['classic', 'super'];
+  const BOARD_THEMES = ['green', 'wood', 'rome', 'egypt', 'roma_egipto'];
   // Pieces that have real 4-frame fighting-game idle sprite sheets
   // ('wp' reuses 'bp_idle.jpg' tinted to Ice/Silver until image quota resets for native wp_idle.jpg)
   const ANIM_SPRITES = new Set(['bk', 'bq', 'br', 'bb', 'bn', 'bp', 'wk', 'wq', 'wr', 'wb', 'wn', 'wp']);
@@ -32,6 +33,7 @@
     return {
       random: es ? '❓ Al azar' : '❓ Random',
       icefire: es ? '❄️🔥 Hielo & Fuego' : '❄️🔥 Ice & Fire',
+      roma_egipto: es ? '🏛️ Roma vs Egipto 3D' : '🏛️ Rome vs Egypt 3D',
       classic: es ? '♟ Staunton Clásico' : '♟ Classic Staunton',
       neo: es ? '✨ Neo Moderno' : '✨ Neo Modern',
       goldsilver: es ? '👑 Oro & Plata' : '👑 Gold & Silver',
@@ -95,17 +97,22 @@
   }
 
   let _svgUid = 0;
-  function renderPieceHTML(pc, pieceSet, gameMode = 'classic', delaySec = 0, mirrorX = false, promoTier = 0) {
+  function renderPieceHTML(pc, pieceSet, gameMode = 'classic', delaySec = 0, mirrorX = false, promoTier = 0, variantIdx = 0) {
     const color = pc === pc.toUpperCase() ? 'w' : 'b';
     const type = pc.toLowerCase();
     const isW = color === 'w';
     const tierCls = promoTier > 0 ? ` promo-tier-${((promoTier - 1) % 8) + 1}` : '';
     if (gameMode === 'super') {
       const key = `${color}${type}`;
+      const mCls = mirrorX ? ' mirror-x' : '';
+      if (pieceSet === 'roma_egipto') {
+        const useVar = (type === 'n' || type === 'b' || type === 'r');
+        const fname = useVar ? `${key}${variantIdx === 2 ? '2' : '1'}` : key;
+        return `<img class="ch-re-piece ${isW ? 'white' : 'black'}${mCls}${tierCls}" src="./modules/chess/assets/roma_egipto/${fname}.png?v=4" alt="${fname}" draggable="false" />`;
+      }
       const ds = delaySec ? `animation-delay:-${delaySec.toFixed(2)}s;` : '';
       if (ANIM_SPRITES.has(key)) {
         const cacheBust = '?v=8';
-        const mCls = mirrorX ? ' mirror-x' : '';
         const url = `./modules/chess/assets/sprites/${key}_idle.png${cacheBust}`;
         if ((type === 'q' || key === 'wb') && promoTier > 0) {
           const maskUrl = `./modules/chess/assets/sprites/${key}_orb_mask.png?v=1`;
@@ -366,13 +373,14 @@
     const mvs = legalMoves(S, aiColor);
     if (!mvs.length) return null;
     if (level === 1) return mvs[Math.floor(Math.random() * mvs.length)];
-    const depth = level >= 4 ? 2 : 1;
+    const depth = level >= 7 ? 3 : (level >= 4 ? 2 : 1);
     const isMax = aiColor === 'w';
     let bestScore = isMax ? -Infinity : Infinity;
     let bestMove = mvs[0];
+    const jitterAmt = level <= 2 ? 80 : (level === 3 ? 40 : (level === 5 ? 12 : (level === 6 ? 4 : (level === 8 ? 2 : 0))));
     for (const mv of mvs) {
       const sc = alphaBeta(applyMove(S, mv), depth - 1, -Infinity, Infinity, !isMax);
-      const jitter = level <= 2 ? (Math.random() * 80 - 40) : 0;
+      const jitter = jitterAmt > 0 ? (Math.random() * jitterAmt * 2 - jitterAmt) : 0;
       const tot = sc + jitter;
       if (isMax ? (tot > bestScore) : (tot < bestScore)) { bestScore = tot; bestMove = mv; }
     }
@@ -410,7 +418,9 @@
       chessMode: 'super',
       playerColor: 'w',
       woodBoard: false,
+      boardTheme: 'green',
       pieceSet: 'icefire',
+      reView: 'flat',
       flipped: false,
       pendingPromo: null,
       over: false
@@ -592,17 +602,49 @@
       }
       const pcGroup = qs('chessPiecesGroup');
       if (pcGroup && App.state.activeGame === 'chess') {
-        pcGroup.style.display = S.chessMode === 'super' ? 'none' : '';
+        pcGroup.style.display = '';
       }
+      const isReActive = (S.chessMode === 'super' && S.pieceSet === 'roma_egipto');
+      const is3DViewSupported = true;
       const themeSel = qs('chessThemeSelect');
+      const themeGrp = qs('chessThemeGroup');
+      if (themeGrp && App.state.activeGame === 'chess') {
+        themeGrp.style.display = isReActive ? 'none' : '';
+      }
+      const reViewGrp = qs('chessReViewGroup');
+      const reViewSel = qs('chessReViewSelect');
+      if (reViewGrp && App.state.activeGame === 'chess') {
+        reViewGrp.style.display = is3DViewSupported ? '' : 'none';
+      }
+      if (reViewSel) {
+        Array.from(reViewSel.options).forEach(opt => {
+          if (opt.value === 'flat') opt.textContent = es ? '📐 Plana' : '📐 Flat';
+          else if (opt.value === 'relief3d') opt.textContent = es ? '🏛️ Vista 3D' : '🏛️ 3D View';
+        });
+        if (App.state.activeGame === 'chess') reViewSel.value = S.reView === 'relief3d' ? 'relief3d' : 'flat';
+      }
+      const reViewBtn = qs('btnChessReView');
+      if (reViewBtn) {
+        reViewBtn.style.display = (App.state.activeGame === 'chess' && is3DViewSupported) ? 'inline-flex' : 'none';
+        const is3d = S.reView === 'relief3d';
+        reViewBtn.classList.toggle('active', is3d);
+        reViewBtn.textContent = is3d
+          ? (es ? '📐 Vista Plana' : '📐 Flat View')
+          : (es ? '🏛️ Vista 3D' : '🏛️ 3D View');
+        reViewBtn.title = es
+          ? 'Cambiar entre vista plana y tablero diagonal 3D con relieve'
+          : 'Switch between flat view and 3D diagonal relief board';
+      }
       if (themeSel) {
         Array.from(themeSel.options).forEach(opt => {
           if (opt.value === 'random') opt.textContent = es ? '❓ Al azar' : '❓ Random';
           else if (opt.value === 'green') opt.textContent = es ? '🟩 Verde' : '🟩 Green';
           else if (opt.value === 'wood') opt.textContent = es ? '🪵 Madera' : '🪵 Wood';
+          else if (opt.value === 'rome') opt.textContent = es ? '🏛️ Mármol Romano' : '🏛️ Roman Marble';
+          else if (opt.value === 'egypt') opt.textContent = es ? '🐪 Arena Egipcia' : '🐪 Egyptian Sandstone';
         });
         if (App.state.activeGame === 'chess' && themeSel.value !== 'random') {
-          themeSel.value = S.woodBoard ? 'wood' : 'green';
+          themeSel.value = S.boardTheme || (S.woodBoard ? 'wood' : 'green');
         }
       }
       const pcSel = qs('chessPiecesSelect');
@@ -610,7 +652,15 @@
         const labels = getPieceSetLabels(es);
         Array.from(pcSel.options).forEach(opt => {
           if (labels[opt.value]) opt.textContent = labels[opt.value];
+          if (S.chessMode === 'super') {
+            opt.hidden = !['random', 'icefire', 'roma_egipto'].includes(opt.value);
+          } else {
+            opt.hidden = (opt.value === 'roma_egipto');
+          }
         });
+        if (S.chessMode === 'super' && !['icefire', 'roma_egipto'].includes(S.pieceSet)) {
+          S.pieceSet = 'icefire';
+        }
         if (App.state.activeGame === 'chess' && pcSel.value !== 'random') pcSel.value = S.pieceSet;
       }
       const diffSel = qs('chessDiffSelect');
@@ -762,6 +812,7 @@
 
     function resetGame(opts = {}) {
       clearAi();
+      if (App.core.fireworks) App.core.fireworks.stopCelebration();
       lastAnnouncedTurn = null;
       endData = null;
       endOverlayDismissed = false;
@@ -776,13 +827,15 @@
       }
       if (opts.difficulty !== undefined) {
         S.aiLevel = opts.difficulty === 'random'
-          ? (1 + Math.floor(Math.random() * 5))
-          : Math.min(5, Math.max(1, Number(opts.difficulty) || 3));
+          ? (1 + Math.floor(Math.random() * 9))
+          : Math.min(9, Math.max(1, Number(opts.difficulty) || 3));
       }
       if (opts.theme !== undefined) {
-        S.woodBoard = opts.theme === 'random'
-          ? Math.random() < 0.5
-          : (opts.theme === 'wood');
+        const picked = opts.theme === 'random'
+          ? BOARD_THEMES[Math.floor(Math.random() * BOARD_THEMES.length)]
+          : (BOARD_THEMES.includes(opts.theme) ? opts.theme : 'green');
+        S.boardTheme = picked;
+        S.woodBoard = (picked === 'wood');
       }
       if (opts.pieces !== undefined) {
         S.pieceSet = opts.pieces === 'random'
@@ -919,13 +972,6 @@
       if (!stageEl) return;
       stageEl.innerHTML = `
         <div class="ch-wrap">
-          <div class="ch-topbar">
-            <div class="ch-status-pill" id="chBotPill"></div>
-            <div class="ch-status-pill">
-              <span class="ch-status-dot" id="chStatusDot"></span>
-              <span id="chStatusText"></span>
-            </div>
-          </div>
           <div class="ch-board-host" id="chBoardHost">
             <div class="ch-board" id="chBoard"></div>
           </div>
@@ -971,7 +1017,11 @@
       qs('chessThemeSelect')?.addEventListener('change', (e) => {
         if (App.state.activeGame !== 'chess') return;
         const v = e.target.value || 'green';
-        S.woodBoard = v === 'random' ? Math.random() < 0.5 : (v === 'wood');
+        const picked = v === 'random'
+          ? BOARD_THEMES[Math.floor(Math.random() * BOARD_THEMES.length)]
+          : (BOARD_THEMES.includes(v) ? v : 'green');
+        S.boardTheme = picked;
+        S.woodBoard = (picked === 'wood');
         render();
       }, sig);
       qs('chessPiecesSelect')?.addEventListener('change', (e) => {
@@ -980,6 +1030,26 @@
         S.pieceSet = v === 'random'
           ? PIECE_SETS[Math.floor(Math.random() * PIECE_SETS.length)]
           : (PIECE_SETS.includes(v) ? v : 'icefire');
+        if (S.chessMode === 'super' && S.pieceSet === 'roma_egipto') {
+          S.boardTheme = 'roma_egipto';
+          S.woodBoard = false;
+        } else if (S.pieceSet === 'icefire') {
+          S.boardTheme = 'green';
+          S.woodBoard = false;
+        } else if (S.boardTheme === 'roma_egipto') {
+          S.boardTheme = 'green';
+          S.woodBoard = false;
+        }
+        render();
+      }, sig);
+      qs('chessReViewSelect')?.addEventListener('change', (e) => {
+        if (App.state.activeGame !== 'chess') return;
+        S.reView = e.target.value === 'relief3d' ? 'relief3d' : 'flat';
+        render();
+      }, sig);
+      qs('btnChessReView')?.addEventListener('click', () => {
+        if (App.state.activeGame !== 'chess') return;
+        S.reView = S.reView === 'relief3d' ? 'flat' : 'relief3d';
         render();
       }, sig);
       qs('chessSideSelect')?.addEventListener('change', (e) => {
@@ -1027,18 +1097,32 @@
       if (!stageEl || !boardEl || !hostEl) return;
       const es = isEs();
 
-      stageEl.classList.toggle('board-wood', S.woodBoard);
+      const bt = (S.chessMode === 'super' && S.pieceSet === 'roma_egipto')
+        ? 'roma_egipto'
+        : (S.boardTheme || (S.woodBoard ? 'wood' : 'green'));
+      const isRe3D = (S.reView === 'relief3d');
+      stageEl.classList.toggle('board-wood', bt === 'wood');
+      stageEl.classList.toggle('board-rome', bt === 'rome');
+      stageEl.classList.toggle('board-egypt', bt === 'egypt');
+      stageEl.classList.toggle('board-roma-egipto', bt === 'roma_egipto');
+      stageEl.classList.toggle('re-view-3d', isRe3D);
       stageEl.classList.toggle('mode-super', S.chessMode === 'super');
+      stageEl.classList.toggle('mode-roma-egipto', S.chessMode === 'roma_egipto');
       const titleEl = qs('appTitle');
       if (titleEl && App.state.activeGame === 'chess') {
-        titleEl.textContent = S.chessMode === 'super'
-          ? (es ? '🔥 Super Ajedrez 3D' : '🔥 Super Chess 3D')
-          : (es ? '♛ Ajedrez Clásico' : '♛ Classic Chess');
+        titleEl.textContent = S.chessMode === 'roma_egipto'
+          ? (es ? '🏛️ Ajedrez: Roma vs Egipto' : '🏛️ Chess: Rome vs Egypt')
+          : (S.chessMode === 'super'
+            ? (es ? '🔥 Super Ajedrez 3D' : '🔥 Super Chess 3D')
+            : (es ? '♛ Ajedrez Clásico' : '♛ Classic Chess'));
       }
       syncTopbarControls();
 
       const botPill = qs('chBotPill');
-      if (botPill) botPill.textContent = `${getBotLabel(S.aiLevel)} • ${es ? 'Nivel' : 'Lvl'} ${S.aiLevel}`;
+      if (botPill) {
+        botPill.style.display = (App.state.activeGame === 'chess') ? 'inline-flex' : 'none';
+        botPill.textContent = `${getBotLabel(S.aiLevel)} • ${es ? 'Nivel' : 'Lvl'} ${S.aiLevel}`;
+      }
 
       const inCheckNow = !S.over && isInCheck(S, S.turn);
       const dot = qs('chStatusDot');
@@ -1064,11 +1148,45 @@
       const availH = Math.max(240, (hostEl.clientHeight || 560) - 16);
       const baseSq = Math.max(30, Math.floor(Math.min(availW, availH) / 8));
 
-      // Widen columns ~22% in Super Chess with equal fixed rows (no resizing mid-game!)
-      const colW = S.chessMode === 'super'
-        ? Math.max(baseSq, Math.floor(Math.min(availW / 8, baseSq * 1.22)))
-        : baseSq;
-      const rowH = Math.max(30, Math.floor(availH / 8));
+      let colW;
+      let rowH;
+      if (bt === 'roma_egipto') {
+        // Keep tablero_flat.jpg (1024x1024) at exact 1:1 aspect ratio inside availW x availH
+        // Measured carved border grooves: L=70, R=72, T=71, B=71 px on 1024x1024
+        const padLRatio = 70 / 1024;
+        const padRRatio = 72 / 1024;
+        const padTRatio = 71 / 1024;
+        const padBRatio = 71 / 1024;
+        const boardOuterPx = isRe3D
+          ? Math.max(280, Math.floor(Math.min((availW - 48) / 1.02, (availH - 104) / 0.86)))
+          : Math.max(280, Math.floor(Math.min(availW, availH)));
+        const padLpx = Math.round(boardOuterPx * padLRatio);
+        const padRpx = Math.round(boardOuterPx * padRRatio);
+        const padTpx = Math.round(boardOuterPx * padTRatio);
+        const padBpx = Math.round(boardOuterPx * padBRatio);
+        colW = Math.max(28, Math.floor((boardOuterPx - padLpx - padRpx) / 8));
+        rowH = Math.max(28, Math.floor((boardOuterPx - padTpx - padBpx) / 8));
+        const gridW = colW * 8;
+        const gridH = rowH * 8;
+        const finalPadL = Math.round(gridW * (padLRatio / (1 - padLRatio - padRRatio)));
+        const finalPadR = Math.round(gridW * (padRRatio / (1 - padLRatio - padRRatio)));
+        const finalPadT = Math.round(gridH * (padTRatio / (1 - padTRatio - padBRatio)));
+        const finalPadB = Math.round(gridH * (padBRatio / (1 - padTRatio - padBRatio)));
+        boardEl.style.padding = `${finalPadT}px ${finalPadR}px ${finalPadB}px ${finalPadL}px`;
+      } else if (isRe3D) {
+        boardEl.style.padding = '';
+        const boardOuterPx = Math.max(280, Math.floor(Math.min((availW - 48) / 1.02, (availH - 104) / 0.86)));
+        const sq = Math.max(28, Math.floor(boardOuterPx / 8));
+        colW = sq;
+        rowH = sq;
+      } else {
+        boardEl.style.padding = '';
+        // Widen columns ~22% in Super Chess with equal fixed rows (no resizing mid-game!)
+        colW = S.chessMode === 'super'
+          ? Math.max(baseSq, Math.floor(Math.min(availW / 8, baseSq * 1.22)))
+          : baseSq;
+        rowH = Math.max(30, Math.floor(availH / 8));
+      }
 
       stageEl.style.setProperty('--ch-sq', `${Math.min(colW, rowH)}px`);
       boardEl.style.gridTemplateColumns = `repeat(8, ${colW}px)`;
@@ -1120,21 +1238,43 @@
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = cls.join(' ');
+          btn.dataset.r = String(r);
+          btn.dataset.c = String(c);
           btn.style.width = `${colW}px`;
           btn.style.height = `${rowH}px`;
+          if (isRe3D) {
+            btn.style.zIndex = String(10 + ri * 8 + ci);
+          }
+          const isLegalTarget = legalSet.has(`${r},${c}`);
+          btn.addEventListener('pointerenter', () => {
+            if (!isRe3D || !S.selected || S.over || S.turn !== S.playerColor || S.pendingPromo) return;
+            btn.classList.add('hover-target');
+            if (isLegalTarget) btn.classList.add('hover-legal');
+          });
+          btn.addEventListener('pointerleave', () => {
+            btn.classList.remove('hover-target', 'hover-legal');
+          });
           const idleDelay = ((r * 3 + c * 5) % 11) * 0.27;
           let mirrorSide = false;
           if (pc) {
-            const enemyKing = colorOf(pc) === 'w' ? blackKing : whiteKing;
-            if (enemyKing && c !== enemyKing.c) {
+            const pcColor = colorOf(pc);
+            const enemyKing = pcColor === 'w' ? blackKing : whiteKing;
+            const pcKey = `${pcColor}${pc.toLowerCase()}`;
+            const facesLeftNaturally = NATURALLY_FACES_LEFT.has(pcKey);
+            if (isRe3D) {
+              // In diagonal 3D view, armies face each other across the board
+              // (Egypt top-left faces right-forward toward Rome; Rome bottom-right faces left-back toward Egypt)
+              const isUpperArmy = S.flipped ? (pcColor === 'w') : (pcColor === 'b');
+              const shouldFaceRight = isUpperArmy;
+              mirrorSide = shouldFaceRight ? facesLeftNaturally : !facesLeftNaturally;
+            } else if (enemyKing && c !== enemyKing.c) {
               const shouldFaceRight = toVisC(enemyKing.c) > ci;
-              const pcKey = `${colorOf(pc)}${pc.toLowerCase()}`;
-              const facesLeftNaturally = NATURALLY_FACES_LEFT.has(pcKey);
               mirrorSide = shouldFaceRight ? facesLeftNaturally : !facesLeftNaturally;
             }
           }
           const tier = (S.promoTiers && S.promoTiers[r]) ? (S.promoTiers[r][c] || 0) : 0;
-          let html = pc ? renderPieceHTML(pc, S.pieceSet, S.chessMode, idleDelay, mirrorSide, tier) : '';
+          const vIdx = (c >= 4) ? 2 : 1;
+          let html = pc ? renderPieceHTML(pc, S.pieceSet, S.chessMode, idleDelay, mirrorSide, tier, vIdx) : '';
           if (showMovesHint && legalSet.has(`${r},${c}`)) {
             html += `<svg class="ch-legal-svg" viewBox="0 0 100 100" preserveAspectRatio="none"><rect class="fill-tint" x="2" y="2" width="96" height="96" fill="rgba(34,197,94,0.14)" stroke="#22c55e" stroke-width="5"/><rect class="ch-legal-dash" x="2" y="2" width="96" height="96" fill="none" stroke="#ffffff" stroke-width="5" stroke-dasharray="10 10"/></svg>`;
           }
@@ -1242,6 +1382,7 @@
         playerColor: S.playerColor,
         flipped: Boolean(S.flipped),
         woodBoard: Boolean(S.woodBoard),
+        boardTheme: S.boardTheme || (S.woodBoard ? 'wood' : 'green'),
         chessMode: S.chessMode,
         pieceSet: S.pieceSet,
         over: Boolean(S.over)
@@ -1270,6 +1411,7 @@
       S.playerColor = d.playerColor === 'b' ? 'b' : 'w';
       S.flipped = Boolean(d.flipped);
       S.woodBoard = Boolean(d.woodBoard);
+      S.boardTheme = BOARD_THEMES.includes(d.boardTheme) ? d.boardTheme : (S.woodBoard ? 'wood' : 'green');
       S.chessMode = CHESS_MODES.includes(d.chessMode) ? d.chessMode : 'classic';
       S.pieceSet = PIECE_SETS.includes(d.pieceSet) ? d.pieceSet : (d.royalPieces ? 'royal' : 'icefire');
       S.over = Boolean(d.over);

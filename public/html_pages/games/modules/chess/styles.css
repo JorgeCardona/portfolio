@@ -43,6 +43,13 @@
   z-index: 15;
 }
 
+#chessStageArea .ch-topbar-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
 #chessStageArea .ch-status-pill {
   display: inline-flex;
   align-items: center;
@@ -75,6 +82,49 @@
   box-shadow: 0 0 10px rgba(239, 68, 68, 0.95);
 }
 
+/* Topbar pills moved next to the global clock */
+.ch-topbar-bot-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(15, 23, 42, 0.92);
+  border: 1px solid rgba(250, 204, 21, 0.48);
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #fef08a;
+  white-space: nowrap;
+}
+.ch-topbar-view-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: inherit;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(217, 178, 108, 0.72);
+  background: rgba(45, 28, 16, 0.9);
+  color: #fde68a;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+}
+.ch-topbar-view-btn:hover {
+  background: rgba(92, 56, 26, 0.95);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+}
+.ch-topbar-view-btn.active {
+  background: linear-gradient(135deg, #b45309, #d97706);
+  color: #fffbeb;
+  border-color: #fde68a;
+  box-shadow: 0 0 12px rgba(245, 158, 11, 0.45);
+}
+
 #chessStageArea .ch-board-host {
   flex: 1 1 auto;
   min-height: 0;
@@ -100,6 +150,54 @@
 #chessStageArea.board-wood .ch-board {
   border-color: #78350f;
 }
+
+/* Roman Marble Board (inspired by Roma Tablero.jpeg) */
+#chessStageArea.board-rome .ch-board {
+  border: 6px solid #c9a24b;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.78), 0 0 26px rgba(201, 162, 75, 0.35);
+}
+#chessStageArea.board-rome .ch-sq {
+  background: linear-gradient(135deg, #efe6d5 0%, #e0d1b8 100%);
+}
+#chessStageArea.board-rome .ch-sq.dark {
+  background: linear-gradient(135deg, #8b2020 0%, #6b1414 100%);
+}
+
+/* Egyptian Sandstone & Obsidian Board (inspired by Egipto Tablero.jpeg) */
+#chessStageArea.board-egypt .ch-board {
+  border: 6px solid #d4a94d;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8), 0 0 26px rgba(212, 169, 77, 0.35);
+}
+#chessStageArea.board-egypt .ch-sq {
+  background: linear-gradient(135deg, #eddab4 0%, #d8bf8c 100%);
+}
+#chessStageArea.board-egypt .ch-sq.dark {
+  background: linear-gradient(135deg, #2d3339 0%, #191d22 100%);
+}
+
+/* Rome vs Egypt 3D figurine pieces */
+#chessStageArea .ch-re-piece {
+  width: 96%;
+  height: 96%;
+  object-fit: contain;
+  object-position: center bottom;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  filter: drop-shadow(0 5px 7px rgba(0, 0, 0, 0.72));
+  z-index: 3;
+}
+#chessStageArea .ch-re-piece.mirror-x {
+  transform: scaleX(-1);
+}
+#chessStageArea .ch-re-piece.promo-tier-1 { filter: sepia(1) saturate(3.4) hue-rotate(18deg) drop-shadow(0 5px 7px rgba(0,0,0,0.72)); }
+#chessStageArea .ch-re-piece.promo-tier-2 { filter: sepia(1) saturate(3.6) hue-rotate(184deg) drop-shadow(0 5px 7px rgba(0,0,0,0.72)); }
+#chessStageArea .ch-re-piece.promo-tier-3 { filter: sepia(1) saturate(3.8) hue-rotate(-38deg) drop-shadow(0 5px 7px rgba(0,0,0,0.72)); }
+#chessStageArea .ch-re-piece.promo-tier-4 { filter: sepia(1) saturate(3.2) hue-rotate(94deg) drop-shadow(0 5px 7px rgba(0,0,0,0.72)); }
+#chessStageArea .ch-re-piece.promo-tier-5 { filter: sepia(1) saturate(3.8) hue-rotate(-14deg) drop-shadow(0 5px 7px rgba(0,0,0,0.72)); }
+#chessStageArea .ch-re-piece.promo-tier-6 { filter: sepia(1) saturate(1.9) hue-rotate(306deg) brightness(1.16) drop-shadow(0 5px 7px rgba(0,0,0,0.72)); }
+#chessStageArea .ch-re-piece.promo-tier-7 { filter: sepia(1) saturate(1.8) hue-rotate(-10deg) brightness(0.92) drop-shadow(0 5px 7px rgba(0,0,0,0.72)); }
+#chessStageArea .ch-re-piece.promo-tier-8 { filter: sepia(1) saturate(3.2) hue-rotate(142deg) drop-shadow(0 5px 7px rgba(0,0,0,0.72)); }
 
 #chessStageArea .ch-sq {
   width: var(--ch-sq, 64px);
@@ -142,12 +240,428 @@
   background: #0f172a;
 }
 
+/* Exact rectified REAL Rome vs Egypt carved marble board image (SPQR ROMA + Hieroglyphs) */
+#chessStageArea.board-roma-egipto .ch-wrap,
+#chessStageArea.mode-super.board-roma-egipto .ch-wrap {
+  background: radial-gradient(circle at 50% 35%, #3d241c 0%, #1b0f0a 70%, #0d0704 100%);
+}
+#chessStageArea.board-roma-egipto .ch-board,
+#chessStageArea.mode-super.board-roma-egipto .ch-board {
+  background-image: url('./assets/roma_egipto/tablero_flat.jpg?v=2');
+  background-size: 100% 100%;
+  background-position: center center;
+  background-repeat: no-repeat;
+  border: none;
+  border-radius: 6px;
+  padding: 6.93% 7.03% 6.93% 6.84%;
+  box-shadow: 0 26px 70px rgba(0, 0, 0, 0.88);
+  box-sizing: content-box;
+}
+#chessStageArea.board-roma-egipto .ch-sq,
+#chessStageArea.board-roma-egipto .ch-sq.dark,
+#chessStageArea.mode-super.board-roma-egipto .ch-sq,
+#chessStageArea.mode-super.board-roma-egipto .ch-sq.dark {
+  background: transparent;
+  box-shadow: none;
+}
+
+/* Toggle button for Rome vs Egypt 3D Diagonal Relief view */
+#chessStageArea .ch-view-btn {
+  pointer-events: auto;
+  font-family: inherit;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(217, 178, 108, 0.72);
+  background: rgba(45, 28, 16, 0.88);
+  color: #fde68a;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: transform 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+}
+#chessStageArea .ch-view-btn:hover {
+  background: rgba(92, 56, 26, 0.94);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+}
+#chessStageArea .ch-view-btn.active {
+  background: linear-gradient(135deg, #b45309, #d97706);
+  color: #fffbeb;
+  border-color: #fde68a;
+  box-shadow: 0 0 14px rgba(245, 158, 11, 0.45);
+}
+
+/* Chess 3D Straight Perspective Ramp Mode (bottom wider, rising upward — all chess modes!) */
+#chessStageArea.re-view-3d .ch-wrap,
+#chessStageArea.mode-super.re-view-3d .ch-wrap {
+  background:
+    radial-gradient(ellipse at 50% 48%, rgba(30, 41, 59, 0.72) 0%, rgba(15, 23, 42, 0.94) 62%, #020617 100%);
+}
+#chessStageArea.board-roma-egipto.re-view-3d .ch-wrap,
+#chessStageArea.mode-super.board-roma-egipto.re-view-3d .ch-wrap {
+  background:
+    radial-gradient(ellipse at 50% 48%, rgba(92, 54, 30, 0.58) 0%, rgba(36, 18, 10, 0.94) 62%, #120804 100%),
+    repeating-linear-gradient(94deg, rgba(255, 210, 170, 0.03) 0px, rgba(255, 210, 170, 0.03) 2px, transparent 2px, transparent 16px);
+}
+#chessStageArea.re-view-3d .ch-board-host,
+#chessStageArea.mode-super.re-view-3d .ch-board-host,
+#chessStageArea.board-roma-egipto.re-view-3d .ch-board-host,
+#chessStageArea.mode-super.board-roma-egipto.re-view-3d .ch-board-host {
+  perspective: 1180px;
+  perspective-origin: 50% 34%;
+  overflow: visible;
+  align-items: center;
+  justify-content: center;
+  padding-top: 0;
+}
+#chessStageArea.re-view-3d .ch-board,
+#chessStageArea.mode-super.re-view-3d .ch-board,
+#chessStageArea.board-roma-egipto.re-view-3d .ch-board,
+#chessStageArea.mode-super.board-roma-egipto.re-view-3d .ch-board {
+  position: relative;
+  overflow: visible;
+  transform-style: preserve-3d;
+  transform: translateY(-92px) rotateX(52deg) rotateZ(0deg);
+  transform-origin: center center;
+  border-radius: 3px;
+  box-shadow:
+    0 46px 68px rgba(0, 0, 0, 0.88),
+    0 18px 22px rgba(0, 0, 0, 0.68);
+  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* Thick extruded 3D front slab edge */
+#chessStageArea.re-view-3d .ch-board::before,
+#chessStageArea.mode-super.re-view-3d .ch-board::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 44px;
+  transform-origin: top center;
+  transform: rotateX(-90deg);
+  backface-visibility: visible;
+  background: linear-gradient(180deg, #4b704c 0%, #2e4830 50%, #19291a 100%);
+  border-top: 2px solid #96c494;
+  border-bottom: 3px solid #0b140c;
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.65);
+  pointer-events: none;
+  z-index: 1;
+}
+/* Hide left slab edge on straight-on 0deg view (no side tilt to show it) */
+#chessStageArea.re-view-3d .ch-board::after,
+#chessStageArea.mode-super.re-view-3d .ch-board::after,
+#chessStageArea.board-roma-egipto.re-view-3d .ch-board::after,
+#chessStageArea.mode-super.board-roma-egipto.re-view-3d .ch-board::after {
+  content: none !important;
+  display: none !important;
+}
+#chessStageArea.mode-super.board-wood.re-view-3d .ch-board::before {
+  background: linear-gradient(180deg, #a66c3e 0%, #754725 52%, #472814 100%);
+  border-top-color: #dfaa78;
+  border-bottom-color: #211208;
+}
+#chessStageArea.mode-super.board-wood.re-view-3d .ch-board::after {
+  background: linear-gradient(270deg, #955f36 0%, #683e21 52%, #3d2211 100%);
+  border-right-color: #d19b6b;
+  border-left-color: #1c0f07;
+}
+/* Thick carved front slab edge (Roman limestone relief — bright & legible!) */
+#chessStageArea.board-roma-egipto.re-view-3d .ch-board::before,
+#chessStageArea.mode-super.board-roma-egipto.re-view-3d .ch-board::before {
+  content: 'SPQR  •  ROMA  •  LEGIO  •  IVLIVS AVGVS';
+  height: 46px;
+  background:
+    repeating-linear-gradient(90deg, rgba(120, 88, 42, 0.14) 0px, rgba(120, 88, 42, 0.14) 2px, transparent 2px, transparent 28px),
+    linear-gradient(180deg, #f2e1bc 0%, #d4b680 42%, #9d7f4d 100%);
+  border-top: 2px solid #fff5db;
+  border-bottom: 3px solid #3f2d14;
+  color: #241606;
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: 0.22em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-shadow: 0 1px 0 rgba(255, 248, 224, 0.85), 0 -1px 0 rgba(60, 40, 14, 0.35);
+}
+/* Thick carved left slab edge (Egyptian sandstone relief — bright & legible!) */
+#chessStageArea.board-roma-egipto.re-view-3d .ch-board::after,
+#chessStageArea.mode-super.board-roma-egipto.re-view-3d .ch-board::after {
+  content: 'LÉSGIPC  •  EGYPTVS';
+  width: 46px;
+  background:
+    repeating-linear-gradient(180deg, rgba(120, 88, 42, 0.14) 0px, rgba(120, 88, 42, 0.14) 2px, transparent 2px, transparent 28px),
+    linear-gradient(270deg, #ecdbb5 0%, #cba972 46%, #927445 100%);
+  border-right: 2px solid #fff3d5;
+  border-left: 3px solid #382812;
+  color: #241606;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.2em;
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-shadow: 0 1px 0 rgba(255, 246, 220, 0.8), -1px 0 0 rgba(60, 40, 14, 0.35);
+}
+#chessStageArea.re-view-3d .ch-sq,
+#chessStageArea.mode-super.re-view-3d .ch-sq,
+#chessStageArea.board-roma-egipto.re-view-3d .ch-sq {
+  position: relative;
+  transform-style: preserve-3d;
+  overflow: visible;
+  align-items: flex-end;
+  justify-content: center;
+}
+/* Live 3D tile highlight when a piece is selected and mouse hovers over squares */
+#chessStageArea.re-view-3d .ch-sq.sel,
+#chessStageArea.mode-super.re-view-3d .ch-sq.sel,
+#chessStageArea.board-roma-egipto.re-view-3d .ch-sq.sel {
+  background: rgba(250, 204, 21, 0.32) !important;
+  box-shadow: inset 0 0 0 4px #facc15, inset 0 0 24px rgba(250, 204, 21, 0.45) !important;
+}
+#chessStageArea.re-view-3d .ch-sq.hover-target,
+#chessStageArea.mode-super.re-view-3d .ch-sq.hover-target,
+#chessStageArea.board-roma-egipto.re-view-3d .ch-sq.hover-target {
+  background: rgba(255, 255, 255, 0.16) !important;
+  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.85), inset 0 0 20px rgba(255, 255, 255, 0.25) !important;
+}
+#chessStageArea.re-view-3d .ch-sq.hover-legal,
+#chessStageArea.mode-super.re-view-3d .ch-sq.hover-legal,
+#chessStageArea.board-roma-egipto.re-view-3d .ch-sq.hover-legal {
+  background: rgba(34, 197, 94, 0.38) !important;
+  box-shadow: inset 0 0 0 4px #4ade80, inset 0 0 28px rgba(34, 197, 94, 0.55), 0 0 18px rgba(34, 197, 94, 0.65) !important;
+}
+/* Standing classic SVG / emoji pieces in 3D perspective mode */
+#chessStageArea.re-view-3d .ch-piece-svg,
+#chessStageArea.re-view-3d .ch-piece-emoji {
+  position: relative;
+  transform-origin: 50% 96%;
+  transform: translateZ(2px) rotateX(-52deg) scale(1.06);
+  filter: drop-shadow(0 8px 6px rgba(0, 0, 0, 0.6));
+  pointer-events: auto;
+  cursor: pointer;
+  z-index: 6;
+}
+/* Contact shadow directly on the tile beneath each standing piece */
+#chessStageArea.re-view-3d .ch-sq:has(.ch-piece-svg)::before,
+#chessStageArea.re-view-3d .ch-sq:has(.ch-piece-emoji)::before,
+#chessStageArea.mode-super.re-view-3d .ch-sq:has(.ch-re-piece)::before,
+#chessStageArea.mode-super.re-view-3d .ch-sq:has(.ch-sprite-anim)::before,
+#chessStageArea.mode-super.re-view-3d .ch-sq:has(.ch-super-piece)::before {
+  content: '';
+  position: absolute;
+  left: 20%;
+  right: 20%;
+  bottom: 8%;
+  height: 22%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.62) 0%, rgba(0, 0, 0, 0.22) 55%, transparent 78%);
+  transform: translateZ(1px);
+  pointer-events: none;
+}
+/* Standing Rome vs Egypt figurines — clickable directly on the figure! */
+#chessStageArea.board-roma-egipto.re-view-3d .ch-re-piece {
+  position: absolute;
+  left: 50%;
+  bottom: 10%;
+  width: 106%;
+  height: 158%;
+  margin-left: -53%;
+  object-fit: contain;
+  object-position: center bottom;
+  transform-origin: 50% 96%;
+  transform: translateZ(2px) rotateX(-52deg) scale(1);
+  filter: drop-shadow(0 10px 6px rgba(0, 0, 0, 0.65));
+  transition: transform 0.16s ease, filter 0.16s ease;
+  pointer-events: auto;
+  cursor: pointer;
+  z-index: 6;
+}
+#chessStageArea.board-roma-egipto.re-view-3d .ch-re-piece.mirror-x {
+  transform: translateZ(2px) rotateX(-52deg) scaleX(-1);
+}
+#chessStageArea.board-roma-egipto.re-view-3d .ch-sq:hover .ch-re-piece {
+  transform: translateZ(14px) rotateX(-52deg) scale(1.08);
+  filter: drop-shadow(0 16px 10px rgba(0, 0, 0, 0.82));
+}
+#chessStageArea.board-roma-egipto.re-view-3d .ch-sq:hover .ch-re-piece.mirror-x {
+  transform: translateZ(14px) rotateX(-52deg) scaleX(-1.08) scaleY(1.08);
+}
+/* Standing Ice & Fire animated sprites & 3D pieces — clickable directly on the figure! */
+#chessStageArea.mode-super.re-view-3d .ch-sprite-anim,
+#chessStageArea.mode-super.re-view-3d .ch-super-piece {
+  position: absolute !important;
+  left: 50% !important;
+  bottom: 8% !important;
+  width: 122% !important;
+  height: 150% !important;
+  margin-left: -61% !important;
+  transform-origin: 50% 96% !important;
+  transform: translateZ(2px) rotateX(-52deg) scale(1) !important;
+  filter: drop-shadow(0 10px 6px rgba(0, 0, 0, 0.68));
+  pointer-events: auto;
+  cursor: pointer;
+  z-index: 6;
+}
+#chessStageArea.mode-super.re-view-3d .ch-sprite-anim.mirror-x,
+#chessStageArea.mode-super.re-view-3d .ch-super-piece.mirror-x {
+  transform: translateZ(2px) rotateX(-52deg) scaleX(-1) !important;
+}
+
 #chessStageArea.mode-super.board-wood .ch-sq {
   background: #6b5344;
 }
 
 #chessStageArea.mode-super.board-wood .ch-sq.dark {
   background: #2c1e16;
+}
+
+#chessStageArea.mode-super.board-rome .ch-wrap,
+#chessStageArea.board-rome .ch-wrap {
+  background: radial-gradient(circle at 50% 35%, #3d241c 0%, #23140e 65%, #110a07 100%);
+}
+#chessStageArea.mode-super.board-rome .ch-board,
+#chessStageArea.board-rome .ch-board {
+  border: 10px solid #c9a24b;
+  border-radius: 12px;
+  outline: 2px solid rgba(254, 240, 138, 0.55);
+  outline-offset: -5px;
+  box-shadow: 0 22px 64px rgba(0, 0, 0, 0.82), inset 0 0 0 3px #6b1414, 0 0 30px rgba(201, 162, 75, 0.38);
+  padding: 2px;
+  background: linear-gradient(135deg, #8b6a24 0%, #e5c676 50%, #7d5b1a 100%);
+}
+#chessStageArea.mode-super.board-rome .ch-sq,
+#chessStageArea.board-rome .ch-sq {
+  background:
+    radial-gradient(ellipse at 25% 20%, rgba(255, 255, 255, 0.45) 0%, transparent 55%),
+    repeating-linear-gradient(118deg, rgba(168, 140, 102, 0.10) 0px, rgba(168, 140, 102, 0.10) 2px, transparent 2px, transparent 10px),
+    linear-gradient(135deg, #f3ebd9 0%, #e1d1b3 100%);
+  box-shadow: inset 0 0 0 1px rgba(201, 162, 75, 0.42);
+}
+#chessStageArea.mode-super.board-rome .ch-sq.dark,
+#chessStageArea.board-rome .ch-sq.dark {
+  background:
+    radial-gradient(ellipse at 70% 25%, rgba(255, 210, 190, 0.16) 0%, transparent 52%),
+    repeating-linear-gradient(125deg, rgba(254, 226, 226, 0.08) 0px, rgba(254, 226, 226, 0.08) 2px, transparent 2px, transparent 12px),
+    linear-gradient(135deg, #912020 0%, #581010 100%);
+  box-shadow: inset 0 0 0 1px rgba(201, 162, 75, 0.45);
+}
+/* Alternate dark squares with obsidian marble to match Tablero.jpeg! */
+#chessStageArea.mode-super.board-rome .ch-sq.dark:nth-child(4n+1),
+#chessStageArea.mode-super.board-rome .ch-sq.dark:nth-child(4n+2),
+#chessStageArea.board-rome .ch-sq.dark:nth-child(4n+1),
+#chessStageArea.board-rome .ch-sq.dark:nth-child(4n+2) {
+  background:
+    radial-gradient(ellipse at 65% 25%, rgba(212, 169, 77, 0.14) 0%, transparent 55%),
+    repeating-linear-gradient(132deg, rgba(255, 255, 255, 0.05) 0px, rgba(255, 255, 255, 0.05) 2px, transparent 2px, transparent 12px),
+    linear-gradient(135deg, #2b3136 0%, #14171a 100%);
+}
+
+#chessStageArea.mode-super.board-egypt .ch-wrap,
+#chessStageArea.board-egypt .ch-wrap {
+  background: radial-gradient(circle at 50% 35%, #3a2e1b 0%, #1e180e 65%, #0c0a06 100%);
+}
+#chessStageArea.mode-super.board-egypt .ch-board,
+#chessStageArea.board-egypt .ch-board {
+  border: 10px solid #d4a94d;
+  border-radius: 12px;
+  outline: 2px solid rgba(56, 189, 248, 0.42);
+  outline-offset: -5px;
+  box-shadow: 0 22px 64px rgba(0, 0, 0, 0.85), inset 0 0 0 3px #164e63, 0 0 30px rgba(212, 169, 77, 0.4);
+  padding: 2px;
+  background: repeating-linear-gradient(90deg, #b88a32 0px, #b88a32 10px, #155e75 10px, #155e75 14px, #ebd082 14px, #ebd082 22px);
+}
+#chessStageArea.mode-super.board-egypt .ch-sq,
+#chessStageArea.board-egypt .ch-sq {
+  background:
+    radial-gradient(ellipse at 30% 25%, rgba(254, 243, 199, 0.35) 0%, transparent 58%),
+    repeating-linear-gradient(90deg, rgba(161, 98, 7, 0.06) 0px, rgba(161, 98, 7, 0.06) 3px, transparent 3px, transparent 14px),
+    linear-gradient(135deg, #efe0be 0%, #d5ba85 100%);
+  box-shadow: inset 0 0 0 1px rgba(180, 128, 42, 0.42);
+}
+#chessStageArea.mode-super.board-egypt .ch-sq.dark,
+#chessStageArea.board-egypt .ch-sq.dark {
+  background:
+    radial-gradient(ellipse at 65% 25%, rgba(212, 169, 77, 0.14) 0%, transparent 55%),
+    repeating-linear-gradient(135deg, rgba(56, 189, 248, 0.04) 0px, rgba(56, 189, 248, 0.04) 2px, transparent 2px, transparent 12px),
+    linear-gradient(135deg, #2d353c 0%, #15191d 100%);
+  box-shadow: inset 0 0 0 1px rgba(212, 169, 77, 0.45);
+}
+
+#chessStageArea.mode-super.board-rome .ch-wrap,
+#chessStageArea.board-rome .ch-wrap {
+  background: radial-gradient(circle at 50% 35%, #3d241c 0%, #23140e 65%, #110a07 100%);
+}
+#chessStageArea.mode-super.board-rome .ch-board,
+#chessStageArea.board-rome .ch-board {
+  border: 10px solid #c9a24b;
+  border-radius: 12px;
+  outline: 2px solid rgba(254, 240, 138, 0.55);
+  outline-offset: -5px;
+  box-shadow: 0 22px 64px rgba(0, 0, 0, 0.82), inset 0 0 0 3px #6b1414, 0 0 30px rgba(201, 162, 75, 0.38);
+  padding: 2px;
+  background: linear-gradient(135deg, #8b6a24 0%, #e5c676 50%, #7d5b1a 100%);
+}
+#chessStageArea.mode-super.board-rome .ch-sq,
+#chessStageArea.board-rome .ch-sq {
+  background:
+    radial-gradient(ellipse at 25% 20%, rgba(255, 255, 255, 0.45) 0%, transparent 55%),
+    repeating-linear-gradient(118deg, rgba(168, 140, 102, 0.10) 0px, rgba(168, 140, 102, 0.10) 2px, transparent 2px, transparent 10px),
+    linear-gradient(135deg, #f3ebd9 0%, #e1d1b3 100%);
+  box-shadow: inset 0 0 0 1px rgba(201, 162, 75, 0.42);
+}
+#chessStageArea.mode-super.board-rome .ch-sq.dark,
+#chessStageArea.board-rome .ch-sq.dark {
+  background:
+    radial-gradient(ellipse at 70% 25%, rgba(255, 210, 190, 0.16) 0%, transparent 52%),
+    repeating-linear-gradient(125deg, rgba(254, 226, 226, 0.08) 0px, rgba(254, 226, 226, 0.08) 2px, transparent 2px, transparent 12px),
+    linear-gradient(135deg, #912020 0%, #581010 100%);
+  box-shadow: inset 0 0 0 1px rgba(201, 162, 75, 0.45);
+}
+/* Alternate dark squares with obsidian marble to match Tablero.jpeg! */
+#chessStageArea.mode-super.board-rome .ch-sq.dark:nth-child(4n+1),
+#chessStageArea.mode-super.board-rome .ch-sq.dark:nth-child(4n+2),
+#chessStageArea.board-rome .ch-sq.dark:nth-child(4n+1),
+#chessStageArea.board-rome .ch-sq.dark:nth-child(4n+2) {
+  background:
+    radial-gradient(ellipse at 65% 25%, rgba(212, 169, 77, 0.14) 0%, transparent 55%),
+    repeating-linear-gradient(132deg, rgba(255, 255, 255, 0.05) 0px, rgba(255, 255, 255, 0.05) 2px, transparent 2px, transparent 12px),
+    linear-gradient(135deg, #2b3136 0%, #14171a 100%);
+}
+
+#chessStageArea.mode-super.board-egypt .ch-wrap,
+#chessStageArea.board-egypt .ch-wrap {
+  background: radial-gradient(circle at 50% 35%, #3a2e1b 0%, #1e180e 65%, #0c0a06 100%);
+}
+#chessStageArea.mode-super.board-egypt .ch-board,
+#chessStageArea.board-egypt .ch-board {
+  border: 10px solid #d4a94d;
+  border-radius: 12px;
+  outline: 2px solid rgba(56, 189, 248, 0.42);
+  outline-offset: -5px;
+  box-shadow: 0 22px 64px rgba(0, 0, 0, 0.85), inset 0 0 0 3px #164e63, 0 0 30px rgba(212, 169, 77, 0.4);
+  padding: 2px;
+  background: repeating-linear-gradient(90deg, #b88a32 0px, #b88a32 10px, #155e75 10px, #155e75 14px, #ebd082 14px, #ebd082 22px);
+}
+#chessStageArea.mode-super.board-egypt .ch-sq,
+#chessStageArea.board-egypt .ch-sq {
+  background:
+    radial-gradient(ellipse at 30% 25%, rgba(254, 243, 199, 0.35) 0%, transparent 58%),
+    repeating-linear-gradient(90deg, rgba(161, 98, 7, 0.06) 0px, rgba(161, 98, 7, 0.06) 3px, transparent 3px, transparent 14px),
+    linear-gradient(135deg, #efe0be 0%, #d5ba85 100%);
+  box-shadow: inset 0 0 0 1px rgba(180, 128, 42, 0.42);
+}
+#chessStageArea.mode-super.board-egypt .ch-sq.dark,
+#chessStageArea.board-egypt .ch-sq.dark {
+  background:
+    radial-gradient(ellipse at 65% 25%, rgba(212, 169, 77, 0.14) 0%, transparent 55%),
+    repeating-linear-gradient(135deg, rgba(56, 189, 248, 0.04) 0px, rgba(56, 189, 248, 0.04) 2px, transparent 2px, transparent 12px),
+    linear-gradient(135deg, #2d353c 0%, #15191d 100%);
+  box-shadow: inset 0 0 0 1px rgba(212, 169, 77, 0.45);
 }
 
 /* Real 4-frame fighting-game sprite animation (FightersGeneration / SNK style!) */

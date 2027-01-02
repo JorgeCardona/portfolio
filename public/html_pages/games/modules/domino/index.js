@@ -13,8 +13,8 @@
   const qs = (id) => document.getElementById(id);
   const isEs = () => (App.core.i18n ? App.core.i18n.getLang() : (App.state.currentLang || 'en')) === 'es';
 
-  const BOT_LABELS = ['👩 Luna', '👩 Iris', '👨 Max', '👨 Leo', '👩 Mia'];
-  const BOT_NAMES = ['Luna', 'Iris', 'Max', 'Leo', 'Mia'];
+  const BOT_LABELS = ['👩 Luna', '👩 Iris', '👨 Max', '👨 Leo', '👩 Mia', '👩 Zoe', '👨 Eli', '👨 Kai', '👩 Ada'];
+  const BOT_NAMES = ['Luna', 'Iris', 'Max', 'Leo', 'Mia', 'Zoe', 'Eli', 'Kai', 'Ada'];
   const VARIANTS = ['classic6', 'double9', 'tri5', 'tri6', 'tri7'];
 
   const TRI_W = 84;
@@ -460,8 +460,8 @@
         : normalizeVariant(rawVar);
       if (opts.opponents) {
         oppCount = opts.opponents === 'random'
-          ? (1 + Math.floor(Math.random() * 5))
-          : Math.min(5, Math.max(1, Number(opts.opponents) || 1));
+          ? (1 + Math.floor(Math.random() * 9))
+          : Math.min(9, Math.max(1, Number(opts.opponents) || 1));
       }
 
       const isTri = isTriVariant(variant);
@@ -469,11 +469,11 @@
       const deck = shuffleArray(createDominoDeck(variant));
       const totalPlayers = 1 + oppCount;
       let handSize;
-      if (variant === 'tri7') handSize = oppCount >= 5 ? 10 : (oppCount >= 3 ? 12 : 16);
-      else if (variant === 'tri6') handSize = oppCount >= 5 ? 8 : (oppCount >= 3 ? 10 : 12);
-      else if (isTri) handSize = oppCount >= 5 ? 6 : (oppCount === 3 ? 7 : 9);
-      else if (isDouble9) handSize = oppCount >= 5 ? 6 : (oppCount >= 3 ? 9 : 10);
-      else handSize = Math.max(4, Math.floor((deck.length - 4) / totalPlayers));
+      if (variant === 'tri7') handSize = oppCount >= 7 ? 7 : (oppCount >= 5 ? 10 : (oppCount >= 3 ? 12 : 16));
+      else if (variant === 'tri6') handSize = oppCount >= 7 ? 6 : (oppCount >= 5 ? 8 : (oppCount >= 3 ? 10 : 12));
+      else if (isTri) handSize = oppCount >= 7 ? 5 : (oppCount >= 5 ? 6 : (oppCount === 3 ? 7 : 9));
+      else if (isDouble9) handSize = oppCount >= 7 ? 5 : (oppCount >= 5 ? 6 : (oppCount >= 3 ? 9 : 10));
+      else handSize = Math.max(2, Math.floor((deck.length - 4) / totalPlayers));
 
       const aiIds = Array.from({ length: oppCount }, (_, idx) => `ai${idx + 1}`);
       const aiHands = {};
@@ -1521,7 +1521,7 @@
       endData = null;
       endOverlayDismissed = false;
       lastAnnouncedTurn = null;
-      oppCount = Math.min(5, Math.max(1, Number(d.oppCount) || 1));
+      oppCount = Math.min(9, Math.max(1, Number(d.oppCount) || 1));
       dominoState = {
         variant: normalizeVariant(d.variant),
         oppCount,

@@ -275,7 +275,11 @@
           `<option value="2">${isEs ? '2 — Fácil' : '2 — Easy'}</option>`,
           `<option value="3">${isEs ? '3 — Intermedio' : '3 — Medium'}</option>`,
           `<option value="4">${isEs ? '4 — Difícil (2 IAs)' : '4 — Hard (2 AIs)'}</option>`,
-          `<option value="5">${isEs ? '5 — Extremo (3 IAs)' : '5 — Extreme (3 AIs)'}</option>`
+          `<option value="5">${isEs ? '5 — Extremo (3 IAs)' : '5 — Extreme (3 AIs)'}</option>`,
+          `<option value="6">${isEs ? '6 — Maestro (3 IAs)' : '6 — Master (3 AIs)'}</option>`,
+          `<option value="7">${isEs ? '7 — Gran Maestro (3 IAs)' : '7 — Grandmaster (3 AIs)'}</option>`,
+          `<option value="8">${isEs ? '8 — Leyenda (3 IAs)' : '8 — Legend (3 AIs)'}</option>`,
+          `<option value="9">${isEs ? '9 — Imposible (3 IAs)' : '9 — Impossible (3 AIs)'}</option>`
         ].join('');
         wScrSel.value = App.state.isWelcomeModalOpen ? 'random' : '3';
       }
@@ -306,7 +310,11 @@
           `<option value="2">${isEs ? '2 IAs' : '2 AIs'}</option>`,
           `<option value="3">${isEs ? '3 IAs' : '3 AIs'}</option>`,
           `<option value="4">${isEs ? '4 IAs' : '4 AIs'}</option>`,
-          `<option value="5">${isEs ? '5 IAs' : '5 AIs'}</option>`
+          `<option value="5">${isEs ? '5 IAs' : '5 AIs'}</option>`,
+          `<option value="6">${isEs ? '6 IAs' : '6 AIs'}</option>`,
+          `<option value="7">${isEs ? '7 IAs' : '7 AIs'}</option>`,
+          `<option value="8">${isEs ? '8 IAs' : '8 AIs'}</option>`,
+          `<option value="9">${isEs ? '9 IAs' : '9 AIs'}</option>`
         ].join('');
         wScrSel.value = App.state.isWelcomeModalOpen ? 'random' : ((dmOppSel && dmOppSel.value) || 'random');
       }
@@ -321,19 +329,41 @@
           `<option value="random">${isEs ? '❓ Al azar' : '❓ Random'}</option>`,
           `<option value="3">⭕ Tic-Tac-Toe (3×3)</option>`,
           `<option value="4">${isEs ? '⭕ Conecta 4 (7×6)' : '⭕ Connect 4 (7×6)'}</option>`,
-          `<option value="5">${isEs ? '⭕ Conecta 5 (9×7)' : '⭕ Connect 5 (9×7)'}</option>`
+          `<option value="5">${isEs ? '⭕ Conecta 5 (9×7)' : '⭕ Connect 5 (9×7)'}</option>`,
+          `<option value="escalation">${isEs ? '🔒 Infinite Purga & Bloqueo (3×3)' : '🔒 Infinite Purge & Lock (3×3)'}</option>`,
+          `<option value="matryoshka">${isEs ? '🪆 Matryoshka (3×3 S/M/L)' : '🪆 Matryoshka (3×3 S/M/L)'}</option>`
         ].join('');
         wModeSel.value = App.state.isWelcomeModalOpen ? 'random' : ((ryModeSel && ryModeSel.value) || 'random');
       }
       if (wThemeBox) wThemeBox.style.display = '';
       if (wThemeSel) {
-        wThemeSel.innerHTML = [
-          `<option value="random">${isEs ? '❓ Al azar' : '❓ Random'}</option>`,
-          `<option value="classic">${isEs ? '🎨 Clásico' : '🎨 Classic'}</option>`,
-          `<option value="wood">${isEs ? '🪵 Madera' : '🪵 Wood'}</option>`,
-          `<option value="royal">🤴 Royal</option>`
-        ].join('');
-        wThemeSel.value = App.state.isWelcomeModalOpen ? 'random' : ((ryThemeSel && ryThemeSel.value) || 'random');
+        const isMat = wModeSel && wModeSel.value === 'matryoshka';
+        const matList = (App.games.rayas && App.games.rayas.MATRYOSHKA_THEMES) || [];
+        if (isMat && matList.length) {
+          wThemeSel.innerHTML = [
+            `<option value="random">${isEs ? '❓ Al azar' : '❓ Random'}</option>`,
+            ...matList.map(t => `<option value="${t.key}">${t.icon} ${isEs ? t.es : t.en}</option>`)
+          ].join('');
+          wThemeSel.value = App.state.isWelcomeModalOpen ? 'random' : ((ryThemeSel && ryThemeSel.value) || 'random');
+          if (wChessSideBox) wChessSideBox.style.display = '';
+          if (wChessSideLbl) wChessSideLbl.textContent = isEs ? 'Lado / Fichas' : 'Side / Pieces';
+          if (wChessSideSel) {
+            wChessSideSel.innerHTML = [
+              `<option value="random">${isEs ? '❓ Al azar' : '❓ Random'}</option>`,
+              `<option value="1">${isEs ? '◀ Lado 1 (Izquierda)' : '◀ Side 1 (Left)'}</option>`,
+              `<option value="2">${isEs ? '▶ Lado 2 (Derecha)' : '▶ Side 2 (Right)'}</option>`
+            ].join('');
+            wChessSideSel.value = 'random';
+          }
+        } else {
+          wThemeSel.innerHTML = [
+            `<option value="random">${isEs ? '❓ Al azar' : '❓ Random'}</option>`,
+            `<option value="classic">${isEs ? '🎨 Clásico' : '🎨 Classic'}</option>`,
+            `<option value="wood">${isEs ? '🪵 Madera' : '🪵 Wood'}</option>`,
+            `<option value="royal">🤴 Royal</option>`
+          ].join('');
+          wThemeSel.value = App.state.isWelcomeModalOpen ? 'random' : ((ryThemeSel && ryThemeSel.value) || 'random');
+        }
       }
       const wScrSel = qs('winScrambleSelect');
       if (wScrSel) {
@@ -343,7 +373,11 @@
           `<option value="2">2</option>`,
           `<option value="3">3</option>`,
           `<option value="4">4</option>`,
-          `<option value="5">5</option>`
+          `<option value="5">5</option>`,
+          `<option value="6">6</option>`,
+          `<option value="7">7</option>`,
+          `<option value="8">8</option>`,
+          `<option value="9">9</option>`
         ].join('');
         wScrSel.value = App.state.isWelcomeModalOpen ? 'random' : ((ryDiffSel && ryDiffSel.value) || 'random');
       }
@@ -368,7 +402,9 @@
         wThemeSel.innerHTML = [
           `<option value="random">${isEs ? '❓ Al azar' : '❓ Random'}</option>`,
           `<option value="green">${isEs ? '🟩 Verde' : '🟩 Green'}</option>`,
-          `<option value="wood">${isEs ? '🪵 Madera' : '🪵 Wood'}</option>`
+          `<option value="wood">${isEs ? '🪵 Madera' : '🪵 Wood'}</option>`,
+          `<option value="rome">${isEs ? '🏛️ Mármol Romano' : '🏛️ Roman Marble'}</option>`,
+          `<option value="egypt">${isEs ? '🐪 Arena Egipcia' : '🐪 Egyptian Sandstone'}</option>`
         ].join('');
         wThemeSel.value = App.state.isWelcomeModalOpen ? 'random' : ((chThemeSel && chThemeSel.value) || 'random');
       }
@@ -396,7 +432,11 @@
           `<option value="2">2</option>`,
           `<option value="3">3</option>`,
           `<option value="4">4</option>`,
-          `<option value="5">5</option>`
+          `<option value="5">5</option>`,
+          `<option value="6">6</option>`,
+          `<option value="7">7</option>`,
+          `<option value="8">8</option>`,
+          `<option value="9">9</option>`
         ].join('');
         wScrSel.value = App.state.isWelcomeModalOpen ? 'random' : ((chDiffSel && chDiffSel.value) || 'random');
       }
@@ -797,6 +837,48 @@
       if (eff === 'rubik') {
         const isClassic = (wModeSel.value !== 'matrix4' && wModeSel.value !== 'random');
         wThemeBox.style.display = isClassic ? 'none' : '';
+      } else if (eff === 'rayas') {
+        const wThemeSel = qs('winThemeSelect');
+        const wSideBox = qs('winChessSideBox');
+        const wSideLbl = qs('winChessSideLabel');
+        const wSideSel = qs('winChessSideSelect');
+        const isEs = getLang() === 'es';
+        if (wModeSel.value === 'escalation') {
+          wThemeBox.style.display = 'none';
+          if (wSideBox) wSideBox.style.display = 'none';
+        } else if (wModeSel.value === 'matryoshka') {
+          wThemeBox.style.display = '';
+          const matList = (App.games.rayas && App.games.rayas.MATRYOSHKA_THEMES) || [];
+          if (wThemeSel && matList.length) {
+            wThemeSel.innerHTML = [
+              `<option value="random">${isEs ? '❓ Al azar' : '❓ Random'}</option>`,
+              ...matList.map(t => `<option value="${t.key}">${t.icon} ${isEs ? t.es : t.en}</option>`)
+            ].join('');
+            wThemeSel.value = 'random';
+          }
+          if (wSideBox) wSideBox.style.display = '';
+          if (wSideLbl) wSideLbl.textContent = isEs ? 'Lado / Fichas' : 'Side / Pieces';
+          if (wSideSel) {
+            wSideSel.innerHTML = [
+              `<option value="random">${isEs ? '❓ Al azar' : '❓ Random'}</option>`,
+              `<option value="1">${isEs ? '◀ Lado 1 (Izquierda)' : '◀ Side 1 (Left)'}</option>`,
+              `<option value="2">${isEs ? '▶ Lado 2 (Derecha)' : '▶ Side 2 (Right)'}</option>`
+            ].join('');
+            wSideSel.value = 'random';
+          }
+        } else {
+          wThemeBox.style.display = '';
+          if (wSideBox) wSideBox.style.display = 'none';
+          if (wThemeSel) {
+            wThemeSel.innerHTML = [
+              `<option value="random">${isEs ? '❓ Al azar' : '❓ Random'}</option>`,
+              `<option value="classic">${isEs ? '🎨 Clásico' : '🎨 Classic'}</option>`,
+              `<option value="wood">${isEs ? '🪵 Madera' : '🪵 Wood'}</option>`,
+              `<option value="royal">🤴 Royal</option>`
+            ].join('');
+            wThemeSel.value = 'random';
+          }
+        }
       }
     });
     qs('winLangSelect')?.addEventListener('change', (e) => {

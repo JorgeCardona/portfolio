@@ -23,8 +23,8 @@
   ];
   const RUMI_RANKS = ['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
   const RUMMY_ALT_SUIT_ORDER = { H: 0, S: 1, D: 2, C: 3 };
-  const RUMMY_BOT_NAMES = ['Luna', 'Iris', 'Max'];
-  const RUMMY_BOT_LABELS = ['👩 Luna', '👩 Iris', '👨 Max'];
+  const RUMMY_BOT_NAMES = ['Luna', 'Iris', 'Max', 'Leo', 'Mia', 'Zoe', 'Eli', 'Kai', 'Ada'];
+  const RUMMY_BOT_LABELS = ['👩 Luna', '👩 Iris', '👨 Max', '👨 Leo', '👩 Mia', '👩 Zoe', '👨 Eli', '👨 Kai', '👩 Ada'];
   const getBotLabel = (idx) => RUMMY_BOT_LABELS[idx] || `🤖 AI ${idx + 1}`;
   const getBotName = (idx) => RUMMY_BOT_NAMES[idx] || `AI ${idx + 1}`;
 
@@ -193,13 +193,21 @@
         'Rummy Nv.2 — Fácil',
         'Rummy Nv.3 — Intermedio',
         'Rummy Nv.4 — Difícil (2 IAs)',
-        'Rummy Nv.5 — Extremo (3 IAs)'
+        'Rummy Nv.5 — Extremo (3 IAs)',
+        'Rummy Nv.6 — Maestro (3 IAs)',
+        'Rummy Nv.7 — Gran Maestro (3 IAs)',
+        'Rummy Nv.8 — Leyenda (3 IAs)',
+        'Rummy Nv.9 — Imposible (3 IAs)'
       ] : [
         'Rummy Lvl 1 — Very Easy',
         'Rummy Lvl 2 — Easy',
         'Rummy Lvl 3 — Medium',
         'Rummy Lvl 4 — Hard (2 AIs)',
-        'Rummy Lvl 5 — Extreme (3 AIs)'
+        'Rummy Lvl 5 — Extreme (3 AIs)',
+        'Rummy Lvl 6 — Master (3 AIs)',
+        'Rummy Lvl 7 — Grandmaster (3 AIs)',
+        'Rummy Lvl 8 — Legend (3 AIs)',
+        'Rummy Lvl 9 — Impossible (3 AIs)'
       ],
       themes: {
         alt: es ? '🎨 Cartas: Alterno (4 col.)' : '🎨 Cards: Alternate (4-color)',
@@ -523,8 +531,8 @@
       }
       if (opts.difficulty !== undefined && opts.difficulty !== null && opts.difficulty !== '') {
         const numDiff = Number(opts.difficulty);
-        if (opts.difficulty === 'random' || !Number.isFinite(numDiff) || numDiff < 1 || numDiff > 5) {
-          const pool = [1, 2, 3, 4, 5].filter(d => d !== rummyDifficulty);
+        if (opts.difficulty === 'random' || !Number.isFinite(numDiff) || numDiff < 1 || numDiff > 9) {
+          const pool = [1, 2, 3, 4, 5, 6, 7, 8, 9].filter(d => d !== rummyDifficulty);
           rummyDifficulty = pool[Math.floor(Math.random() * pool.length)] || 3;
         } else {
           rummyDifficulty = Math.round(numDiff);
@@ -1451,7 +1459,7 @@
       lastAnnouncedTurn = null;
       endModalData = null;
       undoStack = [];
-      rummyDifficulty = Math.min(5, Math.max(1, Number(d.difficulty) || 3));
+      rummyDifficulty = Math.min(9, Math.max(1, Number(d.difficulty) || 3));
       rummyCardTheme = RUMMY_CARD_THEMES.includes(d.cardTheme) ? d.cardTheme : 'alt';
       rumiState = {
         variant: normalizeVariant(d.variant),
@@ -1664,7 +1672,7 @@
         if (val === 'random') {
           initRumiGame({ variant: rumiState.variant, difficulty: 'random' });
         } else {
-          rummyDifficulty = Math.min(5, Math.max(1, Number(val) || 3));
+          rummyDifficulty = Math.min(9, Math.max(1, Number(val) || 3));
           initRumiGame({ variant: rumiState.variant, difficulty: rummyDifficulty });
         }
       }, sig);

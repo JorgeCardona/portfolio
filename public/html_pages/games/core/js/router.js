@@ -10,7 +10,7 @@
 
   const { qs, nextFromBag, dispatchSelect } = App.utils;
 
-  const DIFFICULTY_VALUES = ['10', '15', '20', '25', '30'];
+  const DIFFICULTY_VALUES = ['10', '15', '20', '25', '30', '35', '40', '45', '50'];
   const POKER_CHIP_OPTIONS = [1000, 2000, 5000, 10000, 20000];
   const INITIAL_SEQUENCE = [
     { game: 'rubik',     mode: 'matrix4',      theme: 'frutas',  difficulty: '30' }, // 1.ª: Rubik Matrix 4x4 · Fruits · Dificultad 5
@@ -245,9 +245,9 @@
       'btnToggleViews', 'btnToggleSideCubes', 'btnToggleRubikSliceGuides', 'btnToggleTileCounts', 'btnToggleControls', 'btnUndo',
       'btnToggleRubikSolutionPause', 'btnSudokuRadar', 'btnPokerRadar', 'btnSudokuUndo', 'btnSudokuControls',
       'btnSlidingGuide', 'btnSlidingNumbers', 'btnSlidingArrows', 'btnSlidingUndo', 'btnSlidingControls',
-      'btnSolitaireAuto', 'btnSolitaireUndo', 'btnNanoUndo', 'btnRummyUndo', 'btnRummyHighlight', 'btnRummyControls', 'btnDominoRadar', 'btnDominoSpots', 'btnRayasUndo', 'btnChessUndo', 'btnChessHints', 'btnChessDanger', 'btnChessLastMove', 'btnChessCodes', 'btnChessFlip',
+      'btnSolitaireAuto', 'btnSolitaireUndo', 'btnNanoUndo', 'btnRummyUndo', 'btnRummyHighlight', 'btnRummyControls', 'btnDominoRadar', 'btnDominoSpots', 'btnRayasUndo', 'btnRayasHint', 'btnRayasSwapSide', 'btnChessUndo', 'btnChessHints', 'btnChessDanger', 'btnChessLastMove', 'btnChessCodes', 'btnChessFlip',
       'btnTetrisAutoSuper', 'btnTetrisExtraControls', 'btnTetrisNextHint', 'btnTetrisGhost', 'btnTetrisAidCredits', 'btnTetrisCodesHint', 'btnTetrisSfx', 'sfxVolumeGroup', 'btnTetrisLeftPanel', 'btnTetrisShopPanel',
-      'gameModeSelect', 'sudokuModeSelect', 'slidingModeSelect', 'solitaireModeSelect', 'pokerModeSelect', 'pokerChipsGroup', 'nanogramsModeSelect', 'rummyModeSelect', 'rummyDiffSelect', 'tetrisModeSelect', 'tetrisRaritySelect', 'tetrisSizeGroup', 'tetrisThemeGroup', 'dominoModeSelect', 'dominoOpponentsSelect', 'rayasModeSelect', 'rayasDiffSelect', 'rayasThemeGroup', 'rayasEndModeGroup', 'chessModeSelect', 'chessDiffSelect', 'chessThemeGroup', 'chessPiecesGroup', 'chessSideGroup'
+      'gameModeSelect', 'sudokuModeSelect', 'slidingModeSelect', 'solitaireModeSelect', 'pokerModeSelect', 'pokerChipsGroup', 'nanogramsModeSelect', 'rummyModeSelect', 'rummyDiffSelect', 'tetrisModeSelect', 'tetrisRaritySelect', 'tetrisSizeGroup', 'tetrisThemeGroup', 'dominoModeSelect', 'dominoOpponentsSelect', 'rayasModeSelect', 'rayasDiffSelect', 'rayasThemeGroup', 'rayasSideGroup', 'rayasEndModeGroup', 'chessModeSelect', 'chessDiffSelect', 'chessThemeGroup', 'chessPiecesGroup', 'chessReViewGroup', 'chessSideGroup', 'chBotPill', 'btnChessReView'
     ];
     const allowedControls = new Set((entry && entry.topbarControls) || []);
     const defaultOnControls = new Set([
@@ -505,6 +505,7 @@
 
   function launchGameBySpec(targetGame, opts = {}) {
     closeAllTopbarMenus();
+    if (App.core.fireworks) App.core.fireworks.stopCelebration();
     if (App.core.audio) {
       if (App.core.audio.getMusicMode() === 'random') App.core.audio.pickRandomMusicTrack(true);
       if (App.core.audio.getMelodyMode() === 'random') App.core.audio.pickRandomMelodyPart(true);
@@ -660,6 +661,7 @@
       ...(targetGame === 'domino' && wScrSel ? { opponents: wScrSel.value || 'random' } : {}),
       ...(targetGame === 'chess' && wTetrisSizeSel ? { pieces: wTetrisSizeSel.value || 'random' } : {}),
       ...(targetGame === 'chess' && wChessSideSel ? { side: wChessSideSel.value || 'random' } : {}),
+      ...(targetGame === 'rayas' && wChessSideSel ? { side: wChessSideSel.value || 'random' } : {}),
       ...(targetGame === 'tetris' && wTetrisSizeSel ? { size: wTetrisSizeSel.value || 'random' } : {})
     };
     recordPlayedSignature(manualStep.game, manualStep.mode, manualStep.theme, manualStep.difficulty);
